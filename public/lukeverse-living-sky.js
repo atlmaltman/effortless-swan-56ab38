@@ -55,6 +55,30 @@ html.lv-living main [id]{scroll-margin-top:calc(var(--lv-height) + 17px)}
 @media(max-width:760px){.quick.lv-docked{gap:5px;padding:7px 8px;border-radius:18px}.quick.lv-docked a{font-size:10px;padding:7px 9px}.lv-orb{width:60px}}
 @media(max-width:350px){.quick.lv-docked a{font-size:9px;padding:7px 6px}}
 @media(prefers-reduced-motion:reduce){html.lv-living *,html.lv-living *:before{--lv-motion:0}.lv-stars i,.lv-clouds i,.lv-shoot,.quick.lv-docked{animation:none!important}.lv-orb,:root{transition:none!important}.lv-shoot{display:none!important}}
+/* Refined hero-only celestial layout. Preserve interactive greeting and other chapters. */
+html.lv-living .hero .visual > .spark,
+html.lv-living .hero .visual > .twinkle,
+html.lv-living .hero .visual > .confetti-dot{display:none!important}
+html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
+.lv-trail{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.lv-trail path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lv-trail .lv-track{stroke:var(--lv-arc-color,#d8d2ff);stroke-width:1;opacity:.13}
+.lv-trail .lv-passed{stroke:var(--lv-arc-color,#d8d2ff);stroke-width:1.5;opacity:.42}
+.lv-orb{width:clamp(38px,5.2vw,76px);top:var(--y,0px);left:var(--x,0px)}
+.lv-sun{box-shadow:0 0 15px 5px #ffe0a44d,0 0 42px 13px #ffd0a02c}
+.lv-moon{filter:drop-shadow(0 0 9px #d9dcff70)}
+.lv-system{width:clamp(68px,9vw,116px);filter:drop-shadow(0 0 4px #c3a5ff30)}
+.lv-system:nth-child(1){--px:9%;--py:calc(var(--lv-visual-y,180px) + 82px)}
+.lv-system:nth-child(2){--px:91%;--py:calc(var(--lv-visual-y,180px) + 145px)}
+.lv-system:nth-child(3){--px:15%;--py:calc(var(--lv-visual-y,180px) + var(--lv-visual-h,400px)*.66)}
+.lv-system:nth-child(4){--px:88%;--py:calc(var(--lv-visual-y,180px) + var(--lv-visual-h,400px)*.67)}
+@media(max-width:760px){
+ .lv-orb{width:35px}
+ .lv-system{width:clamp(52px,17vw,76px)}
+ .lv-system:nth-child(1){--px:12%;--py:calc(var(--lv-visual-y,180px) + 56px)}
+ .lv-system:nth-child(2){--px:88%;--py:calc(var(--lv-visual-y,180px) + var(--lv-visual-h,400px)*.44)}
+ .lv-system:nth-child(3),.lv-system:nth-child(4){display:none}
+}
 `.replace(/\\x60/g,'\x60');
 document.head.append(style);
 const root=document.documentElement;root.classList.add('lv-living');
@@ -63,6 +87,29 @@ sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i>
 hero.prepend(sky);
 const stars=sky.querySelector('.lv-stars');for(let i=0;i<55;i++){const star=document.createElement('i');star.style.cssText='left:'+((i*79+11)%99)+'%;top:'+((i*43+7)%87)+'%;--s:'+(i%9===0?3:1.5)+'px;--d:'+(3+i%5)+'s;--delay:-'+(i%7)+'s';stars.append(star);}
 const sun=sky.querySelector('.lv-sun'),moon=sky.querySelector('.lv-moon');
+const trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.setAttribute('class','lv-trail');trail.setAttribute('aria-hidden','true');
+trail.innerHTML='<path class="lv-track" pathLength="100"/><path class="lv-passed" pathLength="100"/>';sky.insertBefore(trail,sun);
+const visual=hero.querySelector('.hero-grid .visual');
+function skyLayout(){
+ const box=hero.getBoundingClientRect(),v=visual?.getBoundingClientRect(),w=sky.clientWidth,h=sky.clientHeight;
+ if(!w||!h)return null;
+ if(v){sky.style.setProperty('--lv-visual-y',(v.top-box.top)+'px');sky.style.setProperty('--lv-visual-h',v.height+'px');}
+ const mobile=w<=760;
+ // Fit the arc into the top sky rather than moving across the portrait or navigation.
+ const margin=mobile?Math.max(38,w*.16):Math.max(80,w*.13);
+ const edge=mobile?82:Math.min(160,Math.max(108,h*.15)),apex=mobile?42:62;
+ trail.setAttribute('viewBox','0 0 '+w+' '+h);
+ const points=Array.from({length:65},(_,i)=>{const p=i/64;return [margin+(w-2*margin)*p,edge-(edge-apex)*Math.sin(Math.PI*p)];});
+ const d=points.map((pt,i)=>(i?'L':'M')+pt[0].toFixed(2)+' '+pt[1].toFixed(2)).join(' ');
+ trail.querySelectorAll('path').forEach(el=>el.setAttribute('d',d));
+ return {w,margin,edge,apex};
+}
+function placeOrb(el,p,layout){
+ if(!layout)return;
+ const {w,margin,edge,apex}=layout;
+ el.style.setProperty('--x',(margin+(w-2*margin)*p)+'px');
+ el.style.setProperty('--y',(edge-(edge-apex)*Math.sin(Math.PI*p))+'px');
+}
 const planets=document.createElement('div');planets.className='lv-planets';
 const systems=[
  {colors:['#ffd3a1','#f08a9b','#a74c8c'],ring:true,moons:[{r:3.6,rx:42,ry:20,d:11,c:'#fff1c5'},{r:2.4,rx:53,ry:30,d:19,c:'#cfbaff'}]},
@@ -74,7 +121,7 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 systems.forEach((p,i)=>{
  const id='lv-planet-'+i,el=document.createElement('div');el.className='lv-system';
  const path=m=>'M'+(60-m.rx)+' 42 A'+m.rx+' '+m.ry+' 0 1 1 '+(60+m.rx)+' 42 A'+m.rx+' '+m.ry+' 0 1 1 '+(60-m.rx)+' 42 Z';
- const tracks=p.moons.map(m=>'<path d="'+path(m)+'" fill="none" stroke="#e6dcff" stroke-opacity=".36" stroke-width=".7"/>').join('');
+ const tracks=p.moons.map(m=>'<path d="'+path(m)+'" fill="none" stroke="#e6dcff" stroke-opacity=".24" stroke-width=".65"/>').join('');
  const moons=p.moons.map((m,j)=>'<circle r="'+m.r+'" fill="'+m.c+'" stroke="#fff" stroke-opacity=".5" stroke-width=".5"><animateMotion path="'+path(m)+'" dur="'+m.d+'s" begin="-'+(2+i*2+j*4)+'s" repeatCount="indefinite"/></circle>').join('');
  const ring=p.ring?'<ellipse cx="60" cy="42" rx="29" ry="8" transform="rotate(-23 60 42)" fill="none" stroke="'+p.colors[0]+'" stroke-width="2" opacity=".8"/>':'';
  el.innerHTML='<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="'+id+'" cx="30%" cy="25%" r="80%"><stop stop-color="'+p.colors[0]+'"/><stop offset=".55" stop-color="'+p.colors[1]+'"/><stop offset="1" stop-color="'+p.colors[2]+'"/></radialGradient><clipPath id="'+id+'-clip"><circle cx="60" cy="42" r="17"/></clipPath></defs>'+tracks+'<circle cx="60" cy="42" r="17" fill="url(#'+id+')" stroke="'+p.colors[0]+'" stroke-opacity=".55" stroke-width=".75"/><g clip-path="url(#'+id+'-clip)" fill="none" stroke="'+p.colors[0]+'" stroke-opacity=".32" stroke-width="2"><path d="M42 37 Q57 46 78 34"/><path d="M42 46 Q57 54 78 42"/></g>'+ring+moons+'</svg>';
@@ -104,13 +151,17 @@ function update(){
  root.dataset.lvNight=String(night>.65);
  root.style.setProperty('--lv-stars',String(night));root.style.setProperty('--lv-clouds',String(1-night));root.style.setProperty('--lv-planets',String(.28+.62*night));
  root.style.setProperty('--lv-ink',isDark?'#fff9ee':'#201831');root.style.setProperty('--lv-muted',isDark?'#e4d8f3':'#261c37');root.style.setProperty('--lv-border',isDark?'#ffffff66':'#20183166');root.style.setProperty('--lv-dock',isDark?'rgba(25,22,40,.91)':'rgba(255,249,238,.91)');
- const p=clamp((t-rise)/(set-rise));sun.style.setProperty('--x',(10+80*p)+'%');sun.style.setProperty('--y',(43-32*Math.sin(Math.PI*p))+'%');sun.style.opacity=String((1-night)*.9);
- const np=clamp(((t-set+24)%24)/((rise+24-set)));moon.style.setProperty('--x',(12+76*np)+'%');moon.style.setProperty('--y',(39-28*Math.sin(Math.PI*np))+'%');moon.style.opacity=String(night*.9);
+ const layout=skyLayout(),p=clamp((t-rise)/(set-rise)),np=clamp(((t-set+24)%24)/(rise+24-set));
+ placeOrb(sun,p,layout);placeOrb(moon,np,layout);
+ sun.style.opacity=String((1-night)*.9);moon.style.opacity=String(night*.9);
+ const progress=night>.5?np:p;
+ trail.style.setProperty('--lv-arc-color',night>.5?'#d8d2ff':'#fff2c8');
+ trail.querySelector('.lv-passed').setAttribute('stroke-dasharray',Math.max(0,progress*100)+' 100');
  const phase=moonPhase(date),c=Math.cos(phase*2*Math.PI),wax=phase<.5,rx=Math.max(.01,45*Math.abs(c));const outer=wax?1:0,inner=c>=0?1-outer:outer;
  moon.querySelector('path').setAttribute('d','M50 5 A45 45 0 0 '+outer+' 50 95 A'+rx+' 45 0 0 '+inner+' 50 5 Z');
 
 }
-update();setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+update();if('ResizeObserver' in window){const skyResize=new ResizeObserver(update);skyResize.observe(hero);}else{addEventListener('resize',update,{passive:true});}setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
 const home=document.createElement('div');home.className='lv-nav-home';nav.before(home);home.append(nav);
 let docked=false,frame=0;
 function dock(){
