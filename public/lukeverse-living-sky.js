@@ -68,7 +68,8 @@ html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
 .lv-trail .lv-passed{stroke:var(--lv-arc-color,#d8d2ff);stroke-width:1.5;opacity:.42}
 .lv-orb{width:clamp(38px,5.2vw,76px);top:var(--y,0px);left:var(--x,0px)}
 .lv-sun{box-shadow:0 0 15px 5px #ffe0a44d,0 0 42px 13px #ffd0a02c}
-.lv-moon{filter:drop-shadow(0 0 9px #d9dcff70)}
+.lv-moon{filter:drop-shadow(0 0 4px #e1e3ff40) drop-shadow(0 0 12px #c4c9ef22)}
+.lv-trail{transition:opacity 2s linear}
 .lv-system{width:clamp(68px,9vw,116px);filter:drop-shadow(0 0 4px #c3a5ff30)}
 .lv-system:nth-child(1){--px:9%;--py:calc(var(--lv-visual-y,180px) + 82px)}
 .lv-system:nth-child(2){--px:91%;--py:calc(var(--lv-visual-y,180px) + 145px)}
@@ -85,7 +86,7 @@ html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
 document.head.append(style);
 const root=document.documentElement;root.classList.add('lv-living');
 const sky=document.createElement('div');sky.className='lv-sky';sky.setAttribute('aria-hidden','true');
-sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i><i></i></div><div class="lv-orb lv-sun"></div><div class="lv-orb lv-moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#b4b4ce" opacity=".62" stroke="#e4dcff" stroke-opacity=".55" stroke-width="1"/><path id="lv-moon-lit" fill="#fff1df"/><g fill="#9290ae" opacity=".2"><circle cx="33" cy="35" r="7"/><circle cx="64" cy="58" r="10"/><circle cx="43" cy="70" r="4"/></g></svg></div><i class="lv-shoot"></i><i class="lv-shoot"></i>';
+sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i><i></i></div><div class="lv-orb lv-sun"></div><div class="lv-orb lv-moon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lv-lunar-surface" cx="34%" cy="28%" r="76%"><stop stop-color="#f1eee5"/><stop offset=".55" stop-color="#c6c4be"/><stop offset=".86" stop-color="#a09fa3"/><stop offset="1" stop-color="#73747c"/></radialGradient><radialGradient id="lv-lunar-dark" cx="38%" cy="32%" r="75%"><stop stop-color="#555465"/><stop offset="1" stop-color="#282738"/></radialGradient><radialGradient id="lv-lunar-crater" cx="38%" cy="28%" r="75%"><stop stop-color="#77777d"/><stop offset=".66" stop-color="#9a9998"/><stop offset=".87" stop-color="#d7d4ca"/><stop offset="1" stop-color="#a4a3a2"/></radialGradient><clipPath id="lv-lunar-disc"><circle cx="50" cy="50" r="45"/></clipPath><clipPath id="lv-lunar-phase"><path id="lv-moon-lit"/></clipPath><filter id="lv-lunar-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="4" seed="17" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><g id="lv-lunar-detail" clip-path="url(#lv-lunar-disc)"><g fill="#777980" opacity=".63"><path d="M16 27Q22 17 32 20L43 26 47 36 39 45 28 43 21 37Z"/><path d="M44 15Q55 12 64 21L68 29 62 39 53 40 45 30Z"/><path d="M49 43L60 37 73 41 81 52 76 63 65 65 58 58 47 56Z"/><path d="M23 48Q34 42 41 51L40 63 30 68 19 59Z"/><path d="M65 69L74 64 84 71 77 82 65 83 59 76Z"/></g><g fill="url(#lv-lunar-crater)" opacity=".82"><circle cx="39" cy="72" r="7.4"/><circle cx="74" cy="29" r="5.8"/><circle cx="25" cy="32" r="3.1"/><circle cx="56" cy="65" r="4.6"/><circle cx="24" cy="76" r="4.3"/><circle cx="82" cy="57" r="3.1"/><circle cx="54" cy="19" r="2.2"/><circle cx="46" cy="84" r="2.5"/><circle cx="64" cy="49" r="2.8"/><circle cx="31" cy="55" r="2.1"/><circle cx="16" cy="47" r="2.6"/><circle cx="62" cy="85" r="2"/><circle cx="86" cy="43" r="2.2"/><circle cx="48" cy="34" r="2.1"/></g><g stroke="#e1ded4" stroke-width=".65" opacity=".32" fill="none"><path d="M39 72L22 88M39 72L53 94M39 72L65 76M39 72L29 49M39 72L12 66M39 72L63 54"/></g><rect x="5" y="5" width="90" height="90" filter="url(#lv-lunar-grain)" opacity=".20" style="mix-blend-mode:multiply"/></g></defs><circle cx="50" cy="50" r="45" fill="url(#lv-lunar-dark)" opacity=".83"/><use href="#lv-lunar-detail" opacity=".13"/><g clip-path="url(#lv-lunar-phase)"><circle cx="50" cy="50" r="45" fill="url(#lv-lunar-surface)"/><use href="#lv-lunar-detail"/></g></svg></div><i class="lv-shoot"></i><i class="lv-shoot"></i>';
 hero.prepend(sky);
 const stars=sky.querySelector('.lv-stars');for(let i=0;i<55;i++){const star=document.createElement('i');star.style.cssText='left:'+((i*79+11)%99)+'%;top:'+((i*43+7)%87)+'%;--s:'+(i%9===0?3:1.5)+'px;--d:'+(3+i%5)+'s;--delay:-'+(i%7)+'s';stars.append(star);}
 const sun=sky.querySelector('.lv-sun'),moon=sky.querySelector('.lv-moon');
@@ -161,12 +162,13 @@ function update(){
  root.style.setProperty('--lv-ink',isDark?'#fff9ee':'#201831');root.style.setProperty('--lv-muted',isDark?'#e4d8f3':'#261c37');root.style.setProperty('--lv-border',isDark?'#ffffff66':'#20183166');root.style.setProperty('--lv-dock',isDark?'rgba(25,22,40,.91)':'rgba(255,249,238,.91)');
  const layout=skyLayout(),p=clamp((t-rise)/(set-rise)),np=clamp(((t-set+24)%24)/(rise+24-set));
  placeOrb(sun,p,layout);placeOrb(moon,np,layout);
- sun.style.opacity=String((1-night)*.9);moon.style.opacity=String(night*.9);
- const progress=night>.5?np:p;
- trail.style.setProperty('--lv-arc-color',night>.5?'#d8d2ff':'#fff2c8');
- trail.querySelector('.lv-passed').setAttribute('stroke-dasharray',Math.max(0,progress*100)+' 100');
+ sun.style.opacity=String((1-night)*.9);moon.style.opacity=String(night*.98);
+ // The moon travels through open sky; only the sun has a visible track.
+ trail.style.opacity=night>.5?'0':String(1-night);
+ trail.style.setProperty('--lv-arc-color','#fff2c8');
+ trail.querySelector('.lv-passed').setAttribute('stroke-dasharray',Math.max(0,p*100)+' 100');
  const phase=moonPhase(date),c=Math.cos(phase*2*Math.PI),wax=phase<.5,rx=Math.max(.01,45*Math.abs(c));const outer=wax?1:0,inner=c>=0?1-outer:outer;
- moon.querySelector('path').setAttribute('d','M50 5 A45 45 0 0 '+outer+' 50 95 A'+rx+' 45 0 0 '+inner+' 50 5 Z');
+ moon.querySelector('#lv-moon-lit').setAttribute('d','M50 5 A45 45 0 0 '+outer+' 50 95 A'+rx+' 45 0 0 '+inner+' 50 5 Z');
 
 }
 update();if('ResizeObserver' in window){const skyResize=new ResizeObserver(update);skyResize.observe(hero);}else{addEventListener('resize',update,{passive:true});}setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
