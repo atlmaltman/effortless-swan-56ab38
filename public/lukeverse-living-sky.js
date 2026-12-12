@@ -62,14 +62,9 @@ html.lv-living .hero .visual > .spark,
 html.lv-living .hero .visual > .twinkle,
 html.lv-living .hero .visual > .confetti-dot{display:none!important}
 html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
-.lv-trail{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
-.lv-trail path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.lv-trail .lv-track{stroke:var(--lv-arc-color,#d8d2ff);stroke-width:1;opacity:.13}
-.lv-trail .lv-passed{stroke:var(--lv-arc-color,#d8d2ff);stroke-width:1.5;opacity:.42}
 .lv-orb{width:clamp(38px,5.2vw,76px);top:var(--y,0px);left:var(--x,0px)}
 .lv-sun{box-shadow:0 0 15px 5px #ffe0a44d,0 0 42px 13px #ffd0a02c}
 .lv-moon{filter:drop-shadow(0 0 4px #e1e3ff40) drop-shadow(0 0 12px #c4c9ef22)}
-.lv-trail{transition:opacity 2s linear}
 .lv-system{width:clamp(68px,9vw,116px);filter:drop-shadow(0 0 4px #c3a5ff30)}
 .lv-system:nth-child(1){--px:9%;--py:calc(var(--lv-visual-y,180px) + 82px)}
 .lv-system:nth-child(2){--px:91%;--py:calc(var(--lv-visual-y,180px) + 145px)}
@@ -90,8 +85,6 @@ sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i>
 hero.prepend(sky);
 const stars=sky.querySelector('.lv-stars');for(let i=0;i<55;i++){const star=document.createElement('i');star.style.cssText='left:'+((i*79+11)%99)+'%;top:'+((i*43+7)%87)+'%;--s:'+(i%9===0?3:1.5)+'px;--d:'+(3+i%5)+'s;--delay:-'+(i%7)+'s';stars.append(star);}
 const sun=sky.querySelector('.lv-sun'),moon=sky.querySelector('.lv-moon');
-const trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.setAttribute('class','lv-trail');trail.setAttribute('aria-hidden','true');
-trail.innerHTML='<path class="lv-track" pathLength="100"/><path class="lv-passed" pathLength="100"/>';sky.insertBefore(trail,sun);
 const visual=hero.querySelector('.hero-grid .visual');
 function skyLayout(){
  const box=hero.getBoundingClientRect(),v=visual?.getBoundingClientRect(),w=sky.clientWidth,h=sky.clientHeight;
@@ -107,10 +100,6 @@ function skyLayout(){
  // A dedicated band between the header and greeting, including the entire orb radius.
  const apex=Math.max(radius+10,headerBottom+radius+7);
  const edge=Math.max(apex,Math.min(apex+(mobile?17:23),Math.min(greetingTop,gridTop)-radius-8));
- trail.setAttribute('viewBox','0 0 '+w+' '+h);
- const points=Array.from({length:65},(_,i)=>{const p=i/64;return [margin+(w-2*margin)*p,edge-(edge-apex)*Math.sin(Math.PI*p)];});
- const d=points.map((pt,i)=>(i?'L':'M')+pt[0].toFixed(2)+' '+pt[1].toFixed(2)).join(' ');
- trail.querySelectorAll('path').forEach(el=>el.setAttribute('d',d));
  return {w,margin,edge,apex};
 }
 function placeOrb(el,p,layout){
@@ -163,10 +152,6 @@ function update(){
  const layout=skyLayout(),p=clamp((t-rise)/(set-rise)),np=clamp(((t-set+24)%24)/(rise+24-set));
  placeOrb(sun,p,layout);placeOrb(moon,np,layout);
  sun.style.opacity=String((1-night)*.9);moon.style.opacity=String(night*.98);
- // The moon travels through open sky; only the sun has a visible track.
- trail.style.opacity=night>.5?'0':String(1-night);
- trail.style.setProperty('--lv-arc-color','#fff2c8');
- trail.querySelector('.lv-passed').setAttribute('stroke-dasharray',Math.max(0,p*100)+' 100');
  const phase=moonPhase(date),c=Math.cos(phase*2*Math.PI),wax=phase<.5,rx=Math.max(.01,45*Math.abs(c));const outer=wax?1:0,inner=c>=0?1-outer:outer;
  moon.querySelector('#lv-moon-lit').setAttribute('d','M50 5 A45 45 0 0 '+outer+' 50 95 A'+rx+' 45 0 0 '+inner+' 50 5 Z');
 
