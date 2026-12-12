@@ -28,7 +28,9 @@ html.lv-living .hero+.edge-cosmic{--edge-from:var(--lv-bottom)!important;--edge-
 .lv-clouds i{position:absolute;display:block;width:60%;height:13%;border-radius:50%;background:radial-gradient(ellipse,#fff9ed8c,transparent 70%);filter:blur(12px);animation:lv-drift 55s ease-in-out infinite alternate}
 .lv-clouds i:nth-child(1){top:12%;left:-15%}.lv-clouds i:nth-child(2){top:32%;right:-18%;animation-delay:-24s}.lv-clouds i:nth-child(3){top:54%;left:5%;animation-delay:-40s}
 @keyframes lv-drift{to{transform:translateX(28vw)}}
-.lv-orb{position:absolute;top:var(--y,18%);left:var(--x,78%);width:clamp(50px,8vw,112px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;transition:left 2s linear,top 2s linear,opacity 2s;pointer-events:none}
+.lv-orb{position:absolute;top:var(--y,18%);left:var(--x,78%);width:clamp(50px,8vw,112px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;visibility:hidden;opacity:0;transition:none;pointer-events:none}
+.lv-sky.lv-positioned .lv-orb{visibility:visible}
+.lv-sky.lv-settled .lv-orb{transition:opacity 2s linear}
 .lv-sun{background:radial-gradient(circle at 35% 35%,#fff9dc,#ffdf90 72%,#ffbc76);box-shadow:0 0 28px 12px #ffe0a44d,0 0 90px 35px #ffd0a02c}
 .lv-moon{filter:drop-shadow(0 0 16px #d9dcff80);overflow:visible}
 .lv-moon svg{width:100%;height:100%;display:block;overflow:visible}
@@ -154,6 +156,11 @@ function update(){
  sun.style.opacity=String((1-night)*.9);moon.style.opacity=String(night*.98);
  const phase=moonPhase(date),c=Math.cos(phase*2*Math.PI),wax=phase<.5,rx=Math.max(.01,45*Math.abs(c));const outer=wax?1:0,inner=c>=0?1-outer:outer;
  moon.querySelector('#lv-moon-lit').setAttribute('d','M50 5 A45 45 0 0 '+outer+' 50 95 A'+rx+' 45 0 0 '+inner+' 50 5 Z');
+ if(layout&&!sky.classList.contains('lv-positioned')){
+  // Reveal only after coordinates, opacity and lunar phase have been initialized.
+  sky.classList.add('lv-positioned');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sky.classList.add('lv-settled')));
+ }
 
 }
 update();if('ResizeObserver' in window){const skyResize=new ResizeObserver(update);skyResize.observe(hero);}else{addEventListener('resize',update,{passive:true});}setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
