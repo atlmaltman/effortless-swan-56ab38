@@ -56,6 +56,8 @@ html.lv-living main [id]{scroll-margin-top:calc(var(--lv-height) + 17px)}
 @media(max-width:350px){.quick.lv-docked a{font-size:9px;padding:7px 6px}}
 @media(prefers-reduced-motion:reduce){html.lv-living *,html.lv-living *:before{--lv-motion:0}.lv-stars i,.lv-clouds i,.lv-shoot,.quick.lv-docked{animation:none!important}.lv-orb,:root{transition:none!important}.lv-shoot{display:none!important}}
 /* Refined hero-only celestial layout. Preserve interactive greeting and other chapters. */
+html.lv-living .hero{padding-top:176px}
+@media(max-width:760px){html.lv-living .hero{padding-top:142px}}
 html.lv-living .hero .visual > .spark,
 html.lv-living .hero .visual > .twinkle,
 html.lv-living .hero .visual > .confetti-dot{display:none!important}
@@ -83,7 +85,7 @@ html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
 document.head.append(style);
 const root=document.documentElement;root.classList.add('lv-living');
 const sky=document.createElement('div');sky.className='lv-sky';sky.setAttribute('aria-hidden','true');
-sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i><i></i></div><div class="lv-orb lv-sun"></div><div class="lv-orb lv-moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#b4b4ce" opacity=".32"/><path id="lv-moon-lit" fill="#fff1df"/><g fill="#9290ae" opacity=".2"><circle cx="33" cy="35" r="7"/><circle cx="64" cy="58" r="10"/><circle cx="43" cy="70" r="4"/></g></svg></div><i class="lv-shoot"></i><i class="lv-shoot"></i>';
+sky.innerHTML='<div class="lv-stars"></div><div class="lv-clouds"><i></i><i></i><i></i></div><div class="lv-orb lv-sun"></div><div class="lv-orb lv-moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#b4b4ce" opacity=".62" stroke="#e4dcff" stroke-opacity=".55" stroke-width="1"/><path id="lv-moon-lit" fill="#fff1df"/><g fill="#9290ae" opacity=".2"><circle cx="33" cy="35" r="7"/><circle cx="64" cy="58" r="10"/><circle cx="43" cy="70" r="4"/></g></svg></div><i class="lv-shoot"></i><i class="lv-shoot"></i>';
 hero.prepend(sky);
 const stars=sky.querySelector('.lv-stars');for(let i=0;i<55;i++){const star=document.createElement('i');star.style.cssText='left:'+((i*79+11)%99)+'%;top:'+((i*43+7)%87)+'%;--s:'+(i%9===0?3:1.5)+'px;--d:'+(3+i%5)+'s;--delay:-'+(i%7)+'s';stars.append(star);}
 const sun=sky.querySelector('.lv-sun'),moon=sky.querySelector('.lv-moon');
@@ -97,7 +99,13 @@ function skyLayout(){
  const mobile=w<=760;
  // Fit the arc into the top sky rather than moving across the portrait or navigation.
  const margin=mobile?Math.max(38,w*.16):Math.max(80,w*.13);
- const edge=mobile?82:Math.min(160,Math.max(108,h*.15)),apex=mobile?42:62;
+ const radius=sun.getBoundingClientRect().width/2;
+ const headerBottom=Math.max(0,top.getBoundingClientRect().bottom-box.top);
+ const greetingTop=(hero.querySelector('.greeting-stickers')?.getBoundingClientRect().top??(box.top+142))-box.top;
+ const gridTop=hero.querySelector('.hero-grid').getBoundingClientRect().top-box.top;
+ // A dedicated band between the header and greeting, including the entire orb radius.
+ const apex=Math.max(radius+10,headerBottom+radius+7);
+ const edge=Math.max(apex,Math.min(apex+(mobile?17:23),Math.min(greetingTop,gridTop)-radius-8));
  trail.setAttribute('viewBox','0 0 '+w+' '+h);
  const points=Array.from({length:65},(_,i)=>{const p=i/64;return [margin+(w-2*margin)*p,edge-(edge-apex)*Math.sin(Math.PI*p)];});
  const d=points.map((pt,i)=>(i?'L':'M')+pt[0].toFixed(2)+' '+pt[1].toFixed(2)).join(' ');
