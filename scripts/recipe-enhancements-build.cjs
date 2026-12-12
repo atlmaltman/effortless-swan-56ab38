@@ -1,0 +1,1 @@
+const fs = require('node:fs');const file='public/index.html';const html=fs.readFileSync(file,'utf8');const tag='<script defer src="/recipe-enhancements.js"></script>';if(!html.includes(tag)){if(!/<\/body>/i.test(html))throw new Error('Missing HTML body');fs.writeFileSync(file,html.replace(/<\/body>/i,tag+'</body>'));}

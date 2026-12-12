@@ -1,4 +1,5 @@
 [build]
+  command = "node scripts/recipe-enhancements-build.cjs"
   publish = "public"
 
 [build.environment]
