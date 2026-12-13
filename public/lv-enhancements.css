@@ -110,6 +110,33 @@ html:has(.lv-rainbow-reward[open]){overflow:hidden}
  .lv-universe-card,.lv-u-glint,.lv-u-texture,.lv-u-message,.lv-u-deep-flare,.lv-universe-revealed .lv-u-comet{animation:none}
 }
 
+/* The unlocked universe parks beside the original Find me universe. */
+header.top .lv-universe-home{pointer-events:auto;display:grid;place-items:center;position:relative;flex:none;width:44px;height:44px;margin:0 0 0 11px;padding:0;background:none;border:0;border-radius:50%;color:#e8d1ff;cursor:pointer;touch-action:manipulation}
+header.top .lv-universe-home[hidden]{display:none}
+.lv-universe-home:focus-visible{outline:2px dashed currentColor;outline-offset:2px}
+.lv-universe-home .lv-universe-emblem{position:relative;display:block;width:38px;height:38px;border-radius:50%;isolation:isolate;transition:transform .2s ease;filter:drop-shadow(0 0 6px #d5a0ff75);background:radial-gradient(circle,#58357f 5%,#2b1a51 49%,#180e2b75 61%,transparent 73%)}
+@media(max-width:760px){.lv-universe-home .lv-universe-emblem{width:34px;height:34px}}
+.lv-universe-home:hover .lv-universe-emblem,.lv-universe-home:focus-visible .lv-universe-emblem{filter:drop-shadow(0 0 8px #ffc3e9b0)}
+.lv-universe-home.lv-ue-landing .lv-universe-emblem{visibility:hidden;transform:none}
+.lv-universe-emblem i{position:absolute;display:block}
+.lv-ue-peach{left:36%;top:34%;width:30%;height:30%;border-radius:50%;background:radial-gradient(circle at 28% 23%,#fff4a8,#f7a17f 48%,#e76f9e 69%,#7d45ae);box-shadow:0 0 3px #ffb9d7}
+.lv-ue-peach::after{content:'';position:absolute;top:-14%;left:53%;width:47%;height:31%;border-radius:95% 0;transform:rotate(-28deg);background:#a8eca5}
+.lv-ue-orbit,.lv-ue-ring{inset:15%;border-radius:50%;border:1px solid #dfc1ff86}
+.lv-ue-ring{inset:41% 23%;height:25%;transform:rotate(-28deg);border-color:#ffdb96;border-top-color:#c7adff;border-left-color:#d8b1f0}
+.lv-ue-moons{inset:15%;animation:lv-ue-turn 7.6s linear infinite}
+.lv-ue-moons::before,.lv-ue-moons::after{content:'';position:absolute;width:4px;height:4px;background:#afeef5;border-radius:50%;box-shadow:0 0 4px currentColor;left:calc(50% - 2px);top:-1px}
+.lv-ue-moons::after{top:auto;bottom:-1px;width:3px;height:3px;background:#efadf5}
+.lv-ue-spark{width:4px;height:4px;background:#fff0ce;top:18%;right:14%;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@keyframes lv-ue-turn{to{transform:rotate(360deg)}}
+.lv-u-flight{position:fixed;z-index:4;pointer-events:none;transform-origin:center}
+.lv-u-flight .lv-orrery{width:100%;height:100%;max-width:none}
+.lv-u-flight-placeholder{pointer-events:none}
+.lv-u-deep-sky{transition:opacity 930ms cubic-bezier(.4,.08,.28,1)}
+.lv-universe-landing .lv-u-deep-sky,.lv-universe-landing .lv-u-warp-halo{opacity:0}
+.lv-universe-landing .lv-u-message{pointer-events:none;animation:lv-u-message-away .24s ease-in both}
+@keyframes lv-u-message-away{to{opacity:0;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.lv-ue-moons{animation:none}.lv-u-deep-sky,.lv-universe-emblem{transition:none!important}}
+
 /* ---------- Birthday ---------- */
 .lv-bday{position:absolute;z-index:5;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100% - 32px);padding:9px 16px;border-radius:99px;background:#fff9ee;color:#181527;font:800 13px/1.3 Arial,sans-serif;box-shadow:0 6px 22px #18152733;border:2px solid transparent;background-image:linear-gradient(#fff9ee,#fff9ee),linear-gradient(90deg,#f4495f,#ff912b,#ffd43b,#29b76e,#377dff,#a259ed);background-origin:border-box;background-clip:padding-box,border-box;text-align:center}
 .lv-bday b{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:15px}

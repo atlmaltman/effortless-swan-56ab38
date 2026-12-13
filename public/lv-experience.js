@@ -292,7 +292,22 @@ function deepSky(){
   field.append(el('div','lv-u-nebula'),dust,el('i','lv-u-comet'));
   return field;
 }
-function rainbow(trigger){
+const UNIVERSE_HOME='lv-secret-sky-unlocked';
+let universeHome=null;
+function installUniverseHome(){
+  const find=document.querySelector('header.top .find-shortcut');if(!find)return;
+  const pin=el('button','lv-universe-home');pin.id='lv-universe-home';pin.type='button';pin.hidden=true;
+  pin.setAttribute('aria-label','Open the hidden universe');
+  pin.setAttribute('aria-haspopup','dialog');
+  pin.title='Hidden universe';
+  const emblem=el('span','lv-universe-emblem');emblem.setAttribute('aria-hidden','true');
+  emblem.append(el('i','lv-ue-orbit'),el('i','lv-ue-peach'),el('i','lv-ue-ring'),el('i','lv-ue-moons'),el('i','lv-ue-spark'));
+  pin.append(emblem);find.after(pin);
+  pin.addEventListener('click',()=>rainbow(pin,true));
+  try{pin.hidden=localStorage.getItem(UNIVERSE_HOME)!=='yes'}catch{}
+  universeHome={pin,emblem};
+}
+function rainbow(trigger,revisit=false){
   if(rewarding)return;rewarding=true;
   const wrap=el('dialog','lv-rainbow-reward');
   wrap.setAttribute('aria-labelledby','lv-universe-title');
@@ -312,12 +327,12 @@ function rainbow(trigger){
   const space=deepSky(),halo=el('i','lv-u-warp-halo');halo.setAttribute('aria-hidden','true');
   const card=el('div','lv-universe-card');card.hidden=true;
   const title=el('h2','','You found the hidden universe!');title.id='lv-universe-title';
-  const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=()=>wrap.close();
+  const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=backToEarth;
   const {sky,motion}=universeArt();
   const message=el('div','lv-u-message');
   message.append(el('p','lv-u-kicker','THE LUKEVERSE · SECRET SKY'),title,el('p','lv-u-note','Three little stars. A whole universe.'),close);
   card.append(sky,message);wrap.append(curtain,space,halo,card);document.body.append(wrap);
-  let revealTimer,fallback,portalFallback;
+  let revealTimer,fallback,portalFallback,landing=false,flightAnimation,landingFocus;
   const running=[];
   const syncMotion=()=>{
     while(running.length)running.pop().cancel();
@@ -325,11 +340,58 @@ function rainbow(trigger){
   };
   function cleanup(){
     clearTimeout(revealTimer);clearTimeout(fallback);clearTimeout(portalFallback);reduced.removeEventListener?.('change',syncMotion);
-    while(running.length)running.pop().cancel();wrap.remove();rewarding=false;
-    if(trigger?.isConnected)trigger.focus({preventScroll:true});
+    while(running.length)running.pop().cancel();
+    flightAnimation?.cancel();removeEventListener('resize',finishLanding);
+    wrap.remove();rewarding=false;
+    const focus=landingFocus||trigger;
+    if(focus?.isConnected)focus.focus({preventScroll:true});
   }
   wrap.addEventListener('close',cleanup,{once:true});
-  wrap.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target))wrap.close()});
+  wrap.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target))backToEarth()});
+  wrap.addEventListener('cancel',event=>{
+    if(!card.hidden){event.preventDefault();backToEarth()}
+  });
+  function finishLanding(){
+    if(!landing||!wrap.open)return;
+    const {pin}=universeHome;
+    pin.classList.remove('lv-ue-landing');
+    try{localStorage.setItem(UNIVERSE_HOME,'yes')}catch{}
+    landingFocus=pin;wrap.close();
+    if(!reduced.matches&&typeof pin.animate==='function'){
+      pin.animate([{transform:'scale(.90)'},{transform:'scale(1.14)',offset:.42},{transform:'none'}],
+        {duration:300,easing:'ease-out'});
+    }
+  }
+  function backToEarth(){
+    if(landing||!wrap.open)return;
+    if(!universeHome){wrap.close();return}
+    landing=true;
+    const {pin,emblem}=universeHome;
+    pin.classList.add('lv-ue-landing');pin.hidden=false;
+    dispatchEvent(new Event('lv:universe-home'));
+    // The homepage sits under the dialog. Align the destination before measuring it.
+    const pos=pin.getBoundingClientRect();
+    if(pos.top<0||pos.bottom>innerHeight)pin.scrollIntoView({behavior:'instant',block:'center'});
+    const from=sky.getBoundingClientRect(),to=emblem.getBoundingClientRect();
+    if(reduced.matches||typeof sky.animate!=='function'||!from.width||!to.width){finishLanding();return}
+    // Keep the actual animated scene, not a screenshot, in flight above the fading sky.
+    const placeholder=el('div','lv-u-flight-placeholder');
+    placeholder.style.cssText='width:'+from.width+'px;height:'+from.height+'px';
+    sky.replaceWith(placeholder);
+    const flight=el('div','lv-u-flight');
+    flight.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
+    flight.append(sky);wrap.append(flight);wrap.classList.add('lv-universe-landing');
+    const x=to.left+to.width/2-from.left-from.width/2,y=to.top+to.height/2-from.top-from.height/2;
+    const ratio=to.width/from.width;
+    flightAnimation=flight.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:'translate('+x*.35+'px,'+y*.16+'px) scale(.68)',opacity:1,offset:.37},
+      {transform:'translate('+x*.87+'px,'+y*.81+'px) scale('+Math.max(.14,ratio*1.5)+')',opacity:1,offset:.8},
+      {transform:'translate('+x+'px,'+y+'px) scale('+ratio+')',opacity:1}
+    ],{duration:1040,fill:'forwards',easing:'cubic-bezier(.36,.02,.26,1)'});
+    addEventListener('resize',finishLanding,{once:true});
+    flightAnimation.finished.then(finishLanding,finishLanding);
+  }
   function reveal(){
     if(!wrap.open||!card.hidden)return;
     clearTimeout(fallback);clearTimeout(portalFallback);card.hidden=false;wrap.classList.add('lv-universe-opening','lv-universe-revealed');syncMotion();close.focus({preventScroll:true});
@@ -346,6 +408,7 @@ function rainbow(trigger){
   wrap.showModal();
   reduced.addEventListener?.('change',syncMotion);
   if(reduced.matches)reveal();
+  else if(revisit)openPortal();
   else{
     curtain.lastElementChild.addEventListener('animationend',afterRainbow,{once:true});
     fallback=setTimeout(openPortal,1880);
@@ -373,7 +436,7 @@ function magicStars(){
     const top=35;
     const heroText=[...hero.querySelectorAll('.hero-copy :is(h1,p,.eyebrow)')];
     const guards=[...hero.querySelectorAll('button:not(.lv-magic-star),a,h1 img'),
-      ...document.querySelectorAll('.topbar,.find-shortcut,.hero-navigation,.header-dock,.lv-docked')];
+      ...document.querySelectorAll('.topbar,.find-shortcut,.lv-universe-home,.hero-navigation,.header-dock,.lv-docked')];
     const textRects=heroText.flatMap(node=>{
       const range=new Range();range.selectNodeContents(node);return Array.from(range.getClientRects());
     });
@@ -406,12 +469,13 @@ function magicStars(){
   }
   hero.append(layer);place();
   addEventListener('resize',place,{passive:true});
+  addEventListener('lv:universe-home',place);
   if('ResizeObserver' in window)new ResizeObserver(place).observe(hero);
 
 }
 
 /* ---------------- Boot ---------------- */
-layoutInstagram();if(postcardSample)renderMemories();magicStars();birthday();
+layoutInstagram();if(postcardSample)renderMemories();installUniverseHome();magicStars();birthday();
 root.dataset.lvLayoutReady='true';dispatchEvent(new Event('lv:boot-state'));
 loadContent();
 if(window.LV_PREVIEW&&new URLSearchParams(location.search).has('hidden-universe')){
