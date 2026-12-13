@@ -477,3 +477,20 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
   grid-column:1/-1;min-height:120px;display:grid;align-items:center;
   color:#624057;font:italic 400 17px/1.3 Georgia,serif;
 }
+
+/* Spotify playback in the same navigation that moves into the floating dock. */
+.quick .lv-music-toggle{
+  display:inline-grid;place-items:center;flex:0 0 auto;box-sizing:border-box;width:44px;height:44px;
+  padding:0;border:1px solid currentColor;border-radius:50%;color:inherit;background:transparent;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.quick .lv-music-toggle[hidden]{display:none}
+.quick .lv-music-toggle svg{width:19px;height:19px}
+.quick .lv-music-toggle .lv-music-pause,.quick .lv-music-toggle[aria-pressed=true] .lv-music-note{display:none}
+.quick .lv-music-toggle[aria-pressed=true] .lv-music-pause{display:block}
+.quick .lv-music-toggle[aria-pressed=true]{color:#291b38;background:#ffdaab;border-color:#ffdaab}
+.quick .lv-music-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.quick.lv-docked .lv-music-toggle{border-color:var(--lv-border);color:var(--lv-ink)}
+.quick.lv-docked .lv-music-toggle[aria-pressed=true]{color:#291b38;border-color:#ffdaab}
+.lv-spotify-controller{width:100%}
+@media(max-width:760px){.quick .lv-music-toggle{width:40px;height:40px}}

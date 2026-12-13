@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
+const addSplash = require('./lukeverse-boot.cjs');
 const file = 'public/index.html';
 let html = fs.readFileSync(file, 'utf8');
 if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
@@ -31,5 +32,5 @@ html = html.replace(
 let tags = isProduction ? '' : '<script>window.LV_PREVIEW=true</script>';
 for (const src of scripts) tags += '<script defer src="' + fingerprint(src) + '"></script>';
 html = html.replace(/<\/body>/i, tags + '</body>');
-fs.writeFileSync(file, html);
+fs.writeFileSync(file, addSplash(html, { preview: !isProduction }));
 console.log(`Injected ${scripts.length} scripts (${isProduction ? 'production' : 'preview'} build).`);
