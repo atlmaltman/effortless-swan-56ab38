@@ -232,13 +232,18 @@ function renderSpotify(){
 
 async function loadContent(){
   try{
-    const r=await fetch('/api/site-content',{headers:{Accept:'application/json'}});
+    const initial=window.LVInitialContent;
+    if(initial)delete window.LVInitialContent;
+    const r=await (initial||fetch('/api/site-content',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(3600)}));
+    if(!r)throw Error('Initial request did not finish');
     if(!r.ok)throw Error('HTTP '+r.status);
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
   applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories();renderMemorySharing();showLinkedMemory()}renderSpotify();
+  root.dataset.lvContentReady='true';
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
+  dispatchEvent(new Event('lv:boot-state'));
 }
 
 /* ---------------- Birthday: June 19, Eastern Time ---------------- */
@@ -297,7 +302,9 @@ function magicStars(){
 }
 
 /* ---------------- Boot ---------------- */
-layoutInstagram();if(postcardSample)renderMemories();magicStars();birthday();loadContent();
+layoutInstagram();if(postcardSample)renderMemories();magicStars();birthday();
+root.dataset.lvLayoutReady='true';dispatchEvent(new Event('lv:boot-state'));
+loadContent();
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
 window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};

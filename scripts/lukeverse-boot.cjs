@@ -1,9 +1,12 @@
-/* Small first-paint splash. No network requests, no minimum delay. */
+/* First-paint splash: preload public homepage content and reveal the settled layout. */
 const head = `
 <!-- lv-boot:head -->
 <style>
 #lv-boot-screen{display:none}
 html.lv-booting body>*:not(#lv-boot-screen){visibility:hidden!important}
+html.lv-booting,html.lv-boot-leaving,
+html.lv-booting .hero *,html.lv-boot-leaving .hero *{transition:none!important}
+html.lv-booting .quick.lv-docked,html.lv-boot-leaving .quick.lv-docked{animation:none!important}
 html.lv-booting #lv-boot-screen,html.lv-boot-leaving #lv-boot-screen{
   position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;
   gap:12px;background:radial-gradient(ellipse at 50% 43%,#412b61 0%,#261d3e 46%,#191428 78%);
@@ -27,42 +30,64 @@ html.lv-boot-leaving #lv-boot-screen .lv-boot-ring{stroke-dashoffset:0}
 </style>
 <script>
 (function(){
-  var root=document.documentElement,finished=false,contentReady=false;
+  var root=document.documentElement,finished=false,releasing=false,parsed=false;
   var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var began=performance.now();
   var demo=__LV_SPLASH_PREVIEW__ && new URLSearchParams(location.search).has('preview-splash');
-  function finish(){
+  var decodeReady=false;
+  function finish(reason){
     if(finished)return;
     finished=true;
     clearTimeout(deadline);
+    root.dataset.lvBootResult=reason;
     if(!reduced)root.classList.add('lv-boot-leaving');
     root.classList.remove('lv-booting','lv-boot-loaded');
     var screen=document.getElementById('lv-boot-screen');
     if(screen)screen.setAttribute('aria-hidden','true');
     if(!reduced)setTimeout(function(){root.classList.remove('lv-boot-leaving')},160);
   }
-  function markContent(){contentReady=true}
-  var deadline=setTimeout(finish,1600);
+  function settled(){
+    if(finished||releasing||!parsed||!decodeReady||root.dataset.lvSkyReady!=='true'||root.dataset.lvLayoutReady!=='true'||root.dataset.lvContentReady!=='true')return;
+    releasing=true;
+    var demoWait=demo?Math.max(0,1100-(performance.now()-began)):0;
+    function paintThenReveal(){
+      requestAnimationFrame(function(){
+        // Flush the initial theme while the splash is still opaque, then allow a paint.
+        document.querySelector('.hero')?.getBoundingClientRect();
+        requestAnimationFrame(function(){finish('ready')});
+      });
+    }
+    var scheduled=false;
+    function show(){if(scheduled||finished)return;scheduled=true;if(demoWait)setTimeout(paintThenReveal,demoWait);else paintThenReveal()}
+    if(location.hash==='#memories'||location.hash==='#socials'){
+      var chosen=new URLSearchParams(location.search).get('memory');
+      var gallery=document.querySelector('#lv-postcards'),card=chosen&&gallery?
+        Array.from(gallery.querySelectorAll('[data-memory-id]')).find(function(x){return x.dataset.memoryId===chosen}):null;
+      var photo=(card||gallery)?.querySelector('.lv-postcard-photo img');
+      var assets=[];
+      if(photo&&typeof photo.decode==='function'){photo.loading='eager';assets.push(photo.decode().catch(function(){}))}
+      if(document.fonts?.load)assets.push(document.fonts.load('600 20px "Lukeverse Hand"').catch(function(){}));
+      if(assets.length){var next=setTimeout(show,700);Promise.all(assets).then(function(){clearTimeout(next);show()});return}
+    }
+    show();
+  }
   root.classList.add('lv-booting');
-  addEventListener('lv:content',markContent,{once:true});
-  addEventListener('pageshow',function(e){if(e.persisted)finish()});
+  var deadline=setTimeout(function(){finish('fallback')},4600);
+  var request=new AbortController(),dataDeadline=setTimeout(function(){request.abort()},3600);
+  window.LVInitialContent=fetch('/api/site-content',{headers:{Accept:'application/json'},signal:request.signal})
+    .catch(function(){return null}).finally(function(){clearTimeout(dataDeadline)});
+  addEventListener('lv:boot-state',settled);
+  addEventListener('pageshow',function(e){if(e.persisted)finish('restored')});
   document.addEventListener('DOMContentLoaded',function(){
+    parsed=true;
     if(finished)return;
     root.classList.add('lv-boot-loaded');
-    var waits=[];
-    if(location.hash==='#memories'||location.hash==='#socials'){
-      if(!contentReady&&!document.querySelector('#lv-postcards .lv-real-postcard')){
-        waits.push(new Promise(function(resolve){addEventListener('lv:content',resolve,{once:true})}));
-      }
-    }else if(!location.hash||location.hash==='#top'){
-      var portrait=document.querySelector('.hero img.portrait');
-      if(portrait&&typeof portrait.decode==='function')waits.push(portrait.decode().catch(function(){}));
-    }
-    Promise.all(waits).then(function(){
-      var demoWait=demo?Math.max(0,1100-(performance.now()-began)):0;
-      if(demoWait)setTimeout(function(){requestAnimationFrame(finish)},demoWait);
-      else requestAnimationFrame(finish);
-    },finish);
+    var portrait=document.querySelector('.hero img.portrait');
+    if(portrait&&typeof portrait.decode==='function'&&(!location.hash||location.hash==='#top')){
+      // A slow portrait must not strand the splash after the page itself is ready.
+      var wait=setTimeout(function(){decodeReady=true;settled()},900);
+      portrait.decode().catch(function(){}).then(function(){clearTimeout(wait);decodeReady=true;settled()});
+    }else{decodeReady=true;settled()}
   },{once:true});
 })();
 </script>
