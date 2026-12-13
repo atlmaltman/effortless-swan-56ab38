@@ -56,7 +56,7 @@ async function compress(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function memoriesPanel(p){
-  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Postcards shown in the Instagram section. Upload your own photos; captions, location and date are optional. Use the arrows to set the order.'));
+  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Postcards shown in the Instagram section. Upload your own photos; captions, location and date are optional. Use the arrows to set the order. The first photo is also the featured image in the Instagram section.'));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');
   const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*';up.multiple=true;
   field(p,'Add photos (you can choose several)',up);p.append(status);

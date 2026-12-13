@@ -25,6 +25,43 @@ function applyFacts(f){
 
 const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4','#d8f5c7c4'];
 let viewer,viewIndex=0;
+let localMemories=null,localUrls=[],memoryCover;
+const visibleMemories=()=>localMemories??content.memories;
+function renderMemoryCover(){
+  const visual=document.querySelector('#socials .visual');
+  if(!visual?.querySelector('img.portrait.glam'))return;
+  const first=visibleMemories()[0];
+  if(!first){memoryCover?.remove();memoryCover=null;visual.classList.remove('lv-has-memory-cover');return}
+  if(!memoryCover){
+    memoryCover=el('button','lv-memory-cover');memoryCover.type='button';
+    const img=el('img');img.decoding='async';
+    memoryCover.append(img,el('span','lv-memory-cover-label','Memories I’ve Made'));
+    memoryCover.onclick=()=>showMemory(0);visual.append(memoryCover);
+  }
+  const img=memoryCover.querySelector('img');img.src=first.src;img.alt=memoryAlt(first);
+  memoryCover.setAttribute('aria-label','Open featured memory: '+memoryAlt(first));
+  visual.classList.add('lv-has-memory-cover');
+}
+function installLocalMemoryPreview(){
+  if(!window.LV_PREVIEW)return;
+  const box=$('lv-postcards');if(!box)return;
+  const panel=el('div','lv-local-memory-preview');
+  const label=el('label','','Preview your memory photos (this device only)');
+  const input=el('input');input.type='file';input.accept='image/*';input.multiple=true;label.append(input);
+  const clear=el('button','','Clear photo preview');clear.type='button';clear.disabled=true;
+  const msg=el('p','','Choose your photos to try the scrapbook and cover. Nothing is uploaded or saved. The first selected photo becomes the cover.');msg.setAttribute('role','status');
+  panel.append(label,clear,msg);box.before(panel);
+  function release(){if(viewer?.open)viewer.close();localUrls.forEach(u=>URL.revokeObjectURL(u));localUrls=[]}
+  clear.onclick=()=>{release();localMemories=null;input.value='';clear.disabled=true;resetMemories();renderMemories();renderMemoryCover();msg.textContent='Photo preview cleared. Saved memories are unchanged.'};
+  input.onchange=()=>{
+    const files=[...input.files].filter(f=>f.type.startsWith('image/')).slice(0,12);if(!files.length)return;
+    release();localUrls=files.map(f=>URL.createObjectURL(f));
+    localMemories=localUrls.map((src,i)=>({id:'local-'+i,src,caption:'',location:'',memoryDate:null}));
+    clear.disabled=false;renderMemories();renderMemoryCover();
+    msg.textContent=files.length+' photo'+(files.length===1?'':'s')+' selected for this preview only. No uploads or database changes.';
+  };
+  addEventListener('pagehide',e=>{if(!e.persisted)release()});
+}
 function memoryAlt(m){return m.caption||('Memory'+(m.location?' from '+m.location:'')+(m.memoryDate?', '+formatDate(m.memoryDate):''))}
 function ensureViewer(){
   if(viewer)return viewer;
@@ -39,7 +76,7 @@ function ensureViewer(){
   viewer._parts={count,img,cap,meta,nav};return viewer;
 }
 function showMemory(i){
-  const list=content.memories;if(!list.length)return;viewIndex=(i+list.length)%list.length;const m=list[viewIndex],v=ensureViewer(),p=v._parts;
+  const list=visibleMemories();if(!list.length)return;viewIndex=(i+list.length)%list.length;const m=list[viewIndex],v=ensureViewer(),p=v._parts;
   p.img.src=m.src;p.img.alt=memoryAlt(m);p.cap.textContent=m.caption||'';p.cap.hidden=!m.caption;
   p.meta.textContent=[m.location&&'📍 '+m.location,formatDate(m.memoryDate)].filter(Boolean).join(' · ');p.meta.hidden=!p.meta.textContent;
   p.count.textContent=list.length>1?(viewIndex+1)+' of '+list.length:'';p.nav.hidden=list.length<2;
@@ -47,7 +84,7 @@ function showMemory(i){
 }
 function renderMemories(){
   const box=$('lv-postcards');if(!box)return;
-  const list=content.memories;
+  const list=visibleMemories();
   if(!list.length)return; // keep the honest empty state from the HTML
   box.replaceChildren();
   list.forEach((m,i)=>{
@@ -60,7 +97,7 @@ function renderMemories(){
     card.append(fc);box.append(card);
   });
 }
-function resetMemories(){const box=$('lv-postcards');if(!box||content.memories.length)return;if(!box.querySelector('.lv-postcard-empty')){box.replaceChildren();const d=el('div','lv-postcard-empty');d.append(el('strong','','The first postcards are still in the mail.'));const s=el('span','','Until they land, the latest moments live on ');const a=el('a','','Instagram');a.href='https://www.instagram.com/thelukealtman/';a.target='_blank';a.rel='noopener noreferrer';s.append(a,'.');d.append(s);box.append(d)}}
+function resetMemories(){const box=$('lv-postcards');if(!box||visibleMemories().length)return;if(!box.querySelector('.lv-postcard-empty')){box.replaceChildren();const d=el('div','lv-postcard-empty');d.append(el('strong','','The first postcards are still in the mail.'));const s=el('span','','Until they land, the latest moments live on ');const a=el('a','','Instagram');a.href='https://www.instagram.com/thelukealtman/';a.target='_blank';a.rel='noopener noreferrer';s.append(a,'.');d.append(s);box.append(d)}}
 
 const SP_TYPES=['track','album','playlist','artist','episode','show'];
 function spotifyFrame(sp){
@@ -88,7 +125,7 @@ async function loadContent(){
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);resetMemories();renderMemories();renderSpotify();
+  applyFacts(content.facts);resetMemories();renderMemories();renderMemoryCover();renderSpotify();
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
 }
 
@@ -148,7 +185,7 @@ function magicStars(){
 }
 
 /* ---------------- Boot ---------------- */
-magicStars();birthday();loadContent();
+magicStars();birthday();installLocalMemoryPreview();loadContent();
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
 window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};

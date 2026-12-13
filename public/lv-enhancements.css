@@ -166,3 +166,18 @@
  .chapter.instagram .lv-postcard {flex-basis:min(76vw,300px)}
  .chapter.instagram .lv-postcard:nth-child(even) {margin-top:8px}
 }
+
+
+/* Featured memory: keep the original section geometry and animated edges intact.
+   The photo remains fully visible inside a postcard, never feathered into the border. */
+#socials .visual.lv-has-memory-cover>img.portrait.glam{display:none!important}
+#socials .visual .lv-memory-cover{grid-area:1/1;position:relative;align-self:center;justify-self:center;z-index:3;width:min(76%,420px);max-height:86%;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border:0;border-radius:5px;background:#fffaf3;color:#31182b;box-shadow:0 16px 36px #31182b30;transform:rotate(-2deg);transition:transform .3s ease;cursor:zoom-in;overflow:hidden}
+#socials .visual .lv-memory-cover:hover,#socials .visual .lv-memory-cover:focus-visible{transform:rotate(0)}
+#socials .lv-memory-cover img{display:block;width:100%;height:auto;min-height:0;max-height:clamp(160px,42svh,380px);object-fit:contain;background:#f5e7e2;border-radius:2px}
+#socials .lv-memory-cover-label{font:italic 19px/1.25 Georgia,serif;text-align:center;padding:3px 0}
+#socials .lv-memories{padding-bottom:clamp(90px,12vw,130px)}
+#socials .lv-postcards{padding-top:20px;padding-bottom:20px}
+.lv-local-memory-preview{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 24px;padding:12px;border:1px dashed #31182b80;border-radius:12px;background:#fffaf388;color:#31182b;font-size:13px}
+.lv-local-memory-preview label{display:flex;flex:1 1 200px;flex-direction:column;gap:7px;font-weight:700}.lv-local-memory-preview input{max-width:100%;font:inherit}.lv-local-memory-preview button{border:1px solid #31182b66;background:#fffaf3;color:#31182b;border-radius:99px;padding:8px 12px;min-height:40px}.lv-local-memory-preview p{flex-basis:100%;margin:0;font-size:12px}
+@media(max-width:700px){#socials .visual .lv-memory-cover{width:min(76%,340px);max-height:88%;padding:9px 9px 12px}#socials .lv-memory-cover img{max-height:clamp(160px,52vw,290px)}#socials .lv-memories{padding-bottom:92px}}
+@media(prefers-reduced-motion:reduce){#socials .visual .lv-memory-cover{transition:none}}
