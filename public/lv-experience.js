@@ -24,7 +24,6 @@ function applyFacts(f){
 }
 
 const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4','#d8f5c7c4'];
-let viewer,viewIndex=0;
 const postcardSample = window.LV_PREVIEW && new URLSearchParams(location.search).has('postcard-sample');
 const sampleArt = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#391d54"/><stop offset=".57" stop-color="#ce6b81"/><stop offset="1" stop-color="#ffc278"/></linearGradient></defs><path fill="url(#s)" d="M0 0h900v570H0z"/><circle cx="650" cy="250" r="92" fill="#ffd29c"/><path d="M0 330Q150 260 300 356T600 340T900 322V570H0" fill="#783957"/><path d="M0 420h60v-71h40v40h41v-81h65v117h36v-82h41v-90h53v135h39v-94h50v-75h51v-62h8v62h25v166h37v-104h61v58h42v-96h65v136h47v-60h70v80h70v150H0" fill="#392342"/><path d="M0 476Q220 388 390 494T900 447V570H0" fill="#251a35"/><path d="M50 465l57-93 58 74m607 22 52-92 55 65" fill="#2f243e"/></svg>';
 const sampleMemory={src:'data:image/svg+xml,'+encodeURIComponent(sampleArt),width:900,height:570,location:'Atlanta, Georgia',caption:'Dear future me,\n\nRemember this little bit of Atlanta golden hour? The whole city went peach. Wish you were here.\n\n♡ Luke'};
@@ -39,25 +38,6 @@ function layoutInstagram(){
 }
 
 function memoryAlt(m){return m.caption||('Memory'+(m.location?' from '+m.location:'')+(m.memoryDate?', '+formatDate(m.memoryDate):''))}
-function ensureViewer(){
-  if(viewer)return viewer;
-  viewer=el('dialog','lv-viewer');viewer.setAttribute('aria-label','Memory postcard');
-  const top=el('div','lv-viewer-top'),count=el('span','lv-viewer-count'),close=el('button','','Close ×');close.type='button';close.onclick=()=>viewer.close();
-  top.append(count,close);const img=el('img');const cap=el('p');const meta=el('small');
-  const nav=el('div','lv-viewer-nav'),prev=el('button','','‹ Prev'),next=el('button','','Next ›');prev.type=next.type='button';
-  prev.onclick=()=>showMemory(viewIndex-1);next.onclick=()=>showMemory(viewIndex+1);nav.append(prev,next);
-  viewer.append(top,img,cap,meta,nav);document.body.append(viewer);
-  viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showMemory(viewIndex-1)}if(e.key==='ArrowRight'){e.preventDefault();showMemory(viewIndex+1)}});
-  viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
-  viewer._parts={count,img,cap,meta,nav};return viewer;
-}
-function showMemory(i){
-  const list=visibleMemories();if(!list.length)return;viewIndex=(i+list.length)%list.length;const m=list[viewIndex],v=ensureViewer(),p=v._parts;
-  p.img.src=m.src;p.img.alt=memoryAlt(m);p.cap.textContent=m.caption||'';p.cap.hidden=!m.caption;
-  p.meta.textContent=[m.location&&'📍 '+m.location,formatDate(m.memoryDate)].filter(Boolean).join(' · ');p.meta.hidden=!p.meta.textContent;
-  p.count.textContent=list.length>1?(viewIndex+1)+' of '+list.length:'';p.nav.hidden=list.length<2;
-  if(!v.open)v.showModal();
-}
 let postcardMotion;
 function watchPostcards(box){
   postcardMotion?.disconnect();
@@ -78,13 +58,13 @@ function renderMemories(){
   const list=visibleMemories();if(!list.length)return;
   box.replaceChildren();
   box.classList.toggle('lv-sample-postcard',!!postcardSample);
-  list.forEach((m,i)=>{
+  list.forEach(m=>{
     const card=el('figure','lv-postcard lv-real-postcard');
     const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
-    front.hidden=true;
-    const b=el('button','lv-postcard-photo');b.type='button';b.setAttribute('aria-label','Enlarge photo: '+memoryAlt(m));
+    back.hidden=true;
+    const photo=el('div','lv-postcard-photo');
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
-    b.append(img);b.onclick=()=>showMemory(i);const photoArt=el('div','lv-ink-photo-side');photoArt.append(b);front.append(photoArt);
+    photo.append(img);const photoArt=el('div','lv-ink-photo-side');photoArt.append(photo);front.append(photoArt);
     const frontLabel=el('div','lv-pc-front-label');
     frontLabel.append(el('span','lv-pc-greetings',m.location?'Greetings from':'A postcard from'),el('strong','',m.location||'The Lukeverse'));
     photoArt.append(frontLabel);
@@ -112,12 +92,29 @@ function renderMemories(){
       card.classList.toggle('lv-show-photo',photo);
       if(focus)flip.focus({preventScroll:true});
     }
-    flip.onclick=()=>showSide(front.hidden,true);
-    const surfaces=el('div','lv-pc-surfaces');surfaces.append(back,front);
+    const surfaces=el('div','lv-pc-surfaces');surfaces.append(front,back);
+    let turning=false;
+    card.addEventListener('click',async ()=>{
+      if(turning)return;
+      const toPhoto=front.hidden,keepFocus=document.activeElement===flip;
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof surfaces.animate!=='function'){
+        showSide(toPhoto,keepFocus);return;
+      }
+      turning=true;
+      const direction=toPhoto?1:-1,flat={transform:'rotateY(0deg)'};
+      const onEdge={transform:'rotateY('+90*direction+'deg)'};
+      const fromEdge={transform:'rotateY('+ -90*direction+'deg)'};
+      try{
+        await surfaces.animate([flat,onEdge],{duration:145,easing:'cubic-bezier(.45,.05,.8,.5)'}).finished;
+        showSide(toPhoto,keepFocus);
+        await surfaces.animate([fromEdge,{transform:'rotateY('+7*direction+'deg)',offset:.76},flat],{duration:230,easing:'cubic-bezier(.2,.65,.3,1)'}).finished;
+      }catch{showSide(toPhoto,keepFocus)}
+      finally{turning=false}
+    });
     card.classList.add('lv-ink-postcard');
     card.append(surfaces);
     if(postcardSample)card.append(el('figcaption','lv-ink-sample','Sample postcard'));
-    showSide(false);box.append(card);
+    showSide(true);box.append(card);
   });
   watchPostcards(box);
 }
@@ -155,7 +152,7 @@ async function loadContent(){
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);resetMemories();renderMemories();renderSpotify();
+  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories()}renderSpotify();
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
 }
 
@@ -215,7 +212,7 @@ function magicStars(){
 }
 
 /* ---------------- Boot ---------------- */
-layoutInstagram();magicStars();birthday();loadContent();
+layoutInstagram();if(postcardSample)renderMemories();magicStars();birthday();loadContent();
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
 window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};
