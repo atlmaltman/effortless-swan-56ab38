@@ -29,7 +29,7 @@ html:has(.lv-rainbow-reward[open]){overflow:hidden}
 .lv-u-deep-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;visibility:hidden;clip-path:circle(0 at 50% 43%);background:radial-gradient(ellipse at 49% 40%,#20103e 0%,#0d0a20 55%,#070711 84%)}
 .lv-universe-opening .lv-u-deep-sky{visibility:visible;animation:lv-u-iris .6s cubic-bezier(.48,0,.24,1) both}
 .lv-universe-revealed .lv-universe-curtain{visibility:hidden}
-.lv-u-nebula{position:absolute;inset:-22%;transform:rotate(-26deg);background:
+.lv-u-nebula{position:absolute;inset:-12%;background:
  radial-gradient(ellipse at 24% 65%,#025a7528 0,transparent 34%),
  radial-gradient(ellipse at 33% 54%,#9b3d8831 0%,#722c7b15 29%,transparent 55%),
  radial-gradient(ellipse at 71% 40%,#6855bd42 3%,#4c3b971d 32%,transparent 63%),
