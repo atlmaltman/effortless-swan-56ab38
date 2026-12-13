@@ -277,6 +277,21 @@ function universeArt(){
   orbit(sky,mini('saffron'),{rx:37,ry:22,tilt:28,turn:12.8,at:118});
   return {sky,motion};
 }
+function deepSky(){
+  const field=el('div','lv-u-deep-sky');
+  field.setAttribute('aria-hidden','true');
+  const dust=el('div','lv-u-deep-stars');
+  // Stable, asymmetric star map, with denser dust near the diagonal nebula.
+  for(let i=0;i<126;i++){
+    const dot=el('i',i%19===0?'lv-u-deep-dot lv-u-deep-flare':'lv-u-deep-dot');
+    const x=(i*71.779+7)%100;
+    const y=i<41?Math.min(97,Math.max(3,73-x*.49+Math.sin(i*3.24)*11)):(i*47.553+18)%100;
+    dot.style.cssText='--x:'+x+'%;--y:'+y+'%;--size:'+(i%19===0?8+i%5:1+(i%7)*.17)+'px;--glow:'+['#d4dcff','#ffe1ca','#edc7ff'][i%3]+';--opacity:'+(.30+(i%8)*.083)+';--delay:'+(-i*.71)+'s';
+    dust.append(dot);
+  }
+  field.append(el('div','lv-u-nebula'),dust,el('i','lv-u-comet'));
+  return field;
+}
 function rainbow(trigger){
   if(rewarding)return;rewarding=true;
   const wrap=el('dialog','lv-rainbow-reward');
@@ -285,23 +300,25 @@ function rainbow(trigger){
   COLORS.forEach((color,i)=>{
     const band=el('i','lv-universe-band');
     band.style.setProperty('--ink',color);
-    band.style.setProperty('--end',i*100/6+'%');
-    band.style.setProperty('--beat',i*125+'ms');
+    band.style.setProperty('--beat',i*482+'ms');
     curtain.append(band);
   });
+  const space=deepSky(),halo=el('i','lv-u-warp-halo');halo.setAttribute('aria-hidden','true');
   const card=el('div','lv-universe-card');card.hidden=true;
   const title=el('h2','','You found the hidden universe!');title.id='lv-universe-title';
   const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=()=>wrap.close();
   const {sky,motion}=universeArt();
-  card.append(sky,title,close);wrap.append(curtain,card);document.body.append(wrap);
-  let revealTimer,fallback;
+  const message=el('div','lv-u-message');
+  message.append(el('p','lv-u-kicker','THE LUKEVERSE · SECRET SKY'),title,el('p','lv-u-note','Three little stars. A whole universe.'),close);
+  card.append(sky,message);wrap.append(curtain,space,halo,card);document.body.append(wrap);
+  let revealTimer,fallback,portalFallback;
   const running=[];
   const syncMotion=()=>{
     while(running.length)running.pop().cancel();
     if(wrap.open&&!card.hidden&&!reduced.matches&&typeof sky.animate==='function')motion.forEach(start=>running.push(start()));
   };
   function cleanup(){
-    clearTimeout(revealTimer);clearTimeout(fallback);reduced.removeEventListener?.('change',syncMotion);
+    clearTimeout(revealTimer);clearTimeout(fallback);clearTimeout(portalFallback);reduced.removeEventListener?.('change',syncMotion);
     while(running.length)running.pop().cancel();wrap.remove();rewarding=false;
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
   }
@@ -309,15 +326,23 @@ function rainbow(trigger){
   wrap.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target))wrap.close()});
   function reveal(){
     if(!wrap.open||!card.hidden)return;
-    clearTimeout(fallback);card.hidden=false;wrap.classList.add('lv-universe-revealed');syncMotion();close.focus({preventScroll:true});
+    clearTimeout(fallback);clearTimeout(portalFallback);card.hidden=false;wrap.classList.add('lv-universe-opening','lv-universe-revealed');syncMotion();close.focus({preventScroll:true});
   }
-  function pauseThenReveal(){clearTimeout(fallback);revealTimer=setTimeout(reveal,190)}
+  function openPortal(){
+    if(!wrap.open||wrap.classList.contains('lv-universe-opening'))return;
+    clearTimeout(fallback);
+    space.addEventListener('animationend',event=>{if(event.animationName==='lv-u-iris')reveal()});
+    wrap.classList.add('lv-universe-opening');
+    portalFallback=setTimeout(reveal,720);
+  }
+  function afterRainbow(){clearTimeout(fallback);revealTimer=setTimeout(openPortal,130)}
+
   wrap.showModal();
   reduced.addEventListener?.('change',syncMotion);
   if(reduced.matches)reveal();
   else{
-    curtain.lastElementChild.addEventListener('animationend',pauseThenReveal,{once:true});
-    fallback=setTimeout(reveal,1900);
+    curtain.lastElementChild.addEventListener('animationend',afterRainbow,{once:true});
+    fallback=setTimeout(openPortal,3240);
   }
 }
 function sparkle(btn){if(reduced.matches)return;for(let i=0;i<6;i++){const s=el('i','lv-magic-spark'),a=i/6*Math.PI*2;s.style.setProperty('--sx',Math.cos(a)*22+'px');s.style.setProperty('--sy',Math.sin(a)*22+'px');btn.append(s);setTimeout(()=>s.remove(),700)}}
