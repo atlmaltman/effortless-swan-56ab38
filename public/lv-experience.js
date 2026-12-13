@@ -25,8 +25,8 @@ function applyFacts(f){
 
 const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4','#d8f5c7c4'];
 let viewer,viewIndex=0;
-let localMemories=null,localUrls=[],memoryCover;
-const visibleMemories=()=>localMemories??content.memories;
+let memoryCover;
+const visibleMemories=()=>content.memories;
 function renderMemoryCover(){
   const visual=document.querySelector('#socials .visual');
   if(!visual?.querySelector('img.portrait.glam'))return;
@@ -42,26 +42,7 @@ function renderMemoryCover(){
   memoryCover.setAttribute('aria-label','Open featured memory: '+memoryAlt(first));
   visual.classList.add('lv-has-memory-cover');
 }
-function installLocalMemoryPreview(){
-  if(!window.LV_PREVIEW)return;
-  const box=$('lv-postcards');if(!box)return;
-  const panel=el('div','lv-local-memory-preview');
-  const label=el('label','','Preview your memory photos (this device only)');
-  const input=el('input');input.type='file';input.accept='image/*';input.multiple=true;label.append(input);
-  const clear=el('button','','Clear photo preview');clear.type='button';clear.disabled=true;
-  const msg=el('p','','Choose your photos to try the scrapbook and cover. Nothing is uploaded or saved. The first selected photo becomes the cover.');msg.setAttribute('role','status');
-  panel.append(label,clear,msg);box.before(panel);
-  function release(){if(viewer?.open)viewer.close();localUrls.forEach(u=>URL.revokeObjectURL(u));localUrls=[]}
-  clear.onclick=()=>{release();localMemories=null;input.value='';clear.disabled=true;resetMemories();renderMemories();renderMemoryCover();msg.textContent='Photo preview cleared. Saved memories are unchanged.'};
-  input.onchange=()=>{
-    const files=[...input.files].filter(f=>f.type.startsWith('image/')).slice(0,12);if(!files.length)return;
-    release();localUrls=files.map(f=>URL.createObjectURL(f));
-    localMemories=localUrls.map((src,i)=>({id:'local-'+i,src,caption:'',location:'',memoryDate:null}));
-    clear.disabled=false;renderMemories();renderMemoryCover();
-    msg.textContent=files.length+' photo'+(files.length===1?'':'s')+' selected for this preview only. No uploads or database changes.';
-  };
-  addEventListener('pagehide',e=>{if(!e.persisted)release()});
-}
+
 function memoryAlt(m){return m.caption||('Memory'+(m.location?' from '+m.location:'')+(m.memoryDate?', '+formatDate(m.memoryDate):''))}
 function ensureViewer(){
   if(viewer)return viewer;
@@ -185,7 +166,7 @@ function magicStars(){
 }
 
 /* ---------------- Boot ---------------- */
-magicStars();birthday();installLocalMemoryPreview();loadContent();
+magicStars();birthday();loadContent();
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
 window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};
