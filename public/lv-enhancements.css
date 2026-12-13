@@ -146,3 +146,23 @@
 .lv-preview-box label{display:block;font-weight:700;font-size:12px;margin:10px 0 4px}
 .lv-preview-box input{width:100%;padding:8px;border:1px solid #b6a5c0;border-radius:8px;font:inherit}
 .lv-preview-now{margin-top:10px;padding:8px;border-radius:8px;background:#ecdff3;font-size:12px;font-weight:700}
+
+/* Instagram scrapbook replaces the portrait; retain the original favorite-things interaction. */
+.chapter.instagram > .inner {display:contents}
+.chapter.instagram > .inner > .visual {display:none!important}
+.chapter.instagram > .inner > .copy {display:contents}
+.chapter.instagram > .inner > .copy > .eyebrow,
+.chapter.instagram > .inner > .copy > h2,
+.chapter.instagram > .inner > .copy > p {display:none}
+.chapter.instagram > .lv-memories {order:1;padding:24px 0 12px}
+.chapter.instagram > .inner > .copy > .cta {order:2;align-self:flex-start;margin:16px 0 0}
+.chapter.instagram > .inner > .copy > .handle {order:3;align-self:flex-start;margin:8px 0 20px}
+.chapter.instagram > .inner > .copy > .play-panel {order:4;width:100%;max-width:520px;align-self:flex-start;margin:12px 0 28px}
+.chapter.instagram .lv-postcards {gap:24px 14px}
+.chapter.instagram .lv-postcard:nth-child(even) {margin-top:12px}
+@media(max-width:700px){
+ .chapter.instagram > .lv-memories {padding:20px 0 4px}
+ .chapter.instagram .lv-postcards {gap:8px;padding-block:24px 28px}
+ .chapter.instagram .lv-postcard {flex-basis:min(76vw,300px)}
+ .chapter.instagram .lv-postcard:nth-child(even) {margin-top:8px}
+}
