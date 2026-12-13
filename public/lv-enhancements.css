@@ -212,3 +212,53 @@
  #socials .lv-postcard{flex:0 0 min(82%,300px);scroll-snap-align:start}
  #socials .lv-postcard-photo img{aspect-ratio:4/5;object-fit:contain}
 }
+
+/* Real postcards: mobile-first, no overlap, with an illustrated personal postage stamp. */
+#socials.chapter{gap:0;padding-top:clamp(72px,9vw,112px)}
+#socials.chapter>.inner>.copy>.eyebrow{margin-top:0}
+#socials.chapter>.inner>.copy>h2{line-height:.92;overflow-wrap:normal}
+#socials.chapter>.lv-memories{display:block;order:1;padding:30px 0 12px}
+#socials .lv-memories:not(:has(.lv-postcard)){display:block}
+#socials .lv-postcards:not(:has(.lv-postcard)){display:grid}
+#socials .lv-postcard-empty{display:flex;transform:none;margin:0}
+#socials .lv-postcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;overflow:visible;padding:10px 0 18px}
+#socials .lv-real-postcard{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:10px;background:#fffaf0;border:1px solid #d9c8b5;border-radius:3px;transform:none;box-shadow:0 5px 0 #fff5e7,0 6px 1px #a97c8c66,0 14px 24px #3c214522;overflow:visible}
+#socials .lv-real-postcard:before{display:none}
+#socials .lv-real-postcard:hover,#socials .lv-real-postcard:focus-within{transform:none}
+.lv-pc-front[hidden],.lv-pc-back[hidden]{display:none!important}
+.lv-pc-front{min-width:0}
+#socials .lv-real-postcard .lv-postcard-photo{background:#eee2d6;border-radius:1px}
+#socials .lv-real-postcard .lv-postcard-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;display:block}
+.lv-pc-front-label{padding:11px 4px 2px;text-align:center;font:italic 600 clamp(18px,3vw,24px)/1.2 Georgia,serif;color:#633b48;overflow-wrap:anywhere}
+.lv-pc-flip{width:100%;min-height:44px;padding:9px 10px;border:1px solid #c7aa99;border-radius:3px;background:#f6ebdb;color:#633b48;font:700 12px/1.25 Arial,sans-serif;cursor:pointer}
+.lv-pc-flip:focus-visible{outline:2px solid #633b48;outline-offset:3px}
+.lv-pc-back{padding:10px 6px 4px;background:repeating-linear-gradient(0deg,#fcf6e9,#fcf6e9 3px,#faf3e5 4px);min-height:220px;color:#59413d;min-width:0}
+.lv-pc-letterhead{text-align:center;border-bottom:1px solid #c7b6a2;padding:0 0 8px;font:700 14px Georgia,serif;letter-spacing:.22em}
+.lv-pc-letterhead small{display:block;font:700 8px/1.6 Arial,sans-serif;letter-spacing:.18em}
+.lv-pc-letterbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;padding-top:11px}
+.lv-pc-message{border-right:1px solid #c7b6a2;padding:3px 10px 5px 0}
+#socials .lv-pc-message p{font:italic 16px/1.55 "Bradley Hand","Segoe Print",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-width:none}
+.lv-pc-no-note{opacity:.72}
+.lv-pc-address{min-width:0;display:flex;flex-direction:column;gap:7px}
+.lv-pc-stamp-area{position:relative;display:flex;justify-content:flex-end;min-height:96px;padding:0 0 10px}
+.lv-pc-stamp{position:relative;display:grid;justify-items:center;align-content:space-between;gap:2px;width:76px;height:88px;background:#fff4df;padding:8px 5px;color:#6a3a46;box-shadow:0 1px 2px #6c493d55;outline:1px dashed #ae8c76;outline-offset:-4px;transform:rotate(4deg);z-index:1}
+.lv-stamp-top,.lv-stamp-bottom{font:800 7px/1 Arial,sans-serif;letter-spacing:.035em;white-space:nowrap}
+.lv-stamp-art{position:relative;display:block;width:53px;height:46px;background:radial-gradient(circle at 25% 20%,#7861a1,#241b42 75%);overflow:hidden}
+.lv-stamp-peach{position:absolute;width:25px;height:26px;left:14px;top:12px;background:radial-gradient(circle at 30% 25%,#ffe0a3,#f59783 65%,#db697f);border-radius:50% 50% 46% 46%;box-shadow:inset -5px -1px 0 #cf697b66;transform:rotate(-12deg)}
+.lv-stamp-leaf{position:absolute;width:13px;height:7px;left:27px;top:7px;background:#93c79a;border-radius:90% 0 90% 0;transform:rotate(-20deg)}
+.lv-stamp-orbit{position:absolute;width:45px;height:15px;left:4px;top:19px;border:1px solid #ffe5a5;border-radius:50%;transform:rotate(-28deg)}
+.lv-stamp-star{position:absolute;left:5px;top:3px;color:#fff4cf;font:11px Georgia,serif}
+.lv-pc-postmark{position:absolute;top:32px;right:50px;width:63px;height:63px;border:2px double #8b5452;border-radius:50%;color:#8b5452;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;font:700 7px/1.05 Arial,sans-serif;transform:rotate(-13deg);z-index:2;opacity:.77;padding:3px}
+.lv-pc-address-line{border-bottom:1px solid #bfae9c;padding:3px 0 5px;font:italic 13px/1.3 Georgia,serif;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #socials.chapter{padding-top:clamp(92px,calc(var(--lv-height,56px) + 28px),160px);padding-bottom:36px}
+ #socials.chapter>.lv-memories{padding-top:25px}
+ #socials .lv-postcards{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0}
+ #socials .lv-real-postcard{width:100%;max-width:460px;justify-self:center}
+ #socials .lv-real-postcard .lv-postcard-photo img{aspect-ratio:3/2}
+ #socials .lv-memories-head h3{font-size:clamp(32px,9vw,45px)}
+}
+@media(max-width:350px){.lv-pc-letterbody{gap:6px}.lv-pc-message{padding-right:5px}.lv-pc-postmark{right:37px;width:54px;height:54px;font-size:6px}}
+html.lv-living main [id]{scroll-margin-top:max(100px,calc(var(--lv-height,60px) + 28px + env(safe-area-inset-top,0px)))}
+@media(max-width:760px){.quick.lv-docked.lv-scroll-away:not(:focus-within){opacity:0;pointer-events:none;visibility:hidden}.quick.lv-docked{transition:opacity .2s ease,visibility .2s ease}}
+@media(prefers-reduced-motion:reduce){.quick.lv-docked{transition:none}}

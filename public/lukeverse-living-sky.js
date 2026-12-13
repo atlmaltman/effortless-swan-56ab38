@@ -44,7 +44,7 @@ html[data-lv-night="false"] .lv-shoot{display:none}
 .quick.lv-docked{position:fixed;z-index:110;top:max(7px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin:0!important;padding:9px 12px;width:max-content;max-width:calc(100% - 16px);background:var(--lv-dock);border:1px solid var(--lv-border);border-radius:24px;box-shadow:0 5px 24px #0002;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);color:var(--lv-ink);animation:lv-dock-in .2s ease-out}
 .quick.lv-docked a{border:1px solid var(--lv-border);border-radius:99px;padding:10px 15px;font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;text-decoration:none;color:var(--lv-ink);transition:.2s}
 .quick.lv-docked a:hover,.quick.lv-docked a:focus-visible{background:var(--lv-ink);color:var(--lv-bottom)}
-html.lv-living main [id]{scroll-margin-top:calc(var(--lv-height) + 17px)}
+html.lv-living main [id]{scroll-margin-top:max(100px,calc(var(--lv-height) + 28px + env(safe-area-inset-top,0px)))}
 @keyframes lv-dock-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
 .lv-planets{position:absolute;inset:0;pointer-events:none;opacity:var(--lv-planets,.85);transition:opacity 2s}
 .lv-system{position:absolute;left:var(--px);top:var(--py);width:clamp(74px,10vw,140px);aspect-ratio:120/84;transform:translate(-50%,-50%);animation:lv-planet-float var(--float,12s) ease-in-out infinite alternate;animation-delay:var(--delay,0s);filter:drop-shadow(0 0 6px #c3a5ff38)}
@@ -181,7 +181,11 @@ function shootingStar(force){const el=shooters.find(x=>!x.classList.contains('lv
 window.LVSky={solar,update,shootingStar};addEventListener('lv:clock',update);
 update();if('ResizeObserver' in window){const skyResize=new ResizeObserver(update);skyResize.observe(hero);}else{addEventListener('resize',update,{passive:true});}setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
 const home=document.createElement('div');home.className='lv-nav-home';nav.before(home);home.append(nav);
-let docked=false,frame=0;
+let docked=false,frame=0,lastY=window.scrollY,navHidden=false;
+const mobileDock=matchMedia('(max-width:760px)');
+function showDock(){navHidden=false;nav.classList.remove('lv-scroll-away')}
+nav.addEventListener('focusin',showDock);
+nav.addEventListener('click',showDock);
 function dock(){
  frame=0;const threshold=8;const rect=home.getBoundingClientRect();const should=rect.top<=threshold;
  if(should!==docked){const focus=nav.contains(document.activeElement)?document.activeElement:null;
@@ -190,6 +194,9 @@ function dock(){
   docked=should;if(focus)focus.focus({preventScroll:true});
  }
  root.style.setProperty('--lv-height',(docked?nav.getBoundingClientRect().height:Math.max(nav.getBoundingClientRect().height,40))+'px');
+ const y=window.scrollY,delta=y-lastY;
+ if(!docked||!mobileDock.matches||y<100||nav.contains(document.activeElement)){showDock();lastY=y;}
+ else if(Math.abs(delta)>10){navHidden=delta>0;nav.classList.toggle('lv-scroll-away',navHidden);lastY=y;}
 }
 function queue(){if(!frame)frame=requestAnimationFrame(dock);}
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',()=>{if(docked)home.style.height=(nav.getBoundingClientRect().height+10)+'px';queue();},{passive:true});addEventListener('pageshow',queue);queue();

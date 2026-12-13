@@ -56,7 +56,7 @@ async function compress(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function memoriesPanel(p){
-  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Postcards shown in the Instagram section. Upload your own photos; captions, location and date are optional. Use the arrows to set the order. The first photo is also the featured image in the Instagram section.'));
+  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Upload photos, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');
   const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*';up.multiple=true;
   field(p,'Add photos (you can choose several)',up);p.append(status);
@@ -69,7 +69,7 @@ function memoriesPanel(p){
     list.replaceChildren();
     items.forEach((m,i)=>{
       const row=el('div','lv-mem-item'),img=el('img');img.src=m.src;img.alt=m.caption||'Memory photo';
-      const f=el('div');const cap=field(f,'Caption (optional)',area(m.caption,{max:280,rows:2}));const loc=field(f,'Location (optional)',input(m.location,{max:100,placeholder:'Atlanta, GA'}));const date=field(f,'Date (optional)',input(m.memoryDate||'',{type:'date'}));
+      const f=el('div');const cap=field(f,'Postcard message (optional, up to 280 characters)',area(m.caption,{max:280,rows:2}));const loc=field(f,'From / location (optional)',input(m.location,{max:100,placeholder:'Atlanta, GA'}));const date=field(f,'Memory date / postmark (optional)',input(m.memoryDate||'',{type:'date'}));
       const actions=el('div','lv-row');
       btn(actions,'Save',()=>run('Saving…',async()=>{const r=await api('/memories/'+encodeURIComponent(m.id),{method:'PATCH',json:{caption:cap.value,location:loc.value,memoryDate:date.value||null}});items[i]=r.memory;draw();status.textContent='Memory saved.'}),false);
       btn(actions,'↑',()=>move(i,-1)).setAttribute('aria-label','Move earlier');
@@ -79,7 +79,7 @@ function memoriesPanel(p){
     });
   }
   function move(i,d){const j=i+d;if(j<0||j>=items.length)return;const next=[...items];[next[i],next[j]]=[next[j],next[i]];run('Saving order…',async()=>{const r=await api('/memories/order',{method:'PUT',json:{ids:next.map(x=>x.id)}});items=r.memories;draw();status.textContent='Order saved.'})}
-  up.onchange=()=>{const files=[...up.files];if(!files.length)return;run('Preparing photos…',async()=>{let n=0;for(const file of files){status.textContent='Uploading '+(++n)+' of '+files.length+'…';const {blob,width,height}=await compress(file);const form=new FormData();form.append('photo',blob,'memory.jpg');form.append('width',String(width));form.append('height',String(height));const r=await api('/memories',{method:'POST',form});items.push(r.memory);draw()}status.textContent=files.length>1?files.length+' memories added. Add captions below if you like.':'Memory added. Add a caption below if you like.'});up.value=''};
+  up.onchange=()=>{const files=[...up.files];if(!files.length)return;run('Preparing photos…',async()=>{let n=0;for(const file of files){status.textContent='Uploading '+(++n)+' of '+files.length+'…';const {blob,width,height}=await compress(file);const form=new FormData();form.append('photo',blob,'memory.jpg');form.append('width',String(width));form.append('height',String(height));const r=await api('/memories',{method:'POST',form});items.push(r.memory);draw()}status.textContent=files.length>1?files.length+' memories added. Write the postcard messages below.':'Memory added. Write your postcard message below.'});up.value=''};
   p._refresh=load;load();
 }
 

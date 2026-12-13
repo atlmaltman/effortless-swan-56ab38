@@ -65,17 +65,37 @@ function showMemory(i){
 }
 function renderMemories(){
   const box=$('lv-postcards');if(!box)return;
-  const list=visibleMemories();
-  if(!list.length)return; // keep the honest empty state from the HTML
+  const list=visibleMemories();if(!list.length)return;
   box.replaceChildren();
   list.forEach((m,i)=>{
-    const card=el('figure','lv-postcard');card.style.setProperty('--tilt',tilts[i%tilts.length]+'deg');card.style.setProperty('--tape',(i%2?4:-3)+'deg');card.style.setProperty('--tapec',tapes[i%tapes.length]);
-    const b=el('button','lv-postcard-photo');b.type='button';b.setAttribute('aria-label','Open memory: '+memoryAlt(m));
+    const card=el('figure','lv-postcard lv-real-postcard');
+    const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
+    back.hidden=true;
+    const b=el('button','lv-postcard-photo');b.type='button';b.setAttribute('aria-label','Enlarge photo: '+memoryAlt(m));
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
-    b.append(img);b.onclick=()=>showMemory(i);card.append(b);
-    const fc=el('figcaption');if(m.caption)fc.append(el('span','lv-pc-caption',m.caption));
-    if(m.location||m.memoryDate){const meta=el('span','lv-pc-meta');if(m.location)meta.append(el('span','','📍 '+m.location));if(m.memoryDate){const t=el('time','',formatDate(m.memoryDate));t.dateTime=m.memoryDate;meta.append(t)}fc.append(meta)}
-    card.append(fc);box.append(card);
+    b.append(img);b.onclick=()=>showMemory(i);front.append(b);
+    const frontLabel=el('div','lv-pc-front-label',m.location?'Greetings from '+m.location:'A little moment in my life');
+    front.append(frontLabel);
+    const mark=el('div','lv-pc-letterhead');
+    mark.append(el('span','','POST CARD'),el('small','','FROM THE LUKEVERSE'));
+    back.append(mark);
+    const body=el('div','lv-pc-letterbody'),message=el('div','lv-pc-message'),address=el('div','lv-pc-address');
+    if(m.caption)message.append(el('p','',m.caption));
+    else message.append(el('p','lv-pc-no-note','A moment worth keeping.'));
+    const stampArea=el('div','lv-pc-stamp-area'),stamp=el('div','lv-pc-stamp');
+    stamp.setAttribute('aria-label','Lukeverse postage stamp: a South Georgia peach in orbit');
+    stamp.setAttribute('role','img');
+    const art=el('span','lv-stamp-art');art.append(el('i','lv-stamp-peach'),el('i','lv-stamp-leaf'),el('i','lv-stamp-orbit'),el('i','lv-stamp-star','✦'));
+    stamp.append(el('span','lv-stamp-top','SOUTH GEORGIA'),art,el('span','lv-stamp-bottom','LUKEVERSE · 19¢'));
+    const postmark=el('div','lv-pc-postmark');postmark.append(el('span','','MEMORY MAIL'),el('span','',m.memoryDate?formatDate(m.memoryDate):'WITH LOVE'));
+    stampArea.append(stamp,postmark);address.append(stampArea);
+    if(m.location)address.append(el('span','lv-pc-address-line','From: '+m.location));
+    if(m.memoryDate)address.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
+    address.append(el('span','lv-pc-address-line','To: future me'));
+    body.append(message,address);back.append(body);
+    const flip=el('button','lv-pc-flip','↻ Turn postcard over');flip.type='button';flip.setAttribute('aria-expanded','false');
+    flip.onclick=()=>{const turned=back.hidden;back.hidden=!turned;front.hidden=turned;flip.setAttribute('aria-expanded',String(turned));flip.textContent=turned?'↻ Back to photo':'↻ Turn postcard over';card.classList.toggle('lv-turned',turned)};
+    card.append(front,back,flip);box.append(card);
   });
 }
 function resetMemories(){const box=$('lv-postcards');if(!box||visibleMemories().length)return;if(!box.querySelector('.lv-postcard-empty')){box.replaceChildren();const d=el('div','lv-postcard-empty');d.append(el('strong','','The first postcards are still in the mail.'));const s=el('span','','Until they land, the latest moments live on ');const a=el('a','','Instagram');a.href='https://www.instagram.com/thelukealtman/';a.target='_blank';a.rel='noopener noreferrer';s.append(a,'.');d.append(s);box.append(d)}}
