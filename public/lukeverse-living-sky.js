@@ -199,5 +199,9 @@ function dock(){
  else if(Math.abs(delta)>10){navHidden=delta>0;nav.classList.toggle('lv-scroll-away',navHidden);lastY=y;}
 }
 function queue(){if(!frame)frame=requestAnimationFrame(dock);}
-addEventListener('scroll',queue,{passive:true});addEventListener('resize',()=>{if(docked)home.style.height=(nav.getBoundingClientRect().height+10)+'px';queue();},{passive:true});addEventListener('pageshow',queue);queue();
+addEventListener('scroll',queue,{passive:true});addEventListener('resize',()=>{if(docked)home.style.height=(nav.getBoundingClientRect().height+10)+'px';queue();},{passive:true});addEventListener('pageshow',queue);
+dock();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ root.dataset.lvSkyReady='true';dispatchEvent(new Event('lv:boot-state'));
+}));
 })();

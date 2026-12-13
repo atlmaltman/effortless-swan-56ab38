@@ -15,6 +15,12 @@ for (const src of [...scripts, '/lv-enhancements.css']) {
 }
 if (isProduction && fs.existsSync('public/lv-preview-controls.js')) fs.rmSync('public/lv-preview-controls.js');
 
+// The normal homepage uses the first public postcard; individual links carry their own OG photo.
+const postcardCover = 'https://effortless-swan-56ab38.netlify.app/memory-share-cover';
+html = html.replace(/(<meta content=")[^"]*(" (?:property="og:image(?::secure_url)?"|name="twitter:image")\/?>)/g,
+  (_,a,b)=>a+postcardCover+b);
+html = html.replace(/<meta [^>]*property="og:image:(?:type|width|height)"[^>]*>\s*/g,'');
+html = html.replace(/(<meta content=")[^"]*(" property="og:image:alt"\/?>)/,(_,a,b)=>a+'A photo from Memories I’ve Made'+b);
 // Fingerprint assets so a new HTML build never reuses older postcard CSS or JS.
 const fingerprint = (src) => src + '?v=' +
   createHash('sha256').update(fs.readFileSync('public' + src)).digest('hex').slice(0, 12);
@@ -28,6 +34,11 @@ html = html.replace(
   /(<div class="lv-postcards" id="lv-postcards">)<div class="lv-postcard-empty">[\s\S]*?<\/div>/,
   '$1<div class="lv-postcard-loading" role="status">Loading postcards…</div><noscript><p>Turn on JavaScript to see the postcards.</p></noscript>'
 );
+
+// Keep the existing footer actions and give them matching, text-style icons.
+const arrow = (path) => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
+html = html.replace('<a href="#top">Back to the top ↑</a><button id="share" type="button">Share this page ↗</button>',
+  '<div class="lv-footer-actions"><a href="#top">Back to the top'+arrow('M12 19V5m-6 6 6-6 6 6')+'</a><button id="share" type="button">Share this page'+arrow('M7 17 17 7M7 7h10v10')+'</button></div>');
 
 let tags = isProduction ? '' : '<script>window.LV_PREVIEW=true</script>';
 for (const src of scripts) tags += '<script defer src="' + fingerprint(src) + '"></script>';
