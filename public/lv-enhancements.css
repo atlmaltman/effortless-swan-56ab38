@@ -406,10 +406,10 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
   position:relative;padding:0;background:var(--postcard-paper);
   border:2px solid #332e36;border-radius:7px 5px 9px 5px;
   box-shadow:4px 7px 0 #7a4b6337,0 12px 20px #562d4f1c;
-  transform:rotate(.75deg);
+  --ink-tilt:1.65deg;transform:rotate(var(--ink-tilt));
 }
-#socials .lv-ink-postcard:nth-child(even){transform:rotate(-.65deg)}
-#socials .lv-ink-postcard:is(:hover,:focus-within){transform:none}
+#socials .lv-ink-postcard:nth-child(even){--ink-tilt:-1.5deg}
+#socials .lv-ink-postcard:is(:hover,:focus-within){transform:rotate(var(--ink-tilt))}
 .lv-ink-postcard .lv-pc-surfaces{border-radius:inherit}
 .lv-ink-postcard .lv-pc-surfaces>.lv-pc-back{
   display:grid;grid-template-rows:1fr;padding:clamp(9px,2.6vw,17px);
@@ -458,3 +458,18 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
   .lv-ink-postcard .lv-pc-stamp-area{min-height:76px}
   .lv-ink-postcard .lv-pc-postmark{width:38px;height:38px;font-size:5px;right:43px}
 }
+
+/* Enter with the chapter photos, then drift only while the card is on screen. */
+@media(prefers-reduced-motion:no-preference){
+ #socials .lv-ink-postcard.lv-ink-watch:not(.lv-ink-arrived):not(:focus-within){opacity:0;translate:0 19px}
+ #socials .lv-ink-postcard.lv-ink-arrived{
+   animation:lv-mail-rise .62s cubic-bezier(.22,.7,.25,1) both,lv-mail-drift 7.2s ease-in-out .64s infinite;
+ }
+ #socials .lv-ink-postcard.lv-ink-arrived:nth-child(even){animation-delay:.06s,.7s}
+ #socials .lv-ink-postcard.lv-ink-arrived:is(:focus-within,.lv-ink-offscreen){animation-play-state:running,paused}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #socials .lv-ink-postcard.lv-ink-arrived:hover{animation-play-state:running,paused}
+}
+@keyframes lv-mail-rise{from{opacity:0;translate:0 19px}to{opacity:1;translate:0 0}}
+@keyframes lv-mail-drift{0%,100%{translate:0 0}50%{translate:0 -4px}}

@@ -58,6 +58,21 @@ function showMemory(i){
   p.count.textContent=list.length>1?(viewIndex+1)+' of '+list.length:'';p.nav.hidden=list.length<2;
   if(!v.open)v.showModal();
 }
+let postcardMotion;
+function watchPostcards(box){
+  postcardMotion?.disconnect();
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  postcardMotion=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting)target.classList.add('lv-ink-arrived');
+      target.classList.toggle('lv-ink-offscreen',!isIntersecting);
+    }
+  },{threshold:.12});
+  for(const card of box.querySelectorAll('.lv-ink-postcard')){
+    card.classList.add('lv-ink-watch');
+    postcardMotion.observe(card);
+  }
+}
 function renderMemories(){
   const box=$('lv-postcards');if(!box)return;
   const list=visibleMemories();if(!list.length)return;
@@ -104,9 +119,11 @@ function renderMemories(){
     if(postcardSample)card.append(el('figcaption','lv-ink-sample','Sample postcard'));
     showSide(false);box.append(card);
   });
+  watchPostcards(box);
 }
 function resetMemories(){
   const box=$('lv-postcards');if(!box||visibleMemories().length)return;
+  postcardMotion?.disconnect();
   const note=el('div','lv-postcard-empty');
   note.append(el('strong','','The first postcards are still in the mail.'),el('span','','More memories are on the way.'));
   box.replaceChildren(note);
