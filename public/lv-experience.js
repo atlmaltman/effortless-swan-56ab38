@@ -27,7 +27,7 @@ const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4
 let viewer,viewIndex=0;
 const postcardSample = window.LV_PREVIEW && new URLSearchParams(location.search).has('postcard-sample');
 const sampleArt = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#391d54"/><stop offset=".57" stop-color="#ce6b81"/><stop offset="1" stop-color="#ffc278"/></linearGradient></defs><path fill="url(#s)" d="M0 0h900v570H0z"/><circle cx="650" cy="250" r="92" fill="#ffd29c"/><path d="M0 330Q150 260 300 356T600 340T900 322V570H0" fill="#783957"/><path d="M0 420h60v-71h40v40h41v-81h65v117h36v-82h41v-90h53v135h39v-94h50v-75h51v-62h8v62h25v166h37v-104h61v58h42v-96h65v136h47v-60h70v80h70v150H0" fill="#392342"/><path d="M0 476Q220 388 390 494T900 447V570H0" fill="#251a35"/><path d="M50 465l57-93 58 74m607 22 52-92 55 65" fill="#2f243e"/></svg>';
-const sampleMemory={src:'data:image/svg+xml,'+encodeURIComponent(sampleArt),width:900,height:570,location:'Atlanta, Georgia',caption:'A little golden hour from the city I call home. This is an illustrated sample to show how your real photos and handwritten notes will look.'};
+const sampleMemory={src:'data:image/svg+xml,'+encodeURIComponent(sampleArt),width:900,height:570,location:'Atlanta, Georgia',caption:'Dear future me,\n\nRemember this little bit of Atlanta golden hour? The whole city went peach. Wish you were here.\n\n♡ Luke'};
 const visibleMemories=()=>postcardSample?[sampleMemory]:content.memories;
 
 function layoutInstagram(){
@@ -66,16 +66,13 @@ function renderMemories(){
   list.forEach((m,i)=>{
     const card=el('figure','lv-postcard lv-real-postcard');
     const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
-    back.hidden=true;
+    front.hidden=true;
     const b=el('button','lv-postcard-photo');b.type='button';b.setAttribute('aria-label','Enlarge photo: '+memoryAlt(m));
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
-    b.append(img);b.onclick=()=>showMemory(i);front.append(b);
+    b.append(img);b.onclick=()=>showMemory(i);const photoArt=el('div','lv-ink-photo-side');photoArt.append(b);front.append(photoArt);
     const frontLabel=el('div','lv-pc-front-label');
     frontLabel.append(el('span','lv-pc-greetings',m.location?'Greetings from':'A postcard from'),el('strong','',m.location||'The Lukeverse'));
-    front.append(frontLabel);
-    const mark=el('div','lv-pc-letterhead');
-    mark.append(el('span','','POST CARD'),el('small','','FROM THE LUKEVERSE'));
-    back.append(mark);
+    photoArt.append(frontLabel);
     const body=el('div','lv-pc-letterbody'),message=el('div','lv-pc-message'),address=el('div','lv-pc-address');
     if(m.caption)message.append(el('p','',m.caption));
     else message.append(el('p','lv-pc-no-note','A moment worth keeping.'));
@@ -86,17 +83,26 @@ function renderMemories(){
     const postmark=el('div','lv-pc-postmark');postmark.setAttribute('aria-hidden','true');
     postmark.append(el('span','','ATLANTA, GA'),el('span','',m.memoryDate?formatDate(m.memoryDate):'JUN 19'),el('span','','★ AIR MAIL ★'));
     stampArea.append(stamp,postmark);address.append(stampArea);
-    if(m.location)address.append(el('span','lv-pc-address-line','From: '+m.location));
-    if(m.memoryDate)address.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
     address.append(el('span','lv-pc-address-line','To: future me'));
+    if(m.location)address.append(el('span','lv-pc-address-line',m.location));
+    if(m.memoryDate)address.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
+    const noteFlip=el('div','lv-ink-flip-line');address.append(noteFlip);
     body.append(message,address);back.append(body);
-    const flip=el('button','lv-pc-flip','tap to flip');flip.type='button';flip.setAttribute('aria-expanded','false');
-    flip.setAttribute('aria-label','Flip postcard to read the note');
-    flip.onclick=()=>{const turned=back.hidden;back.hidden=!turned;front.hidden=turned;flip.setAttribute('aria-expanded',String(turned));flip.setAttribute('aria-label',turned?'Flip postcard back to the photo':'Flip postcard to read the note');card.classList.toggle('lv-turned',turned)};
-    const surfaces=el('div','lv-pc-surfaces');surfaces.append(front,back);
-    const foot=el('div','lv-pc-foot');
-    foot.append(el('span','lv-pc-edition',postcardSample?'Illustrated sample':'Lukeverse Postcards'),flip);
-    card.append(surfaces,foot);box.append(card);
+    const flip=el('button','lv-pc-flip','tap to flip');flip.type='button';
+    const photoFlip=el('div','lv-pc-foot');front.append(photoFlip);
+    function showSide(photo,focus=false){
+      front.hidden=!photo;back.hidden=photo;
+      (photo?photoFlip:noteFlip).append(flip);
+      flip.setAttribute('aria-label',photo?'Flip postcard to read the note':'Flip postcard to see the photo');
+      card.classList.toggle('lv-show-photo',photo);
+      if(focus)flip.focus({preventScroll:true});
+    }
+    flip.onclick=()=>showSide(front.hidden,true);
+    const surfaces=el('div','lv-pc-surfaces');surfaces.append(back,front);
+    card.classList.add('lv-ink-postcard');
+    card.append(surfaces);
+    if(postcardSample)card.append(el('figcaption','lv-ink-sample','Sample postcard'));
+    showSide(false);box.append(card);
   });
 }
 function resetMemories(){
