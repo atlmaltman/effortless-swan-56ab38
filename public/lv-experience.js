@@ -170,17 +170,66 @@ function renderSpotify(){
   box.hidden=false;box.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),spotifyFrame(sp),links);
 }
 
-async function loadContent(){
+let contentRequest=0;
+function postcardStatus(message,failed=false){
+  const box=$('lv-postcards');
+  if(!box||postcardSample||visibleMemories().length)return;
+  const note=el('div',failed?'lv-postcard-empty':'lv-postcard-loading');
+  note.setAttribute('role','status');
+  note.append(el('strong','',message));
+  if(failed){
+    note.append(el('span','','Your memories may still be saved. Please try again.'));
+    const retry=el('button','','Try again');
+    retry.type='button';
+    retry.addEventListener('click',()=>loadContent());
+    note.append(retry);
+  }
+  box.replaceChildren(note);
+}
+async function requestContent(){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),35000);
   try{
-    const initial=window.LVInitialContent;
-    if(initial)delete window.LVInitialContent;
-    const r=await (initial||fetch('/api/site-content',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(3600)}));
-    if(!r)throw Error('Initial request did not finish');
+    const r=await fetch('/api/site-content',{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});
     if(!r.ok)throw Error('HTTP '+r.status);
-    const data=await r.json();
-    content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
-  }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories();showLinkedMemory()}renderSpotify();
+    return await r.json();
+  }finally{clearTimeout(timeout)}
+}
+function validateContent(data){
+  if(!data||!Array.isArray(data.memories))throw Error('Invalid site content');
+  return {memories:data.memories,facts:data.facts||null,spotify:data.spotify||null};
+}
+async function loadContent(){
+  const generation=++contentRequest;
+  const initial=window.LVInitialContent;
+  if(initial)delete window.LVInitialContent;
+  postcardStatus('Loading postcards…');
+  let next=null;
+  try{
+    if(initial){
+      const r=await initial;
+      if(!r||!r.ok)throw Error('Initial request unavailable');
+      next=validateContent(await r.json());
+    }else next=validateContent(await requestContent());
+  }catch(e){
+    if(generation!==contentRequest)return;
+    console.warn('Site content request failed; retrying.',e.message);
+    postcardStatus('Still loading your postcards…');
+    await new Promise(resolve=>setTimeout(resolve,750));
+    if(generation!==contentRequest)return;
+    try{next=validateContent(await requestContent())}
+    catch(err){console.warn('Site content unavailable.',err.message)}
+  }
+  if(generation!==contentRequest)return;
+  if(next){
+    content=next;
+    applyFacts(content.facts);
+    if(!postcardSample){resetMemories();renderMemories();showLinkedMemory()}
+    renderSpotify();
+  }else{
+    postcardStatus('Postcards couldn’t load right now.',true);
+    applyFacts(content.facts);renderSpotify();
+  }
   root.dataset.lvContentReady='true';
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
   dispatchEvent(new Event('lv:boot-state'));

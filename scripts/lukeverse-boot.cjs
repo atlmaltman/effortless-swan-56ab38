@@ -73,7 +73,7 @@ html.lv-boot-leaving #lv-boot-screen .lv-boot-ring{stroke-dashoffset:0}
   }
   root.classList.add('lv-booting');
   var deadline=setTimeout(function(){finish('fallback')},4600);
-  var request=new AbortController(),dataDeadline=setTimeout(function(){request.abort()},3600);
+  var request=new AbortController(),dataDeadline=setTimeout(function(){request.abort()},35000);
   window.LVInitialContent=fetch('/api/site-content',{headers:{Accept:'application/json'},signal:request.signal})
     .catch(function(){return null}).finally(function(){clearTimeout(dataDeadline)});
   addEventListener('lv:boot-state',settled);
