@@ -271,3 +271,47 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
   margin-top: -2px;
   margin-bottom: -2px;
 }
+
+/* Preview review: one reading order, a real gap before the divider, and no fixed tester button on phones. */
+#socials.chapter{
+  --ig-content:min(100%,1100px);
+  padding-bottom:clamp(36px,6vw,75px);
+  align-items:center;
+}
+#socials.chapter>.inner>.copy>:is(.eyebrow,h2,p){align-self:center;width:var(--ig-content);max-width:none}
+#socials.chapter>.inner>.copy>p{max-width:1100px;text-wrap:pretty}
+#socials.chapter>.inner>.copy>h2{line-height:1;overflow-wrap:anywhere}
+#socials.chapter>.lv-memories{width:var(--ig-content);padding-bottom:0}
+#socials .lv-memories-head{gap:6px 16px;margin-bottom:12px}
+#socials .lv-postcards{padding-bottom:12px;align-items:start}
+#socials .lv-postcard-empty{
+  padding:14px 16px;max-width:none;border:1px dashed #6945607a;
+  background:#fffaf36b;border-radius:8px;
+}
+#socials>.lv-ig-actions{
+  width:var(--ig-content);order:2;display:flex;align-items:center;flex-wrap:wrap;
+  gap:8px 14px;padding-top:16px;min-width:0;
+}
+#socials>.lv-ig-actions>.cta{margin:0;min-height:44px;max-width:100%}
+#socials>.lv-ig-actions>.handle{margin:0;color:#573649;overflow-wrap:anywhere}
+#socials>.play-panel{
+  box-sizing:border-box;width:var(--ig-content);max-width:none;order:3;
+  margin:24px 0 0;padding:clamp(14px,3vw,24px);
+  border:1px solid #6945604d;border-radius:14px;background:#fffaf350;
+}
+#socials .fact-output{overflow-wrap:anywhere}
+#socials :is(button,a)[href],#socials button{scroll-margin-top:calc(var(--lv-height,56px) + 18px)}
+.lv-viewer-nav[hidden]{display:none}
+@media(max-width:760px){
+  #socials.chapter{padding-top:clamp(58px,calc(var(--lv-height,56px) + 12px),110px)}
+  #socials.chapter>.inner>.copy>h2{font-size:clamp(47px,13vw,80px);margin-bottom:12px}
+  #socials.chapter>.lv-memories{padding-top:20px}
+  #socials .lv-postcards{gap:14px}
+  #socials .lv-real-postcard{justify-self:start}
+  #socials .lv-real-postcard .lv-postcard-photo img{aspect-ratio:auto;height:auto;max-height:min(75vw,340px)}
+  #socials .lv-pc-front-label{padding-top:8px}
+  #socials>.play-panel .play-row{grid-template-columns:minmax(52px,68px) minmax(0,1fr);gap:10px}
+  .hero-navigation>.lv-preview-panel{position:static;display:grid;justify-items:center;gap:10px;margin:12px auto 0}
+  .hero-navigation>.lv-preview-panel>.lv-preview-box{position:static;width:min(320px,100%);max-height:none;text-align:left}
+  .hero-navigation>.lv-preview-panel>.lv-preview-box[hidden]{display:none}
+}

@@ -29,6 +29,6 @@ row.append(shoot,reset);box.append(row);
 const now=el('div','lv-preview-now');now.setAttribute('role','status');box.append(now);
 function draw(){const d=C.now();now.textContent=(C.isOverridden()?'Simulated: ':'Real time: ')+fmt.format(d)+' · sky: '+(document.documentElement.dataset.lvPhase||'…')+(document.documentElement.classList.contains('lv-birthday')?' · 🎂 birthday':'')}
 toggle.onclick=()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));draw()};
-wrap.append(box,toggle);document.body.append(wrap);
+wrap.append(toggle,box);(document.querySelector('.hero-navigation')||document.body).append(wrap);
 addEventListener('lv:clock',()=>setTimeout(draw,50));setInterval(()=>{if(!box.hidden)draw()},15000);
 })();

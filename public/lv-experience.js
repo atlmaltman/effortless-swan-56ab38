@@ -25,22 +25,14 @@ function applyFacts(f){
 
 const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4','#d8f5c7c4'];
 let viewer,viewIndex=0;
-let memoryCover;
 const visibleMemories=()=>content.memories;
-function renderMemoryCover(){
-  const visual=document.querySelector('#socials .visual');
-  if(!visual?.querySelector('img.portrait.glam'))return;
-  const first=visibleMemories()[0];
-  if(!first){memoryCover?.remove();memoryCover=null;visual.classList.remove('lv-has-memory-cover');return}
-  if(!memoryCover){
-    memoryCover=el('button','lv-memory-cover');memoryCover.type='button';
-    const img=el('img');img.decoding='async';
-    memoryCover.append(img,el('span','lv-memory-cover-label','Memories I’ve Made'));
-    memoryCover.onclick=()=>showMemory(0);visual.append(memoryCover);
-  }
-  const img=memoryCover.querySelector('img');img.src=first.src;img.alt=memoryAlt(first);
-  memoryCover.setAttribute('aria-label','Open featured memory: '+memoryAlt(first));
-  visual.classList.add('lv-has-memory-cover');
+
+function layoutInstagram(){
+  const section=$('socials'),copy=section?.querySelector('.inner > .copy');
+  const cta=copy?.querySelector('.cta'),handle=copy?.querySelector('.handle'),facts=copy?.querySelector('.play-panel');
+  if(!cta||!handle||!facts)return;
+  const actions=el('div','lv-ig-actions');
+  actions.append(cta,handle);section.append(actions,facts);
 }
 
 function memoryAlt(m){return m.caption||('Memory'+(m.location?' from '+m.location:'')+(m.memoryDate?', '+formatDate(m.memoryDate):''))}
@@ -98,7 +90,12 @@ function renderMemories(){
     card.append(front,back,flip);box.append(card);
   });
 }
-function resetMemories(){const box=$('lv-postcards');if(!box||visibleMemories().length)return;if(!box.querySelector('.lv-postcard-empty')){box.replaceChildren();const d=el('div','lv-postcard-empty');d.append(el('strong','','The first postcards are still in the mail.'));const s=el('span','','Until they land, the latest moments live on ');const a=el('a','','Instagram');a.href='https://www.instagram.com/thelukealtman/';a.target='_blank';a.rel='noopener noreferrer';s.append(a,'.');d.append(s);box.append(d)}}
+function resetMemories(){
+  const box=$('lv-postcards');if(!box||visibleMemories().length)return;
+  const note=el('div','lv-postcard-empty');
+  note.append(el('strong','','The first postcards are still in the mail.'),el('span','','More memories are on the way.'));
+  box.replaceChildren(note);
+}
 
 const SP_TYPES=['track','album','playlist','artist','episode','show'];
 function spotifyFrame(sp){
@@ -126,7 +123,7 @@ async function loadContent(){
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);resetMemories();renderMemories();renderMemoryCover();renderSpotify();
+  applyFacts(content.facts);resetMemories();renderMemories();renderSpotify();
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
 }
 
@@ -186,7 +183,7 @@ function magicStars(){
 }
 
 /* ---------------- Boot ---------------- */
-magicStars();birthday();loadContent();
+layoutInstagram();magicStars();birthday();loadContent();
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
 window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};
