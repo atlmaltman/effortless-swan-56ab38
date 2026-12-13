@@ -22,9 +22,15 @@ dialog.lv-rainbow-reward{position:fixed;inset:0;width:100%;height:100%;max-width
 .lv-rainbow-reward[open]{display:grid;place-items:center}
 .lv-rainbow-reward::backdrop{background:transparent}
 html:has(.lv-rainbow-reward[open]){overflow:hidden}
-.lv-universe-curtain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.lv-universe-band{position:absolute;inset:0;background:linear-gradient(160deg,#ffe4c73c,transparent 41%,#170d3c2e),var(--ink);transform:translateY(101%);animation:lv-universe-rise .44s cubic-bezier(.28,.67,.26,1) var(--beat) both}
-.lv-universe-band::after{content:'';position:absolute;inset:0 0 auto;height:2px;background:#fff6;box-shadow:0 0 10px #fff3}
+.lv-universe-curtain{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden;pointer-events:none}
+.lv-universe-band{
+ position:relative;min-width:0;height:100%;
+ background:
+  linear-gradient(90deg,#29002a3d 0%,#29002a12 2%,#fff5 7%,#fff0 14%,#fff1 24%,#fff4 39%,#fff1 54%,#fff0 74%,#21002724 89%,#fff3 95%,#24002738 100%),
+  linear-gradient(90deg,var(--shade),var(--ink) 13%,var(--ink) 76%,var(--shade));
+ transform:translateY(102%);animation:lv-universe-rise .79s cubic-bezier(.23,.65,.22,1) var(--beat) both
+}
+.lv-universe-band::after{content:'';position:absolute;inset:0 0 auto;height:2px;background:#fff5;box-shadow:0 0 9px #fff4}
 /* The rainbow is a doorway. Its center opens into a completely different sky. */
 .lv-u-deep-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;visibility:hidden;clip-path:circle(0 at 50% 43%);background:radial-gradient(ellipse at 49% 40%,#20103e 0%,#0d0a20 55%,#070711 84%)}
 .lv-universe-opening .lv-u-deep-sky{visibility:visible;animation:lv-u-iris .6s cubic-bezier(.48,0,.24,1) both}

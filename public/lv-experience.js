@@ -297,10 +297,16 @@ function rainbow(trigger){
   const wrap=el('dialog','lv-rainbow-reward');
   wrap.setAttribute('aria-labelledby','lv-universe-title');
   const curtain=el('div','lv-universe-curtain');curtain.setAttribute('aria-hidden','true');
-  COLORS.forEach((color,i)=>{
+  // Seven glossy columns, each rising inside its own lane.
+  const rainbowLanes=[
+    ['#ff1715','#d80810'],['#ff9f08','#f27900'],['#ffea00','#eabc00'],
+    ['#52dc08','#2eab05'],['#00daf7','#00a6d4'],['#079dff','#0549d4'],['#ae1bff','#7100d0']
+  ];
+  rainbowLanes.forEach(([color,shade],i)=>{
     const band=el('i','lv-universe-band');
     band.style.setProperty('--ink',color);
-    band.style.setProperty('--beat',i*482+'ms');
+    band.style.setProperty('--shade',shade);
+    band.style.setProperty('--beat',i*104+'ms');
     curtain.append(band);
   });
   const space=deepSky(),halo=el('i','lv-u-warp-halo');halo.setAttribute('aria-hidden','true');
@@ -335,14 +341,14 @@ function rainbow(trigger){
     wrap.classList.add('lv-universe-opening');
     portalFallback=setTimeout(reveal,720);
   }
-  function afterRainbow(){clearTimeout(fallback);revealTimer=setTimeout(openPortal,130)}
+  function afterRainbow(){clearTimeout(fallback);revealTimer=setTimeout(openPortal,210)}
 
   wrap.showModal();
   reduced.addEventListener?.('change',syncMotion);
   if(reduced.matches)reveal();
   else{
     curtain.lastElementChild.addEventListener('animationend',afterRainbow,{once:true});
-    fallback=setTimeout(openPortal,3240);
+    fallback=setTimeout(openPortal,1880);
   }
 }
 function sparkle(btn){if(reduced.matches)return;for(let i=0;i<6;i++){const s=el('i','lv-magic-spark'),a=i/6*Math.PI*2;s.style.setProperty('--sx',Math.cos(a)*22+'px');s.style.setProperty('--sy',Math.sin(a)*22+'px');btn.append(s);setTimeout(()=>s.remove(),700)}}
