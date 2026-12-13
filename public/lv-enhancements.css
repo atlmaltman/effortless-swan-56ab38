@@ -181,3 +181,34 @@
 .lv-local-memory-preview label{display:flex;flex:1 1 200px;flex-direction:column;gap:7px;font-weight:700}.lv-local-memory-preview input{max-width:100%;font:inherit}.lv-local-memory-preview button{border:1px solid #31182b66;background:#fffaf3;color:#31182b;border-radius:99px;padding:8px 12px;min-height:40px}.lv-local-memory-preview p{flex-basis:100%;margin:0;font-size:12px}
 @media(max-width:700px){#socials .visual .lv-memory-cover{width:min(76%,340px);max-height:88%;padding:9px 9px 12px}#socials .lv-memory-cover img{max-height:clamp(160px,52vw,290px)}#socials .lv-memories{padding-bottom:92px}}
 @media(prefers-reduced-motion:reduce){#socials .visual .lv-memory-cover{transition:none}}
+
+/* Instagram: content-first scrapbook, with a non-overlapping section edge. */
+#socials.chapter{min-height:0;padding-bottom:24px;align-items:center}
+#socials.chapter>.inner{display:contents}
+#socials.chapter>.inner>.copy{display:contents}
+#socials.chapter>.inner>.copy>.eyebrow,#socials.chapter>.inner>.copy>h2,#socials.chapter>.inner>.copy>p{display:block;order:0;width:100%;max-width:760px;align-self:flex-start}
+#socials.chapter>.inner>.copy>.eyebrow{display:flex}
+#socials.chapter>.inner>.copy>h2{margin-bottom:18px}
+#socials.chapter>.inner>.copy>p{margin-bottom:8px}
+#socials.chapter>.lv-memories{padding:24px 0 0;margin:0;width:100%;max-width:1200px}
+#socials .lv-memories-head{margin-bottom:12px}
+#socials .lv-memories-head>.eyebrow{display:none}
+#socials .lv-postcards{gap:16px;padding:14px 4px 18px;margin:0}
+#socials .lv-postcard{transform:none;margin-top:0}
+#socials .lv-postcard:nth-child(even){margin-top:0}
+#socials .lv-postcard-empty{display:none}
+#socials .lv-postcards:not(:has(.lv-postcard)){display:none}
+#socials .lv-memories:not(:has(.lv-postcard)){display:none}
+#socials.chapter>.inner>.copy>.cta{margin-top:14px}
+#socials.chapter>.inner>.copy>.handle{margin-bottom:12px}
+#socials.chapter>.inner>.copy>.play-panel{margin:14px 0 0;padding-bottom:12px;max-width:100%}
+#socials + .luke-edge.edge-over-portrait{margin-top:-2px;pointer-events:none}
+.lv-local-memory-preview{display:none!important}
+#socials{scroll-margin-top:90px}
+@media(max-width:760px){
+ #socials.chapter{padding-top:68px;padding-bottom:24px}
+ #socials.chapter>.lv-memories{padding:20px 0 0}
+ #socials .lv-postcards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:14px 4px 16px}
+ #socials .lv-postcard{flex:0 0 min(82%,300px);scroll-snap-align:start}
+ #socials .lv-postcard-photo img{aspect-ratio:4/5;object-fit:contain}
+}
