@@ -262,3 +262,12 @@
 html.lv-living main [id]{scroll-margin-top:max(100px,calc(var(--lv-height,60px) + 28px + env(safe-area-inset-top,0px)))}
 @media(max-width:760px){.quick.lv-docked.lv-scroll-away:not(:focus-within){opacity:0;pointer-events:none;visibility:hidden}.quick.lv-docked{transition:opacity .2s ease,visibility .2s ease}}
 @media(prefers-reduced-motion:reduce){.quick.lv-docked{transition:none}}
+
+/* The Instagram scrapbook no longer overlaps a portrait: paint the incoming
+   side of its heart wave with Instagram's own edge color, not the page's
+   dark background. The existing animated SVG paints the Facebook side. */
+main > #socials + .luke-edge.edge-love.edge-over-portrait {
+  background: var(--edge-from);
+  margin-top: -2px;
+  margin-bottom: -2px;
+}
