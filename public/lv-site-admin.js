@@ -108,18 +108,76 @@ function cropEditor(host,file,img,onSave,onSkip){
   host.append(el('h4','','Frame your postcard'),el('p','lv-hint','Drag the photo or use the sliders. What you see here is what will print on the postcard.'),canvas,controls,actions);
   draw();
 }
+const SHARE_CURSOR='lv-next-memory-share';
+const PUBLIC_SITE='https://effortless-swan-56ab38.netlify.app';
+function postcardSharing(holder){
+  const details=el('details','lv-memory-share');details.id='lv-memory-share';details.hidden=true;
+  details.append(el('summary','','Share a postcard'));
+  const panel=el('div','lv-memory-share-panel');
+  panel.append(el('p','lv-memory-share-help','Pick the photo that appears in the link preview. After you share or copy it, the next postcard is ready.'));
+  const stage=el('div','lv-memory-share-stage'),photo=el('img');photo.loading='lazy';
+  stage.append(photo);panel.append(stage);
+  const controls=el('div','lv-memory-share-controls'),current=el('div','lv-memory-share-label');
+  current.setAttribute('aria-live','polite');
+  const prev=btn(controls,'Previous',()=>move(-1));
+  controls.append(current);
+  const next=btn(controls,'Next',()=>move(1));
+  const actions=el('div','lv-memory-share-actions');
+  const go=btn(actions,'Share postcard',()=>share(),false);go.className='lv-memory-share-primary';
+  btn(actions,'Copy link',()=>copy(url()));
+  const status=el('p','lv-memory-share-status');status.setAttribute('role','status');
+  const manual=el('input','lv-memory-share-manual');manual.type='url';manual.readOnly=true;manual.hidden=true;
+  manual.setAttribute('aria-label','Postcard URL');
+  panel.append(controls,actions,status,manual);details.append(panel);holder.append(details);
+  let photos=[],index=0,selected='';
+  try{selected=localStorage.getItem(SHARE_CURSOR)||''}catch{}
+  const url=()=>new URL('/memory/'+encodeURIComponent(photos[index].id),PUBLIC_SITE).href;
+  function draw(){
+    const m=photos[index];if(!m)return;
+    selected=m.id;photo.src=m.src;photo.alt=m.location?'Postcard from '+m.location:'Postcard photo';
+    current.textContent=(m.location||'Postcard')+' · '+(index+1)+' of '+photos.length;
+    prev.hidden=next.hidden=photos.length<2;manual.hidden=true;status.textContent='';
+  }
+  function move(delta){index=(index+delta+photos.length)%photos.length;draw()}
+  function done(id,msg){
+    if(photos[index]?.id===id)move(1);
+    try{localStorage.setItem(SHARE_CURSOR,selected)}catch{}
+    status.textContent=msg;
+  }
+  async function copy(u){
+    const id=photos[index].id;
+    try{await navigator.clipboard.writeText(u);done(id,'Postcard link copied.')}
+    catch{manual.value=u;manual.hidden=false;manual.focus();manual.select();status.textContent='Copy the selected link.'}
+  }
+  async function share(){
+    const u=url(),id=photos[index].id;
+    if(navigator.share){
+      try{await navigator.share({url:u});done(id,'Next postcard ready.');return}
+      catch(e){if(e.name==='AbortError')return}
+    }
+    if(photos[index]?.id===id)await copy(u);
+  }
+  return items=>{
+    photos=items.filter(m=>m.src&&typeof m.id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(m.id));
+    details.hidden=!photos.length;
+    if(!photos.length){photo.removeAttribute('src');details.open=false;return}
+    index=Math.max(0,photos.findIndex(m=>m.id===selected));draw();
+  };
+}
+
 function memoriesPanel(p){
   p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Choose a photo, adjust the postcard crop, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');
   const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*';up.multiple=true;
   field(p,'Add photos (you can choose several)',up);const crop=el('div','lv-crop-editor');crop.hidden=true;p.append(crop,status);
+  const drawShare=postcardSharing(p);
   const list=el('div','lv-mem-list');p.append(list);
   let items=[],busy=false,pending=[],cropVersion=0;
   const setBusy=v=>{busy=v;p.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=v)};
   async function load(){status.textContent='Loading memories…';try{items=(await current()).memories||[];draw();status.textContent=items.length?'':'No memories yet. Add your first photo above.'}catch(e){status.textContent=e.message}}
   async function run(msg,fn){if(busy)return;setBusy(true);status.textContent=msg;try{await fn();await refreshPublic()}catch(e){status.textContent=e.message}finally{setBusy(false)}}
   function draw(){
-    list.replaceChildren();
+    drawShare(items);list.replaceChildren();
     items.forEach((m,i)=>{
       const row=el('div','lv-mem-item'),img=el('img');img.src=m.src;img.alt=m.caption||'Memory photo';
       const f=el('div');const cap=field(f,'Postcard message (optional, up to 280 characters)',area(m.caption,{max:280,rows:2}));const loc=field(f,'From / location (optional)',input(m.location,{max:100,placeholder:'Atlanta, GA'}));const date=field(f,'Memory date / postmark (optional)',input(m.memoryDate||'',{type:'date'}));
