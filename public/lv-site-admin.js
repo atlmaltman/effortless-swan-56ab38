@@ -45,23 +45,76 @@ function select(key){
 }
 
 /* ---------- Memories ---------- */
-async function compress(file){
+const CARD_RATIO=1.5,IMAGE_LIMIT=1.5*1024*1024;
+async function cropSource(file){
   if(file.size>40*1024*1024)throw Error(file.name+' is over 40 MB.');
   const url=URL.createObjectURL(file);
-  try{const im=new Image();im.src=url;await im.decode();let scale=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
-    const c=document.createElement('canvas'),ctx=c.getContext('2d');
-    for(let i=0;i<10;i++){c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
-      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',Math.max(.5,.86-i*.05)));if(blob&&blob.size<=1.5*1024*1024)return {blob,width:c.width,height:c.height};scale*=.85}
-    throw Error('Could not shrink '+file.name+'. Try a smaller photo.');
-  }finally{URL.revokeObjectURL(url)}
+  try{const image=new Image();image.src=url;await image.decode();return image}
+  catch{throw Error('Could not open '+file.name+'. Try JPG, PNG or WebP.')}
+  finally{URL.revokeObjectURL(url)}
+}
+function cropRect(im,x,y,zoom){
+  const w=im.naturalWidth,h=im.naturalHeight;
+  const sw=Math.min(w,h*CARD_RATIO)/zoom,sh=sw/CARD_RATIO;
+  return {x:(w-sw)*x/100,y:(h-sh)*y/100,w:sw,h:sh};
+}
+function paintCrop(canvas,im,rect){
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(im,rect.x,rect.y,rect.w,rect.h,0,0,canvas.width,canvas.height);
+}
+async function cropBlob(im,rect){
+  const canvas=document.createElement('canvas');let w=Math.min(1500,Math.max(3,3*Math.floor(rect.w/3)));
+  for(let i=0;i<8;i++){
+    canvas.width=w;canvas.height=w*2/3;paintCrop(canvas,im,rect);
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',Math.max(.56,.9-i*.05)));
+    if(blob&&blob.size<=IMAGE_LIMIT)return {blob,width:canvas.width,height:canvas.height};
+    w=Math.max(3,3*Math.floor(w*.85/3));
+  }
+  throw Error('Could not save this crop. Try a smaller photo.');
+}
+function cropEditor(host,file,img,onSave,onSkip){
+  host.replaceChildren();
+  const canvas=el('canvas','lv-crop-canvas');canvas.width=600;canvas.height=400;
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Postcard photo crop preview');
+  const controls=el('div','lv-crop-controls');
+  function range(label,min,max,value,step){
+    const sl=el('input');sl.type='range';sl.min=min;sl.max=max;sl.step=step;sl.value=value;
+    return field(controls,label,sl);
+  }
+  const x=range('Horizontal framing',0,100,50,.1),y=range('Vertical framing',0,100,50,.1),z=range('Zoom',1,3,1,.01);
+  const rect=()=>cropRect(img,+x.value,+y.value,+z.value);
+  const draw=()=>paintCrop(canvas,img,rect());
+  [x,y,z].forEach(i=>i.addEventListener('input',draw));
+  let start;
+  canvas.addEventListener('pointerdown',e=>{
+    if(start||e.button!==0)return;
+    start={id:e.pointerId,x:e.clientX,y:e.clientY,rect:rect(),bounds:canvas.getBoundingClientRect()};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(start?.id!==e.pointerId)return;
+    const r=start.rect,clamp=(n,d)=>d>0?Math.max(0,Math.min(100,100*n/d)):50;
+    x.value=clamp(r.x-(e.clientX-start.x)*r.w/start.bounds.width,img.naturalWidth-r.w);
+    y.value=clamp(r.y-(e.clientY-start.y)*r.h/start.bounds.height,img.naturalHeight-r.h);
+    draw();
+  });
+  const stop=e=>{if(start?.id===e.pointerId)start=null};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>canvas.addEventListener(name,stop));
+  const actions=el('div','lv-row');
+  btn(actions,'Save crop & upload',()=>onSave(()=>cropBlob(img,rect())),false);
+  btn(actions,'Reset crop',()=>{x.value=50;y.value=50;z.value=1;draw()});
+  btn(actions,'Skip photo',onSkip);
+  host.append(el('h4','','Frame your postcard'),el('p','lv-hint','Drag the photo or use the sliders. What you see here is what will print on the postcard.'),canvas,controls,actions);
+  draw();
 }
 function memoriesPanel(p){
-  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Upload photos, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
+  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Choose a photo, adjust the postcard crop, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');
   const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*';up.multiple=true;
-  field(p,'Add photos (you can choose several)',up);p.append(status);
+  field(p,'Add photos (you can choose several)',up);const crop=el('div','lv-crop-editor');crop.hidden=true;p.append(crop,status);
   const list=el('div','lv-mem-list');p.append(list);
-  let items=[],busy=false;
+  let items=[],busy=false,pending=[],cropVersion=0;
   const setBusy=v=>{busy=v;p.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=v)};
   async function load(){status.textContent='Loading memories…';try{items=(await current()).memories||[];draw();status.textContent=items.length?'':'No memories yet. Add your first photo above.'}catch(e){status.textContent=e.message}}
   async function run(msg,fn){if(busy)return;setBusy(true);status.textContent=msg;try{await fn();await refreshPublic()}catch(e){status.textContent=e.message}finally{setBusy(false)}}
@@ -79,7 +132,27 @@ function memoriesPanel(p){
     });
   }
   function move(i,d){const j=i+d;if(j<0||j>=items.length)return;const next=[...items];[next[i],next[j]]=[next[j],next[i]];run('Saving order…',async()=>{const r=await api('/memories/order',{method:'PUT',json:{ids:next.map(x=>x.id)}});items=r.memories;draw();status.textContent='Order saved.'})}
-  up.onchange=()=>{const files=[...up.files];if(!files.length)return;run('Preparing photos…',async()=>{let n=0;for(const file of files){status.textContent='Uploading '+(++n)+' of '+files.length+'…';const {blob,width,height}=await compress(file);const form=new FormData();form.append('photo',blob,'memory.jpg');form.append('width',String(width));form.append('height',String(height));const r=await api('/memories',{method:'POST',form});items.push(r.memory);draw()}status.textContent=files.length>1?files.length+' memories added. Write the postcard messages below.':'Memory added. Write your postcard message below.'});up.value=''};
+  async function nextCrop(){
+    const file=pending[0],version=++cropVersion;
+    if(!file){crop.hidden=true;crop.replaceChildren();return}
+    crop.hidden=false;crop.replaceChildren(el('p','lv-hint','Opening '+file.name+'…'));
+    const advance=()=>{pending.shift();void nextCrop()};
+    try{
+      const img=await cropSource(file);if(version!==cropVersion)return;
+      cropEditor(crop,file,img,make=>run('Saving postcard crop…',async()=>{
+        const {blob,width,height}=await make(),form=new FormData();
+        form.append('photo',blob,'memory.jpg');form.append('width',String(width));form.append('height',String(height));
+        const r=await api('/memories',{method:'POST',form});
+        items.push(r.memory);draw();status.textContent='Memory added. You can write the postcard message below.';advance();
+      }),()=>{if(!busy)advance()});
+      crop.querySelector('button')?.focus({preventScroll:true});
+    }catch(e){
+      if(version!==cropVersion)return;
+      crop.replaceChildren(el('p','lv-hint',e.message));btn(crop,'Skip photo',advance);
+    }
+  }
+  up.onchange=()=>{const files=[...up.files];up.value='';if(!files.length||busy)return;pending=files;void nextCrop()};
+
   p._refresh=load;load();
 }
 
@@ -106,7 +179,7 @@ function factsPanel(p){
 
 /* ---------- Spotify ---------- */
 function spotifyPanel(p){
-  p.append(el('h3','','Spotify'),el('p','lv-hint','Paste a Spotify link to a track, album, playlist, artist, podcast or episode (Share → Copy link in Spotify). It appears in the footer as Spotify’s official player and never autoplays.'));
+  p.append(el('h3','','Spotify'),el('p','lv-hint','Paste a Spotify link to a track, album, playlist, artist, podcast or episode (Share → Copy link in Spotify). The player stays in the footer without autoplay. Spotify controls playback and clip length.'));
   const url=field(p,'Spotify link',input('',{max:500,placeholder:'https://open.spotify.com/playlist/…'}));
   const label=field(p,'Heading (optional)',input('',{max:80,placeholder:'On repeat'}));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');const row=el('div','lv-row');const preview=el('div','lv-sp-preview');p.append(row,status,preview);

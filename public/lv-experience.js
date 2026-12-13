@@ -131,83 +131,26 @@ function spotifyFrame(sp){
   const f=el('iframe');f.src='https://open.spotify.com/embed/'+sp.type+'/'+encodeURIComponent(sp.id)+'?utm_source=generator&theme=0';
   f.height=sp.type==='track'||sp.type==='episode'?'152':'352';f.loading='lazy';
   f.title='Spotify '+sp.type+(sp.label?': '+sp.label:'');
-  f.allow='clipboard-write; encrypted-media; fullscreen; picture-in-picture'; // no autoplay permission
+  f.allow='clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   return f;
 }
-const MUSIC_PREF='lv-music-off';
-let musicButton,musicController,musicReady=false,musicPlaying=false,musicKey='',musicTimer,spotifyApi;
-function getMusicPref(){try{return localStorage.getItem(MUSIC_PREF)==='1'}catch{return false}}
-function setMusicPref(off){try{localStorage.setItem(MUSIC_PREF,off?'1':'0')}catch{}}
-function musicState(playing){
-  musicPlaying=playing;if(!musicButton)return;
-  musicButton.setAttribute('aria-pressed',String(playing));
-  musicButton.title=playing?'Pause music':'Play music';
-}
-function showSpotifyPlayer(box){
-  box.tabIndex=-1;box.focus({preventScroll:true});
-  box.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
-}
-function toggleMusic(box){
-  clearTimeout(musicTimer);
-  if(musicPlaying&&musicController){setMusicPref(true);musicController.pause();return}
-  setMusicPref(false);
-  if(!musicReady||!musicController){showSpotifyPlayer(box);return}
-  try{musicController.resume()}catch{showSpotifyPlayer(box);return}
-  musicTimer=setTimeout(()=>{if(!musicPlaying)showSpotifyPlayer(box)},1800);
-}
-function mountMusicToggle(box){
-  const nav=document.querySelector('nav.quick');if(!nav)return;
-  if(!musicButton){
-    musicButton=el('button','lv-music-toggle');musicButton.type='button';
-    musicButton.setAttribute('aria-label','Page music');musicButton.setAttribute('aria-controls','lv-spotify');
-    musicButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lv-music-note" d="M9 17V6l10-2v11M9 17c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Zm10-2c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path class="lv-music-pause" d="M9 5v14m6-14v14" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg>';
-    musicButton.onclick=()=>toggleMusic(box);nav.append(musicButton);
-  }
-  musicButton.hidden=false;musicState(false);
-}
-function getSpotifyApi(){
-  if(spotifyApi)return spotifyApi;
-  spotifyApi=new Promise(resolve=>{
-    const prior=window.onSpotifyIframeApiReady;
-    const timer=setTimeout(()=>resolve(null),7000);
-    window.onSpotifyIframeApiReady=api=>{clearTimeout(timer);resolve(api);if(typeof prior==='function')prior(api)};
-    const script=el('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.async=true;
-    script.onerror=()=>{clearTimeout(timer);resolve(null)};document.head.append(script);
-  });
-  return spotifyApi;
-}
+let renderedSpotify='';
 function renderSpotify(){
   const box=$('lv-spotify');if(!box)return;
   const sp=content.spotify,valid=sp&&SP_TYPES.includes(sp.type)&&/^[A-Za-z0-9]{22}$/.test(sp.id||'');
-  const key=valid?'spotify:'+sp.type+':'+sp.id:'none';
-  if(musicKey===key)return;
-  musicKey=key;musicController?.destroy();musicController=null;musicReady=false;musicState(false);
-  clearTimeout(musicTimer);box.replaceChildren();
+  const key=valid?[sp.type,sp.id,sp.label].join(':'):'none';
+  if(key===renderedSpotify)return;
+  renderedSpotify=key;box.replaceChildren();
   if(!valid){
-    if(musicButton)musicButton.hidden=true;
-    if(window.LV_PREVIEW){box.hidden=false;box.append(el('div','lv-spotify-kicker','On repeat'),el('div','lv-spotify-placeholder','Preview only: no Spotify link is set yet. Add one in Journal admin → Spotify to enable the music toggle.'))}
+    if(window.LV_PREVIEW){box.hidden=false;box.append(el('div','lv-spotify-kicker','On repeat'),el('div','lv-spotify-placeholder','Add a Spotify link in Journal admin to display it here.'))}
     else box.hidden=true;
     return;
   }
-  box.hidden=false;
-  const fallback=spotifyFrame(sp),height=Number(fallback.height);
-  box.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),fallback);
-  mountMusicToggle(box);
-  getSpotifyApi().then(api=>{
-    if(!api||key!==musicKey)return;
-    const mount=el('div','lv-spotify-controller');box.append(mount);
-    try{api.createController(mount,{uri:key,width:'100%',height},controller=>{
-      if(key!==musicKey){controller.destroy();return}
-      musicController=controller;fallback.remove();
-      controller.addListener('playback_update',e=>{if(key!==musicKey)return;if(e?.data?.isPaused===false)clearTimeout(musicTimer);musicState(e?.data?.isPaused===false)});
-      controller.addListener('playback_started',()=>{if(key===musicKey){clearTimeout(musicTimer);musicState(true)}});
-      controller.addListener('ready',()=>{
-        if(key!==musicKey)return;
-        musicReady=true;
-        if(!getMusicPref())try{controller.play()}catch{}
-      });
-    })}catch{mount.remove()}
-  });
+  const links=el('div','lv-spotify-links'),open=el('a','lv-spotify-open','Open in Spotify');
+  open.href='https://open.spotify.com/'+sp.type+'/'+encodeURIComponent(sp.id);
+  open.target='_blank';open.rel='noopener noreferrer';
+  links.append(open);
+  box.hidden=false;box.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),spotifyFrame(sp),links);
 }
 
 async function loadContent(){
