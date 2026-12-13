@@ -112,6 +112,7 @@ function renderMemories(){
       finally{turning=false}
     });
     card.classList.add('lv-ink-postcard');
+    if(m.id)card.dataset.memoryId=m.id;
     card.append(surfaces);
     if(postcardSample)card.append(el('figcaption','lv-ink-sample','Sample postcard'));
     showSide(true);box.append(card);
@@ -124,6 +125,81 @@ function resetMemories(){
   const note=el('div','lv-postcard-empty');
   note.append(el('strong','','The first postcards are still in the mail.'),el('span','','More memories are on the way.'));
   box.replaceChildren(note);
+}
+
+const SHARE_CURSOR='lv-next-memory-share';
+let pickedShareId='',showedSharedMemory=false,footerMemoryShare=null;
+const shareableId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
+function writeShareCursor(id){try{localStorage.setItem(SHARE_CURSOR,id)}catch{}}
+function readShareCursor(){try{return localStorage.getItem(SHARE_CURSOR)||''}catch{return ''}}
+function renderMemorySharing(){
+  const gallery=$('lv-postcards');if(!gallery)return;
+  const existing=$('lv-memory-share'),wasOpen=existing?.open||false,footerShare=$('share'),footerStatus=$('feedback');
+  existing?.remove();
+  if(footerShare&&footerMemoryShare)footerShare.removeEventListener('click',footerMemoryShare,true);
+  const photos=postcardSample?[]:visibleMemories().filter(m=>shareableId(m.id)&&m.src);
+  if(!photos.length)return;
+  const details=el('details','lv-memory-share');details.id='lv-memory-share';details.open=wasOpen;
+  const summary=el('summary','','Share a postcard');
+  const panel=el('div','lv-memory-share-panel');
+  panel.append(el('p','lv-memory-share-help','Pick the photo that shows on your link. After you share or copy one, the next postcard is queued.'));
+  const stage=el('div','lv-memory-share-stage'),photo=el('img');
+  stage.append(photo);panel.append(stage);
+  const controls=el('div','lv-memory-share-controls'),current=el('div','lv-memory-share-label');
+  current.setAttribute('aria-live','polite');
+  const prev=el('button','','Previous'),next=el('button','','Next');
+  const go=el('button','lv-memory-share-primary','Share postcard'),copy=el('button','','Copy link');
+  [prev,next,go,copy].forEach(b=>b.type='button');
+  const actions=el('div','lv-memory-share-actions');actions.append(go,copy);
+  const status=el('p','lv-memory-share-status');status.setAttribute('role','status');
+  const manual=el('input','lv-memory-share-manual');manual.type='url';manual.readOnly=true;manual.hidden=true;
+  manual.setAttribute('aria-label','Postcard URL');
+  controls.append(prev,current,next);panel.append(controls,actions,status,manual);
+  details.append(summary,panel);gallery.after(details);
+  let index=photos.findIndex(m=>m.id===(pickedShareId||readShareCursor()));if(index<0)index=0;
+  function draw(){
+    const m=photos[index];
+    pickedShareId=m.id;photo.src=m.src;photo.alt=memoryAlt(m);
+    current.textContent=(m.location||'Postcard')+' · '+(index+1)+' of '+photos.length;
+    prev.hidden=next.hidden=photos.length<2;
+    manual.hidden=true;
+  }
+  function move(delta){index=(index+delta+photos.length)%photos.length;draw()}
+  function done(message,fromFooter){move(1);writeShareCursor(photos[index].id);status.textContent=message;if(fromFooter&&footerStatus)footerStatus.textContent=message}
+  prev.onclick=()=>{status.textContent='';move(-1)};
+  next.onclick=()=>{status.textContent='';move(1)};
+  function url(){return new URL('/memory/'+encodeURIComponent(photos[index].id),location.origin).href}
+  async function copyLink(u,fromFooter=false){
+    try{await navigator.clipboard.writeText(u);done('Postcard link copied.',fromFooter)}
+    catch{details.open=true;manual.value=u;manual.hidden=false;manual.focus();manual.select();status.textContent='Copy the selected link.'}
+  }
+  async function shareLink(fromFooter=false){
+    const u=url();
+    if(navigator.share){
+      try{await navigator.share({url:u});done('Next postcard ready.',fromFooter);return}
+      catch(e){if(e.name==='AbortError')return}
+    }
+    await copyLink(u,fromFooter);
+  }
+  copy.onclick=()=>copyLink(url());
+  go.onclick=()=>shareLink();
+  if(footerShare){
+    footerMemoryShare=e=>{e.preventDefault();e.stopImmediatePropagation();void shareLink(true)};
+    footerShare.addEventListener('click',footerMemoryShare,true);
+  }
+  draw();
+}
+function showLinkedMemory(){
+  if(showedSharedMemory)return;
+  const id=new URLSearchParams(location.search).get('memory');
+  if(!shareableId(id))return;
+  const card=[...document.querySelectorAll('#lv-postcards .lv-ink-postcard')].find(el=>el.dataset.memoryId===id);
+  if(!card)return;
+  showedSharedMemory=true;
+  requestAnimationFrame(()=>{
+    card.scrollIntoView({block:'start',behavior:'instant'});
+    try{history.replaceState(history.state,'','/memory/'+encodeURIComponent(id)+'#memories')}catch{}
+  });
 }
 
 const SP_TYPES=['track','album','playlist','artist','episode','show'];
@@ -147,6 +223,7 @@ function renderSpotify(){
     return;
   }
   const links=el('div','lv-spotify-links'),open=el('a','lv-spotify-open','Open in Spotify');
+  open.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg>');
   open.href='https://open.spotify.com/'+sp.type+'/'+encodeURIComponent(sp.id);
   open.target='_blank';open.rel='noopener noreferrer';
   links.append(open);
@@ -160,7 +237,7 @@ async function loadContent(){
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories()}renderSpotify();
+  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories();renderMemorySharing();showLinkedMemory()}renderSpotify();
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
 }
 
