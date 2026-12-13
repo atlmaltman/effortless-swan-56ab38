@@ -127,68 +127,8 @@ function resetMemories(){
   box.replaceChildren(note);
 }
 
-const SHARE_CURSOR='lv-next-memory-share';
-let pickedShareId='',showedSharedMemory=false,footerMemoryShare=null;
+let showedSharedMemory=false;
 const shareableId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
-function writeShareCursor(id){try{localStorage.setItem(SHARE_CURSOR,id)}catch{}}
-function readShareCursor(){try{return localStorage.getItem(SHARE_CURSOR)||''}catch{return ''}}
-function renderMemorySharing(){
-  const gallery=$('lv-postcards');if(!gallery)return;
-  const existing=$('lv-memory-share'),wasOpen=existing?.open||false,footerShare=$('share'),footerStatus=$('feedback');
-  existing?.remove();
-  if(footerShare&&footerMemoryShare)footerShare.removeEventListener('click',footerMemoryShare,true);
-  const photos=postcardSample?[]:visibleMemories().filter(m=>shareableId(m.id)&&m.src);
-  if(!photos.length)return;
-  const details=el('details','lv-memory-share');details.id='lv-memory-share';details.open=wasOpen;
-  const summary=el('summary','','Share a postcard');
-  const panel=el('div','lv-memory-share-panel');
-  panel.append(el('p','lv-memory-share-help','Pick the photo that shows on your link. After you share or copy one, the next postcard is queued.'));
-  const stage=el('div','lv-memory-share-stage'),photo=el('img');
-  stage.append(photo);panel.append(stage);
-  const controls=el('div','lv-memory-share-controls'),current=el('div','lv-memory-share-label');
-  current.setAttribute('aria-live','polite');
-  const prev=el('button','','Previous'),next=el('button','','Next');
-  const go=el('button','lv-memory-share-primary','Share postcard'),copy=el('button','','Copy link');
-  [prev,next,go,copy].forEach(b=>b.type='button');
-  const actions=el('div','lv-memory-share-actions');actions.append(go,copy);
-  const status=el('p','lv-memory-share-status');status.setAttribute('role','status');
-  const manual=el('input','lv-memory-share-manual');manual.type='url';manual.readOnly=true;manual.hidden=true;
-  manual.setAttribute('aria-label','Postcard URL');
-  controls.append(prev,current,next);panel.append(controls,actions,status,manual);
-  details.append(summary,panel);gallery.after(details);
-  let index=photos.findIndex(m=>m.id===(pickedShareId||readShareCursor()));if(index<0)index=0;
-  function draw(){
-    const m=photos[index];
-    pickedShareId=m.id;photo.src=m.src;photo.alt=memoryAlt(m);
-    current.textContent=(m.location||'Postcard')+' · '+(index+1)+' of '+photos.length;
-    prev.hidden=next.hidden=photos.length<2;
-    manual.hidden=true;
-  }
-  function move(delta){index=(index+delta+photos.length)%photos.length;draw()}
-  function done(message,fromFooter){move(1);writeShareCursor(photos[index].id);status.textContent=message;if(fromFooter&&footerStatus)footerStatus.textContent=message}
-  prev.onclick=()=>{status.textContent='';move(-1)};
-  next.onclick=()=>{status.textContent='';move(1)};
-  function url(){return new URL('/memory/'+encodeURIComponent(photos[index].id),location.origin).href}
-  async function copyLink(u,fromFooter=false){
-    try{await navigator.clipboard.writeText(u);done('Postcard link copied.',fromFooter)}
-    catch{details.open=true;manual.value=u;manual.hidden=false;manual.focus();manual.select();status.textContent='Copy the selected link.'}
-  }
-  async function shareLink(fromFooter=false){
-    const u=url();
-    if(navigator.share){
-      try{await navigator.share({url:u});done('Next postcard ready.',fromFooter);return}
-      catch(e){if(e.name==='AbortError')return}
-    }
-    await copyLink(u,fromFooter);
-  }
-  copy.onclick=()=>copyLink(url());
-  go.onclick=()=>shareLink();
-  if(footerShare){
-    footerMemoryShare=e=>{e.preventDefault();e.stopImmediatePropagation();void shareLink(true)};
-    footerShare.addEventListener('click',footerMemoryShare,true);
-  }
-  draw();
-}
 function showLinkedMemory(){
   if(showedSharedMemory)return;
   const id=new URLSearchParams(location.search).get('memory');
@@ -240,7 +180,7 @@ async function loadContent(){
     const data=await r.json();
     content={memories:Array.isArray(data.memories)?data.memories:[],facts:data.facts||null,spotify:data.spotify||null};
   }catch(e){console.warn('Site content unavailable, showing defaults.',e.message)}
-  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories();renderMemorySharing();showLinkedMemory()}renderSpotify();
+  applyFacts(content.facts);if(!postcardSample){resetMemories();renderMemories();showLinkedMemory()}renderSpotify();
   root.dataset.lvContentReady='true';
   dispatchEvent(new CustomEvent('lv:content',{detail:content}));
   dispatchEvent(new Event('lv:boot-state'));
@@ -275,37 +215,143 @@ function birthday(){
 
 /* ---------------- Secret stars → rainbow ---------------- */
 const STAR='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 0l2.3 7.7L20 10l-7.7 2.3L10 20l-2.3-7.7L0 10l7.7-2.3Z"/></svg>';
-// Positions sit in open sky, away from the greeting, buttons, portrait and navigation.
-const SPOTS={desktop:[[87,14,15,5.5,0],[4.5,47,13,6.5,-2],[57,22,12,4.8,-3.4]],mobile:[[91,10,13,5.5,0],[5,43,12,6.5,-2],[93,61,12,4.8,-3.4]]};
 const found=new Set();let rewarding=false;
-function rainbow(){
+// A ringed peach planet, twin moons, a little rainbow orbit and an original star map.
+function universeArt(){
+  const dust=Array.from({length:88},(_,i)=>{
+    const a=i*2.39996323,r=18+143*Math.sqrt((i+1)/88);
+    const x=180+r*Math.cos(a),y=154+r*.82*Math.sin(a);
+    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.48+i%6*.16)+'" fill="'+['#fff3d8','#facaff','#adcaff'][i%3]+'" opacity="'+(.25+i%5*.14)+'"/>';
+  }).join('');
+  const glints=[[54,89,9],[275,41,10],[219,45,5],[98,221,6],[291,196,8],[69,181,4],[257,249,11],[306,124,4],[115,47,5],[37,142,5]].map(([x,y,r],i)=>
+    '<g transform="translate('+x+' '+y+')"><path class="lv-universe-glint" style="--tw:'+(-i*.39)+'s" d="M0 -'+r+'Q1 -1 '+r+' 0Q1 1 0 '+r+'Q-1 1 -'+r+' 0Q-1 -1 0 -'+r+'Z" fill="'+['#fff1d4','#f3c0ff','#bfe7ff'][i%3]+'"/></g>').join('');
+  return `<svg class="lv-universe-art" viewBox="0 0 360 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A peach-colored planet with rainbow rings, two moons and sparkling stars">
+    <defs>
+      <radialGradient id="lv-u-void"><stop stop-color="#58267e"/><stop offset=".46" stop-color="#2c1453"/><stop offset=".75" stop-color="#110a29"/><stop offset="1" stop-color="#10081e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lv-u-peach" cx=".31" cy=".28" r=".78"><stop stop-color="#fff0ab"/><stop offset=".35" stop-color="#ffbc8b"/><stop offset=".64" stop-color="#ed789c"/><stop offset=".86" stop-color="#8643a4"/><stop offset="1" stop-color="#3f236b"/></radialGradient>
+      <linearGradient id="lv-u-ring" x2="1" y2=".9"><stop stop-color="#82bbff"/><stop offset=".22" stop-color="#bb93ff"/><stop offset=".44" stop-color="#ff95c1"/><stop offset=".64" stop-color="#ffd586"/><stop offset=".81" stop-color="#fff0ba"/><stop offset="1" stop-color="#71ead2"/></linearGradient>
+      <radialGradient id="lv-u-moon" cx=".28" cy=".22" r=".82"><stop stop-color="#edffff"/><stop offset=".55" stop-color="#8bdedb"/><stop offset="1" stop-color="#3b4b91"/></radialGradient>
+      <radialGradient id="lv-u-small" cx=".35" cy=".2"><stop stop-color="#ffefcb"/><stop offset="1" stop-color="#b567c8"/></radialGradient>
+      <clipPath id="lv-u-surface"><circle cx="180" cy="149" r="58"/></clipPath>
+    </defs>
+    <ellipse cx="180" cy="152" rx="177" ry="152" fill="url(#lv-u-void)"/>
+    <path d="M39 224Q93 211 112 183T194 132T312 102" fill="none" stroke="#a184e4" stroke-opacity=".18" stroke-width="20"/>
+    <path d="M47 224Q92 217 119 184T203 132T319 101" fill="none" stroke="#ef92df" stroke-opacity=".16" stroke-width="5" stroke-linecap="round"/>
+    ${dust}
+    <g fill="none" transform="rotate(-28 180 149)">
+      <ellipse cx="180" cy="149" rx="141" ry="71" stroke="#c6b4ee" stroke-opacity=".36" stroke-dasharray="2 6"/>
+      <ellipse cx="180" cy="149" rx="124" ry="59" stroke="#be9dee" stroke-opacity=".29"/>
+      <ellipse cx="180" cy="149" rx="115" ry="39" stroke="url(#lv-u-ring)" stroke-width="13" stroke-opacity=".64"/>
+      <ellipse cx="180" cy="149" rx="105" ry="33" stroke="#fff0cb" stroke-width="1.2" stroke-opacity=".62"/>
+    </g>
+    <circle cx="180" cy="149" r="65" fill="#fb9dd8" opacity=".1"/>
+    <circle cx="180" cy="149" r="58" fill="url(#lv-u-peach)" stroke="#ffd0ca" stroke-opacity=".76"/>
+    <g clip-path="url(#lv-u-surface)" transform="rotate(-13 180 149)" fill="none" stroke-linecap="round">
+      <path d="M108 128Q148 96 200 116T247 120M102 141Q152 110 202 130T248 133M113 151Q164 127 209 144T246 148" stroke="#fcf1be" stroke-opacity=".38" stroke-width="4.5"/>
+      <path d="M108 162Q159 136 207 153T247 161M111 174Q158 148 205 168T243 176M118 185Q160 162 208 180T244 188" stroke="#a54992" stroke-opacity=".5" stroke-width="5.5"/>
+      <path d="M112 192Q167 174 213 188M124 203Q169 186 216 201M123 151Q156 134 184 141" stroke="#ffd8c4" stroke-opacity=".42" stroke-width="1.6"/>
+      <ellipse cx="200" cy="170" rx="20" ry="5" transform="rotate(15 200 170)" stroke="#f4a5bb" stroke-opacity=".58"/>
+    </g>
+    <g transform="rotate(-28 180 149)" fill="none" stroke-linecap="round">
+      <path d="M65 149a115 39 0 0 0 230 0" stroke="url(#lv-u-ring)" stroke-width="14"/>
+      <path d="M65 152a115 38 0 0 0 230 0M72 146a108 36 0 0 0 216 0" stroke="#fff4d4" stroke-opacity=".72" stroke-width="1.4"/>
+      <path d="M63 156a117 44 0 0 0 234 0" stroke="#f8b8ff" stroke-opacity=".65" stroke-width="1.25"/>
+    </g>
+    <circle cx="95" cy="104" r="17" fill="#8edfdc" opacity=".13"/><circle cx="95" cy="104" r="11" fill="url(#lv-u-moon)" stroke="#d2fbf5" stroke-width=".8"/>
+    <path d="M87 103q7-3 16 2m-14 2q5-1 11 3" stroke="#405783" stroke-opacity=".46" fill="none"/>
+    <circle cx="273" cy="213" r="11" fill="#ffd4d9" opacity=".16"/><circle cx="273" cy="213" r="6.5" fill="url(#lv-u-small)" stroke="#ffeac9" stroke-width=".7"/>
+    <path d="M113 247l22-9m147-164 21-10" stroke="#ffe1d7" stroke-opacity=".55" stroke-linecap="round"/>
+    ${glints}
+  </svg>`;
+}
+function rainbow(trigger){
   if(rewarding)return;rewarding=true;
-  const wrap=el('div','lv-rainbow-reward');wrap.setAttribute('aria-hidden','true');
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1000 520');
-  COLORS.forEach((c,i)=>{const r=480-i*17,path=document.createElementNS(ns,'path');path.setAttribute('d','M'+(500-r)+' 520 A'+r+' '+r+' 0 0 1 '+(500+r)+' 520');path.setAttribute('pathLength','1');path.setAttribute('stroke',c);path.style.setProperty('--d',(i*.12)+'s');svg.append(path)});
-  wrap.append(svg,el('div','lv-rainbow-msg','✦ You found the magic. ✦'));document.body.append(wrap);
-  const live=$('lv-magic-live');if(live)live.textContent='You found the magic. A rainbow appears across the sky.';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('lv-show')));
-  setTimeout(()=>{wrap.classList.remove('lv-show');setTimeout(()=>{wrap.remove();rewarding=false;if(live)live.textContent=''},reduced.matches?0:700)},6500);
+  const wrap=el('dialog','lv-rainbow-reward');
+  wrap.setAttribute('aria-labelledby','lv-universe-title');
+  const curtain=el('div','lv-universe-curtain');curtain.setAttribute('aria-hidden','true');
+  COLORS.forEach((color,i)=>{
+    const band=el('i','lv-universe-band');
+    band.style.setProperty('--ink',color);
+    band.style.setProperty('--end',i*100/6+'%');
+    band.style.setProperty('--beat',i*125+'ms');
+    curtain.append(band);
+  });
+  const card=el('div','lv-universe-card');card.hidden=true;
+  const title=el('h2','','You found the hidden universe!');title.id='lv-universe-title';
+  const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=()=>wrap.close();
+  card.insertAdjacentHTML('afterbegin',universeArt());
+  card.append(title,close);wrap.append(curtain,card);document.body.append(wrap);
+  let revealTimer,fallback;
+  function cleanup(){
+    clearTimeout(revealTimer);clearTimeout(fallback);wrap.remove();rewarding=false;
+    if(trigger?.isConnected)trigger.focus({preventScroll:true});
+  }
+  wrap.addEventListener('close',cleanup,{once:true});
+  wrap.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target))wrap.close()});
+  function reveal(){
+    if(!wrap.open||!card.hidden)return;
+    clearTimeout(fallback);card.hidden=false;wrap.classList.add('lv-universe-revealed');close.focus({preventScroll:true});
+  }
+  function pauseThenReveal(){clearTimeout(fallback);revealTimer=setTimeout(reveal,190)}
+  wrap.showModal();
+  if(reduced.matches)reveal();
+  else{
+    curtain.lastElementChild.addEventListener('animationend',pauseThenReveal,{once:true});
+    fallback=setTimeout(reveal,1900);
+  }
 }
 function sparkle(btn){if(reduced.matches)return;for(let i=0;i<6;i++){const s=el('i','lv-magic-spark'),a=i/6*Math.PI*2;s.style.setProperty('--sx',Math.cos(a)*22+'px');s.style.setProperty('--sy',Math.sin(a)*22+'px');btn.append(s);setTimeout(()=>s.remove(),700)}}
 function magicStars(){
   const hero=document.querySelector('.hero');if(!hero||hero.querySelector('.lv-magic-layer'))return;
-  const layer=el('div','lv-magic-layer');const live=el('span','peach-sr');live.id='lv-magic-live';live.setAttribute('aria-live','polite');
-  const mq=matchMedia('(max-width: 700px)');
-  const stars=[0,1,2].map(i=>{const b=el('button','lv-magic-star');b.type='button';b.setAttribute('aria-label','A little star');b.innerHTML=STAR;
-    b.onclick=()=>{b.classList.remove('lv-touched');void b.offsetWidth;b.classList.add('lv-touched');sparkle(b);found.add(i);if(found.size===3){found.clear();rainbow()}};
-    layer.append(b);return b});
-  const place=()=>{(mq.matches?SPOTS.mobile:SPOTS.desktop).forEach(([x,y,size,dur,delay],i)=>{const s=stars[i].style;s.setProperty('--mx',x+'%');s.setProperty('--my',y+'%');s.setProperty('--ms',size+'px');s.setProperty('--md',dur+'s');s.setProperty('--mdelay',delay+'s')})};
-  place();mq.addEventListener?.('change',place);
-  hero.append(layer,live);
+  const layer=el('div','lv-magic-layer');
+  // Reroll on each fresh visit; keep the same rolls during resizing.
+  const rolls=Array.from({length:3},()=>Array.from({length:80},()=>[Math.random(),Math.random()]));
+  const stars=rolls.map((_,i)=>{
+    const b=el('button','lv-magic-star');b.type='button';b.setAttribute('aria-label','A little star');b.innerHTML=STAR;
+    b.style.setProperty('--ms',[15,13,12][i]+'px');
+    b.style.setProperty('--md',[5.5,6.5,4.8][i]+'s');
+    b.style.setProperty('--mdelay',[0,-2,-3.4][i]+'s');
+    b.onclick=()=>{b.classList.remove('lv-touched');void b.offsetWidth;b.classList.add('lv-touched');sparkle(b);found.add(i);if(found.size===3){found.clear();rainbow(b)}};
+    layer.append(b);return b;
+  });
+  function place(){
+    const box=layer.getBoundingClientRect(),w=box.width,h=box.height;
+    const obstacles=[...hero.querySelectorAll('.hero-copy h1,.hero-copy p,.hero-copy .eyebrow,button:not(.lv-magic-star),a'),
+      ...document.querySelectorAll('.topbar,.find-shortcut,.hero-navigation,.header-dock,.lv-docked')]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height)
+      .map(r=>[r.left-box.left,r.top-box.top,r.right-box.left,r.bottom-box.top]);
+    const used=[];
+    rolls.forEach((group,i)=>{
+      let chosen=null;
+      for(const [a,b] of group){
+        const x=25+a*(w-50),y=46+(i+b)*(Math.max(0,h-104)/3);
+        if(obstacles.some(([l,t,r,bt])=>x+20>l&&x-20<r&&y+20>t&&y-20<bt))continue;
+        if(used.some(([u,v])=>Math.hypot(x-u,y-v)<58))continue;
+        chosen=[x,y];break;
+      }
+      if(!chosen){
+        const [a,b]=group[0];chosen=[a>.5?w-23:23,h*(.18+i*.25)+b*12];
+      }
+      const [x,y]=chosen;used.push(chosen);
+      stars[i].style.setProperty('--mx',100*x/Math.max(1,w)+'%');
+      stars[i].style.setProperty('--my',100*y/Math.max(1,h)+'%');
+    });
+  }
+  hero.append(layer);place();
+  addEventListener('resize',place,{passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(place).observe(hero);
+
 }
 
 /* ---------------- Boot ---------------- */
 layoutInstagram();if(postcardSample)renderMemories();magicStars();birthday();
 root.dataset.lvLayoutReady='true';dispatchEvent(new Event('lv:boot-state'));
 loadContent();
+if(window.LV_PREVIEW&&new URLSearchParams(location.search).has('hidden-universe')){
+  const demo=()=>{if(root.classList.contains('lv-booting')||root.classList.contains('lv-boot-leaving')){setTimeout(demo,85);return}rainbow()};
+  setTimeout(demo,250);
+}
 setInterval(birthday,60000);addEventListener('lv:clock',birthday);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)birthday()});
-window.LVExperience={reloadContent:loadContent,get content(){return content},rainbow,spotifyFrame};
+window.LVExperience={reloadContent:loadContent,get content(){return content},spotifyFrame};
 })();

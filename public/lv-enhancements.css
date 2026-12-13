@@ -17,14 +17,29 @@
 .lv-magic-spark{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff3c4;box-shadow:0 0 6px #ffe08a;pointer-events:none;animation:lv-spark .65s ease-out forwards}
 @keyframes lv-spark{to{transform:translate(var(--sx),var(--sy));opacity:0}}
 
-.lv-rainbow-reward{position:fixed;inset:0;z-index:300;pointer-events:none;display:grid;place-items:center;opacity:0;transition:opacity .6s ease}
-.lv-rainbow-reward.lv-show{opacity:1}
-.lv-rainbow-reward svg{position:absolute;left:50%;bottom:-6vh;width:min(150vw,1500px);transform:translateX(-50%);overflow:visible}
-.lv-rainbow-reward path{fill:none;stroke-linecap:round;stroke-width:15;stroke-dasharray:1;stroke-dashoffset:1;animation:lv-rainbow-draw 1.9s cubic-bezier(.3,.6,.3,1) forwards;animation-delay:var(--d);opacity:.9}
-@keyframes lv-rainbow-draw{to{stroke-dashoffset:0}}
-.lv-rainbow-msg{position:relative;margin-top:-8vh;padding:13px 22px;border-radius:99px;background:#181527e6;color:#fff9ee;font:900 clamp(15px,2.4vw,20px)/1.2 Arial,sans-serif;letter-spacing:-.01em;box-shadow:0 10px 40px #18152755;transform:translateY(8px);transition:transform .6s ease}
-.lv-rainbow-reward.lv-show .lv-rainbow-msg{transform:none}
-@media(prefers-reduced-motion:reduce){.lv-magic-star svg{animation:none!important;opacity:.8}.lv-rainbow-reward path{animation:none!important;stroke-dashoffset:0}.lv-rainbow-reward,.lv-rainbow-msg{transition:none!important}.lv-magic-spark{display:none}}
+/* A viewport-sized rainbow curtain, followed by a small universe of its own. */
+dialog.lv-rainbow-reward{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff4e4;background:transparent;overflow:hidden;isolation:isolate}
+.lv-rainbow-reward[open]{display:grid;place-items:center}
+.lv-rainbow-reward::backdrop{background:transparent}
+html:has(.lv-rainbow-reward[open]){overflow:hidden}
+.lv-universe-curtain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lv-universe-band{position:absolute;left:0;right:0;top:var(--end);height:calc(100% / 6 + 1px);background:linear-gradient(100deg,#fff0 55%,#fff2),var(--ink);transform:translateY(100vh);animation:lv-universe-rise .74s cubic-bezier(.18,.68,.22,1) var(--beat) both}
+.lv-universe-band::after{content:'';position:absolute;inset:0 0 auto;height:1px;background:#fff4}
+.lv-rainbow-reward::before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,#170b30ee 12%,#180b32c9 58%,#1e12377a 100%);opacity:0;transition:opacity .66s ease;pointer-events:none}
+.lv-universe-revealed::before{opacity:1}
+.lv-universe-card{position:relative;z-index:2;display:grid;justify-items:center;align-content:center;gap:0;text-align:center;width:min(92%,590px);max-height:100%;padding:16px 12px 22px;animation:lv-universe-arrive .66s cubic-bezier(.22,.82,.22,1) both}
+.lv-universe-card[hidden]{display:none}
+.lv-universe-art{display:block;width:min(100%,360px,58svh);height:auto;overflow:visible;filter:drop-shadow(0 14px 28px #10071d83)}
+.lv-universe-glint{transform-box:fill-box;transform-origin:center;animation:lv-universe-shine 3.25s ease-in-out var(--tw) infinite}
+.lv-universe-card h2{margin:-3px 0 17px;color:#fff4df;max-width:12em;font:italic 500 clamp(34px,8vw,61px)/.99 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;text-shadow:0 4px 25px #0f071c}
+.lv-universe-return{min-height:44px;padding:0 19px;border:1px solid #f4d1f992;border-radius:99px;background:#201033c9;color:#fff4df;font:700 13px/1.2 Arial,sans-serif;cursor:pointer}
+.lv-universe-return:hover{background:#482b65}
+.lv-universe-return:focus-visible{outline:2px solid #fff1bd;outline-offset:4px}
+@keyframes lv-universe-rise{to{transform:translateY(0)}}
+@keyframes lv-universe-arrive{from{opacity:0;transform:translateY(21px) scale(.88)}72%{opacity:1;transform:translateY(-4px) scale(1.015)}to{opacity:1;transform:none}}
+@keyframes lv-universe-shine{0%,100%{opacity:.55;transform:scale(.79)}50%{opacity:1;transform:scale(1.14)}}
+@media(max-height:430px){.lv-universe-card h2{font-size:clamp(25px,9vh,38px);margin:0 0 10px}.lv-universe-art{width:min(98%,240px,45svh)}}
+@media(prefers-reduced-motion:reduce){.lv-magic-star svg{animation:none!important;opacity:.8}.lv-magic-spark{display:none}.lv-universe-band,.lv-universe-card,.lv-universe-glint{animation:none;transform:none}.lv-rainbow-reward::before{transition:none}}
 
 /* ---------- Birthday ---------- */
 .lv-bday{position:absolute;z-index:5;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100% - 32px);padding:9px 16px;border-radius:99px;background:#fff9ee;color:#181527;font:800 13px/1.3 Arial,sans-serif;box-shadow:0 6px 22px #18152733;border:2px solid transparent;background-image:linear-gradient(#fff9ee,#fff9ee),linear-gradient(90deg,#f4495f,#ff912b,#ffd43b,#29b76e,#377dff,#a259ed);background-origin:border-box;background-clip:padding-box,border-box;text-align:center}
@@ -498,7 +513,7 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
 }
 .lv-memory-share summary{padding:12px 14px;font:750 14px/1.35 Arial,sans-serif;cursor:pointer;min-height:44px}
 .lv-memory-share-panel{padding:0 14px 12px}
-#socials .lv-memory-share-help,#socials .lv-memory-share-status{font:14px/1.45 Arial,sans-serif;margin:0 0 10px}
+#journal-admin .lv-memory-share-help,#journal-admin .lv-memory-share-status{font:14px/1.45 Arial,sans-serif;margin:0 0 10px}
 .lv-memory-share-stage{overflow:hidden;max-width:340px;aspect-ratio:3/2;background:#fff3e5;border:1px solid #7450654d;border-radius:5px}
 .lv-memory-share-stage img{display:block;width:100%;height:100%;object-fit:contain}
 .lv-memory-share-controls,.lv-memory-share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:9px}
@@ -510,7 +525,7 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
 .lv-memory-share button[hidden],.lv-memory-share-manual[hidden]{display:none}
 .lv-memory-share .lv-memory-share-primary{background:#472747;color:#fff4e7}
 .lv-memory-share :is(summary,button):focus-visible{outline:2px solid #472747;outline-offset:2px}
-#socials .lv-memory-share-status{margin:7px 0 0}
+#journal-admin .lv-memory-share-status{margin:7px 0 0}
 .lv-memory-share-manual{box-sizing:border-box;width:100%;max-width:370px;margin-top:8px;padding:8px;color:#472747}
 
 /* The wrapper supplies perspective only; the paper, outline and shadow all turn. */

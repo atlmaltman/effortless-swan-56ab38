@@ -35,7 +35,15 @@ html = html.replace(
   '$1<div class="lv-postcard-loading" role="status">Loading postcards…</div><noscript><p>Turn on JavaScript to see the postcards.</p></noscript>'
 );
 
+// Retire the old hero rainbow button and top progress stripe; the small stars are the only hidden reveal.
+html = html.replace(/<div class="magic-panel">[\s\S]*?<\/button><div aria-live="polite" class="magic-note" id="magic-note">[^<]*<\/div><\/div>/, '');
+html = html.replace(/cycle\('magic','magic-note',\[[^\]]*\],'rainbow'\);/, '');
+html = html.replace(/<div aria-hidden="true" class="progress">(?:<span[^>]*><\/span>){6}<\/div>/, '');
+html = html.replace(/const bars=\[\.\.\.document.querySelectorAll\('\.progress span'\)\];[\s\S]*?addEventListener\('resize',draw\);draw\(\);/, '');
+
 // Keep the existing footer actions and give them matching, text-style icons.
+// Keep public sharing pointing to the homepage, even when opened via a postcard deep link.
+html = html.replace("const url=location.href.split('#')[0];if(navigator.share)", "const url=document.querySelector('link[rel=canonical]')?.href||new URL('/',location.origin).href;if(navigator.share)");
 const arrow = (path) => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
 html = html.replace('<a href="#top">Back to the top ↑</a><button id="share" type="button">Share this page ↗</button>',
   '<div class="lv-footer-actions"><a href="#top">Back to the top'+arrow('M12 19V5m-6 6 6-6 6 6')+'</a><button id="share" type="button">Share this page'+arrow('M7 17 17 7M7 7h10v10')+'</button></div>');
