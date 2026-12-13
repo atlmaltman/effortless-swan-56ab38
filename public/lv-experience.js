@@ -216,53 +216,66 @@ function birthday(){
 /* ---------------- Secret stars → rainbow ---------------- */
 const STAR='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 0l2.3 7.7L20 10l-7.7 2.3L10 20l-2.3-7.7L0 10l7.7-2.3Z"/></svg>';
 const found=new Set();let rewarding=false;
-// A ringed peach planet, twin moons, a little rainbow orbit and an original star map.
+// A live HTML/CSS orrery. Each moon's orbit belongs to its own local system.
 function universeArt(){
-  const dust=Array.from({length:88},(_,i)=>{
-    const a=i*2.39996323,r=18+143*Math.sqrt((i+1)/88);
-    const x=180+r*Math.cos(a),y=154+r*.82*Math.sin(a);
-    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.48+i%6*.16)+'" fill="'+['#fff3d8','#facaff','#adcaff'][i%3]+'" opacity="'+(.25+i%5*.14)+'"/>';
-  }).join('');
-  const glints=[[54,89,9],[275,41,10],[219,45,5],[98,221,6],[291,196,8],[69,181,4],[257,249,11],[306,124,4],[115,47,5],[37,142,5]].map(([x,y,r],i)=>
-    '<g transform="translate('+x+' '+y+')"><path class="lv-universe-glint" style="--tw:'+(-i*.39)+'s" d="M0 -'+r+'Q1 -1 '+r+' 0Q1 1 0 '+r+'Q-1 1 -'+r+' 0Q-1 -1 0 -'+r+'Z" fill="'+['#fff1d4','#f3c0ff','#bfe7ff'][i%3]+'"/></g>').join('');
-  return `<svg class="lv-universe-art" viewBox="0 0 360 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A peach-colored planet with rainbow rings, two moons and sparkling stars">
-    <defs>
-      <radialGradient id="lv-u-void"><stop stop-color="#58267e"/><stop offset=".46" stop-color="#2c1453"/><stop offset=".75" stop-color="#110a29"/><stop offset="1" stop-color="#10081e" stop-opacity="0"/></radialGradient>
-      <radialGradient id="lv-u-peach" cx=".31" cy=".28" r=".78"><stop stop-color="#fff0ab"/><stop offset=".35" stop-color="#ffbc8b"/><stop offset=".64" stop-color="#ed789c"/><stop offset=".86" stop-color="#8643a4"/><stop offset="1" stop-color="#3f236b"/></radialGradient>
-      <linearGradient id="lv-u-ring" x2="1" y2=".9"><stop stop-color="#82bbff"/><stop offset=".22" stop-color="#bb93ff"/><stop offset=".44" stop-color="#ff95c1"/><stop offset=".64" stop-color="#ffd586"/><stop offset=".81" stop-color="#fff0ba"/><stop offset="1" stop-color="#71ead2"/></linearGradient>
-      <radialGradient id="lv-u-moon" cx=".28" cy=".22" r=".82"><stop stop-color="#edffff"/><stop offset=".55" stop-color="#8bdedb"/><stop offset="1" stop-color="#3b4b91"/></radialGradient>
-      <radialGradient id="lv-u-small" cx=".35" cy=".2"><stop stop-color="#ffefcb"/><stop offset="1" stop-color="#b567c8"/></radialGradient>
-      <clipPath id="lv-u-surface"><circle cx="180" cy="149" r="58"/></clipPath>
-    </defs>
-    <ellipse cx="180" cy="152" rx="177" ry="152" fill="url(#lv-u-void)"/>
-    <path d="M39 224Q93 211 112 183T194 132T312 102" fill="none" stroke="#a184e4" stroke-opacity=".18" stroke-width="20"/>
-    <path d="M47 224Q92 217 119 184T203 132T319 101" fill="none" stroke="#ef92df" stroke-opacity=".16" stroke-width="5" stroke-linecap="round"/>
-    ${dust}
-    <g fill="none" transform="rotate(-28 180 149)">
-      <ellipse cx="180" cy="149" rx="141" ry="71" stroke="#c6b4ee" stroke-opacity=".36" stroke-dasharray="2 6"/>
-      <ellipse cx="180" cy="149" rx="124" ry="59" stroke="#be9dee" stroke-opacity=".29"/>
-      <ellipse cx="180" cy="149" rx="115" ry="39" stroke="url(#lv-u-ring)" stroke-width="13" stroke-opacity=".64"/>
-      <ellipse cx="180" cy="149" rx="105" ry="33" stroke="#fff0cb" stroke-width="1.2" stroke-opacity=".62"/>
-    </g>
-    <circle cx="180" cy="149" r="65" fill="#fb9dd8" opacity=".1"/>
-    <circle cx="180" cy="149" r="58" fill="url(#lv-u-peach)" stroke="#ffd0ca" stroke-opacity=".76"/>
-    <g clip-path="url(#lv-u-surface)" transform="rotate(-13 180 149)" fill="none" stroke-linecap="round">
-      <path d="M108 128Q148 96 200 116T247 120M102 141Q152 110 202 130T248 133M113 151Q164 127 209 144T246 148" stroke="#fcf1be" stroke-opacity=".38" stroke-width="4.5"/>
-      <path d="M108 162Q159 136 207 153T247 161M111 174Q158 148 205 168T243 176M118 185Q160 162 208 180T244 188" stroke="#a54992" stroke-opacity=".5" stroke-width="5.5"/>
-      <path d="M112 192Q167 174 213 188M124 203Q169 186 216 201M123 151Q156 134 184 141" stroke="#ffd8c4" stroke-opacity=".42" stroke-width="1.6"/>
-      <ellipse cx="200" cy="170" rx="20" ry="5" transform="rotate(15 200 170)" stroke="#f4a5bb" stroke-opacity=".58"/>
-    </g>
-    <g transform="rotate(-28 180 149)" fill="none" stroke-linecap="round">
-      <path d="M65 149a115 39 0 0 0 230 0" stroke="url(#lv-u-ring)" stroke-width="14"/>
-      <path d="M65 152a115 38 0 0 0 230 0M72 146a108 36 0 0 0 216 0" stroke="#fff4d4" stroke-opacity=".72" stroke-width="1.4"/>
-      <path d="M63 156a117 44 0 0 0 234 0" stroke="#f8b8ff" stroke-opacity=".65" stroke-width="1.25"/>
-    </g>
-    <circle cx="95" cy="104" r="17" fill="#8edfdc" opacity=".13"/><circle cx="95" cy="104" r="11" fill="url(#lv-u-moon)" stroke="#d2fbf5" stroke-width=".8"/>
-    <path d="M87 103q7-3 16 2m-14 2q5-1 11 3" stroke="#405783" stroke-opacity=".46" fill="none"/>
-    <circle cx="273" cy="213" r="11" fill="#ffd4d9" opacity=".16"/><circle cx="273" cy="213" r="6.5" fill="url(#lv-u-small)" stroke="#ffeac9" stroke-width=".7"/>
-    <path d="M113 247l22-9m147-164 21-10" stroke="#ffe1d7" stroke-opacity=".55" stroke-linecap="round"/>
-    ${glints}
-  </svg>`;
+  const sky=el('div','lv-universe-art lv-orrery');
+  sky.setAttribute('role','img');
+  sky.setAttribute('aria-label','A spinning peach planet, with moons and three smaller solar systems in orbit');
+  const starfield=el('div','lv-u-starfield');
+  for(let i=0;i<94;i++){
+    const a=i*2.39996323,r=12+46*Math.sqrt((i+1)/94);
+    const star=el('i',i%11===0?'lv-u-star lv-u-glint':'lv-u-star');
+    star.style.cssText='--x:'+(50+r*Math.cos(a))+'%;--y:'+(49+r*.89*Math.sin(a))+'%;--size:'+(i%11===0?6+i%5:1+i%3*.46)+'px;--light:'+['#fff2d2','#facaff','#a9c9ff'][i%3]+';--tw:'+(-i*.39)+'s;--strength:'+(.34+i%5*.133);
+    starfield.append(star);
+  }
+  sky.append(starfield);
+  const motion=[];
+  function trail(container,rx,ry,tilt,kind=''){
+    const ring=el('i','lv-u-path '+kind);
+    ring.style.cssText='--w:'+2*rx+'%;--h:'+2*ry+'%;--tilt:'+tilt+'deg';
+    container.append(ring);
+  }
+  function orbit(container,body,{rx,ry,tilt,turn,at}){
+    const track=el('div','lv-u-track'),pin=el('div','lv-u-pin');
+    pin.append(body);track.append(pin);container.append(track);
+    const t=tilt*Math.PI/180;
+    const steps=Array.from({length:49},(_,i)=>{
+      const a=(at+i/48*360)*Math.PI/180;
+      const x=rx*Math.cos(a),y=ry*Math.sin(a);
+      return {transform:'translate('+(x*Math.cos(t)-y*Math.sin(t)).toFixed(3)+'%,'+(x*Math.sin(t)+y*Math.cos(t)).toFixed(3)+'%)',
+        // Let each body pass behind and then in front of its local planet.
+        zIndex:y>=0?4:1};
+    });
+    track.style.transform=steps[0].transform;track.style.zIndex=steps[0].zIndex;
+    motion.push(()=>track.animate(steps,{duration:turn*1000,iterations:Infinity,easing:'linear'}));
+  }
+  function world(kind,peach=false){
+    const planet=el('div','lv-u-world lv-u-'+kind),sphere=el('div','lv-u-sphere');
+    sphere.append(el('span','lv-u-texture'),el('span','lv-u-shade'));planet.append(sphere);
+    if(peach)planet.append(el('span','lv-u-cleft'),el('span','lv-u-leaf'),el('span','lv-u-stem'));
+    return planet;
+  }
+  function mini(kind,second=false){
+    const group=el('div','lv-u-mini lv-u-group-'+kind);
+    trail(group,39,23,-27);
+    const core=world(kind);core.classList.add('lv-u-mini-core');group.append(core);
+    orbit(group,el('span','lv-u-moon lv-u-moon-ice'),{rx:39,ry:23,tilt:-27,turn:3.5,at:50});
+    if(second){
+      trail(group,45,17,29);
+      orbit(group,el('span','lv-u-moon lv-u-moon-rose'),{rx:45,ry:17,tilt:29,turn:4.9,at:200});
+    }
+    return group;
+  }
+  trail(sky,43,34,-18,'lv-u-outer-path');trail(sky,37,22,28,'lv-u-outer-path');
+  trail(sky,32,19,-31);trail(sky,27,16,32);
+  const core=world('peach',true);core.classList.add('lv-u-center');sky.append(core);
+  const rim=el('div','lv-u-peach-ring');rim.append(el('i','lv-u-ring-back'),el('i','lv-u-ring-front'));sky.append(rim);
+  orbit(sky,el('span','lv-u-moon lv-u-big-moon lv-u-moon-ice'),{rx:27,ry:16,tilt:32,turn:6.4,at:130});
+  orbit(sky,el('span','lv-u-moon lv-u-big-moon lv-u-moon-rose'),{rx:32,ry:19,tilt:-31,turn:8.2,at:320});
+  orbit(sky,mini('mint',true),{rx:43,ry:34,tilt:-18,turn:15.5,at:216});
+  orbit(sky,mini('violet',true),{rx:43,ry:34,tilt:-18,turn:15.5,at:340});
+  orbit(sky,mini('saffron'),{rx:37,ry:22,tilt:28,turn:12.8,at:118});
+  return {sky,motion};
 }
 function rainbow(trigger){
   if(rewarding)return;rewarding=true;
@@ -279,21 +292,28 @@ function rainbow(trigger){
   const card=el('div','lv-universe-card');card.hidden=true;
   const title=el('h2','','You found the hidden universe!');title.id='lv-universe-title';
   const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=()=>wrap.close();
-  card.insertAdjacentHTML('afterbegin',universeArt());
-  card.append(title,close);wrap.append(curtain,card);document.body.append(wrap);
+  const {sky,motion}=universeArt();
+  card.append(sky,title,close);wrap.append(curtain,card);document.body.append(wrap);
   let revealTimer,fallback;
+  const running=[];
+  const syncMotion=()=>{
+    while(running.length)running.pop().cancel();
+    if(wrap.open&&!card.hidden&&!reduced.matches&&typeof sky.animate==='function')motion.forEach(start=>running.push(start()));
+  };
   function cleanup(){
-    clearTimeout(revealTimer);clearTimeout(fallback);wrap.remove();rewarding=false;
+    clearTimeout(revealTimer);clearTimeout(fallback);reduced.removeEventListener?.('change',syncMotion);
+    while(running.length)running.pop().cancel();wrap.remove();rewarding=false;
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
   }
   wrap.addEventListener('close',cleanup,{once:true});
   wrap.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target))wrap.close()});
   function reveal(){
     if(!wrap.open||!card.hidden)return;
-    clearTimeout(fallback);card.hidden=false;wrap.classList.add('lv-universe-revealed');close.focus({preventScroll:true});
+    clearTimeout(fallback);card.hidden=false;wrap.classList.add('lv-universe-revealed');syncMotion();close.focus({preventScroll:true});
   }
   function pauseThenReveal(){clearTimeout(fallback);revealTimer=setTimeout(reveal,190)}
   wrap.showModal();
+  reduced.addEventListener?.('change',syncMotion);
   if(reduced.matches)reveal();
   else{
     curtain.lastElementChild.addEventListener('animationend',pauseThenReveal,{once:true});
@@ -308,7 +328,7 @@ function magicStars(){
   const rolls=Array.from({length:3},()=>Array.from({length:80},()=>[Math.random(),Math.random()]));
   const stars=rolls.map((_,i)=>{
     const b=el('button','lv-magic-star');b.type='button';b.setAttribute('aria-label','A little star');b.innerHTML=STAR;
-    b.style.setProperty('--ms',[15,13,12][i]+'px');
+    b.style.setProperty('--ms',[17,15,15][i]+'px');
     b.style.setProperty('--md',[5.5,6.5,4.8][i]+'s');
     b.style.setProperty('--mdelay',[0,-2,-3.4][i]+'s');
     b.onclick=()=>{b.classList.remove('lv-touched');void b.offsetWidth;b.classList.add('lv-touched');sparkle(b);found.add(i);if(found.size===3){found.clear();rainbow(b)}};
@@ -316,21 +336,37 @@ function magicStars(){
   });
   function place(){
     const box=layer.getBoundingClientRect(),w=box.width,h=box.height;
-    const obstacles=[...hero.querySelectorAll('.hero-copy h1,.hero-copy p,.hero-copy .eyebrow,button:not(.lv-magic-star),a'),
-      ...document.querySelectorAll('.topbar,.find-shortcut,.hero-navigation,.header-dock,.lv-docked')]
-      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height)
+    const pageTop=box.top+window.scrollY;
+    // Keep all three above the fold on first open, including short mobile screens.
+    const bottom=Math.max(155,Math.min(h-42,window.innerHeight-pageTop-34));
+    const top=35;
+    const heroText=[...hero.querySelectorAll('.hero-copy :is(h1,p,.eyebrow)')];
+    const guards=[...hero.querySelectorAll('button:not(.lv-magic-star),a,h1 img'),
+      ...document.querySelectorAll('.topbar,.find-shortcut,.hero-navigation,.header-dock,.lv-docked')];
+    const textRects=heroText.flatMap(node=>{
+      const range=new Range();range.selectNodeContents(node);return Array.from(range.getClientRects());
+    });
+    const obstacles=[...guards.map(e=>e.getBoundingClientRect()),...textRects]
+      .filter(r=>r.width&&r.height)
       .map(r=>[r.left-box.left,r.top-box.top,r.right-box.left,r.bottom-box.top]);
     const used=[];
+    const free=(x,y,pad)=>!obstacles.some(([l,t,r,bt])=>x+pad>l&&x-pad<r&&y+pad>t&&y-pad<bt)
+      &&!used.some(([u,v])=>Math.hypot(x-u,y-v)<54);
     rolls.forEach((group,i)=>{
       let chosen=null;
       for(const [a,b] of group){
-        const x=25+a*(w-50),y=46+(i+b)*(Math.max(0,h-104)/3);
-        if(obstacles.some(([l,t,r,bt])=>x+20>l&&x-20<r&&y+20>t&&y-20<bt))continue;
-        if(used.some(([u,v])=>Math.hypot(x-u,y-v)<58))continue;
-        chosen=[x,y];break;
+        const x=23+a*(w-46),y=top+(i+b)*((bottom-top)/3);
+        if(free(x,y,22)){chosen=[x,y];break}
+      }
+      // On very compact devices use other open sky spots rather than hide a star.
+      for(let pass=0;pass<2&&!chosen;pass++){
+        for(const [a,b] of group){
+          const x=23+a*(w-46),y=top+b*(bottom-top);
+          if(free(x,y,pass===0?22:16)){chosen=[x,y];break}
+        }
       }
       if(!chosen){
-        const [a,b]=group[0];chosen=[a>.5?w-23:23,h*(.18+i*.25)+b*12];
+        const [a,b]=group[0];chosen=[a>.5?w-23:23,top+(i+b)*(bottom-top)/3];
       }
       const [x,y]=chosen;used.push(chosen);
       stars[i].style.setProperty('--mx',100*x/Math.max(1,w)+'%');

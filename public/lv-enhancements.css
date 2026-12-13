@@ -7,12 +7,12 @@
 /* ---------- Secret stars ---------- */
 .lv-magic-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
 .lv-magic-star{position:absolute;left:var(--mx);top:var(--my);width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;border-radius:50%;-webkit-tap-highlight-color:transparent}
-.lv-magic-star svg{display:block;width:var(--ms,15px);height:var(--ms,15px);margin:auto;overflow:visible;filter:drop-shadow(0 0 3px #ffe7a6) drop-shadow(0 0 1px #8b6fc966);animation:lv-magic-twinkle var(--md,5s) ease-in-out infinite;animation-delay:var(--mdelay,0s)}
+.lv-magic-star svg{display:block;width:var(--ms,15px);height:var(--ms,15px);margin:auto;overflow:visible;filter:drop-shadow(0 0 1px #4d3066) drop-shadow(0 0 3px #ffe7a6);animation:lv-magic-twinkle var(--md,5s) ease-in-out infinite;animation-delay:var(--mdelay,0s)}
 .lv-magic-star path{fill:#fff6d8}
 .lv-magic-star:focus{outline:none}
 .lv-magic-star:focus-visible{outline:2px dashed currentColor;outline-offset:-6px}
 .lv-magic-star.lv-touched svg{animation:lv-magic-pop .7s ease-out}
-@keyframes lv-magic-twinkle{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:.95;transform:scale(1.05)}}
+@keyframes lv-magic-twinkle{0%,100%{opacity:.78;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes lv-magic-pop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(25deg);opacity:1}100%{transform:scale(1)}}
 .lv-magic-spark{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff3c4;box-shadow:0 0 6px #ffe08a;pointer-events:none;animation:lv-spark .65s ease-out forwards}
 @keyframes lv-spark{to{transform:translate(var(--sx),var(--sy));opacity:0}}
@@ -23,23 +23,58 @@ dialog.lv-rainbow-reward{position:fixed;inset:0;width:100%;height:100%;max-width
 .lv-rainbow-reward::backdrop{background:transparent}
 html:has(.lv-rainbow-reward[open]){overflow:hidden}
 .lv-universe-curtain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.lv-universe-band{position:absolute;left:0;right:0;top:var(--end);height:calc(100% / 6 + 1px);background:linear-gradient(100deg,#fff0 55%,#fff2),var(--ink);transform:translateY(100vh);animation:lv-universe-rise .74s cubic-bezier(.18,.68,.22,1) var(--beat) both}
-.lv-universe-band::after{content:'';position:absolute;inset:0 0 auto;height:1px;background:#fff4}
+.lv-universe-band{position:absolute;left:-22vw;right:-22vw;top:calc(var(--end) - 1px);height:calc(100% / 6 + 2px);background:linear-gradient(105deg,#fff0 18%,#fffbeb29 77%,#fff0),var(--ink);transform:translate(-20vw,calc(100dvh + 55vw)) skewY(-16deg);animation:lv-universe-rise .82s cubic-bezier(.18,.68,.22,1) var(--beat) both}
+.lv-universe-band:first-child{top:-26vw;height:calc(100% / 6 + 26vw + 1px)}
+.lv-universe-band:last-child{height:calc(100% / 6 + 26vw + 2px)}
+.lv-universe-band:not(:first-child)::after{content:'';position:absolute;inset:0 0 auto;height:1px;background:#fff6}
 .lv-rainbow-reward::before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,#170b30ee 12%,#180b32c9 58%,#1e12377a 100%);opacity:0;transition:opacity .66s ease;pointer-events:none}
 .lv-universe-revealed::before{opacity:1}
 .lv-universe-card{position:relative;z-index:2;display:grid;justify-items:center;align-content:center;gap:0;text-align:center;width:min(92%,590px);max-height:100%;padding:16px 12px 22px;animation:lv-universe-arrive .66s cubic-bezier(.22,.82,.22,1) both}
 .lv-universe-card[hidden]{display:none}
-.lv-universe-art{display:block;width:min(100%,360px,58svh);height:auto;overflow:visible;filter:drop-shadow(0 14px 28px #10071d83)}
-.lv-universe-glint{transform-box:fill-box;transform-origin:center;animation:lv-universe-shine 3.25s ease-in-out var(--tw) infinite}
+.lv-orrery{position:relative;width:min(100%,414px,57svh);aspect-ratio:1;isolation:isolate;background:radial-gradient(ellipse at 50% 49%,#462366 1%,#281547 39%,#140b2a 57%,#10081e00 73%);filter:drop-shadow(0 14px 30px #0f071d80)}
+.lv-u-starfield{position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none}
+.lv-u-star{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:var(--light);border-radius:50%;opacity:var(--strength);transform:translate(-50%,-50%);box-shadow:0 0 5px var(--light)}
+.lv-u-glint{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:lv-universe-shine 3.25s ease-in-out var(--tw) infinite}
+.lv-u-path{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);border:1px solid #e3c7ff53;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--tilt));pointer-events:none}
+.lv-u-outer-path{border-color:#d9bbff57;border-style:dashed}
+.lv-u-track{position:absolute;inset:0;pointer-events:none}
+.lv-u-pin{position:absolute;left:50%;top:50%;width:100%;height:100%;display:grid;place-items:center;transform:translate(-50%,-50%)}
+.lv-u-world{position:relative;aspect-ratio:1;--surface:linear-gradient(145deg,#ffda96,#f79790 50%,#994fb4 76%,#592e86);--ripple:#fff0b48c;--storm:#a347928f;--cast:#4e1e7eb8}
+.lv-u-center{position:absolute;left:50%;top:50%;width:33%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;border-radius:50%;box-shadow:0 0 24px #ff9acc4a}
+.lv-u-sphere,.lv-u-shade,.lv-u-texture{position:absolute;inset:0;border-radius:50%}
+.lv-u-sphere{overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px #ffe6ce7d}
+.lv-u-shade{background:radial-gradient(circle at 29% 27%,#fff7c999 0%,#fff5c800 30%,#12071a00 48%,var(--cast) 86%,#200b3a 100%)}
+.lv-u-texture{inset:-24%;border-radius:0;transform:rotate(-11deg);opacity:.81;background:
+  radial-gradient(ellipse at 29% 61%,var(--storm) 0 6%,transparent 7%) 0 0/52% 100% repeat-x,
+  repeating-linear-gradient(177deg,#fff0 0 7%,var(--ripple) 8% 9%,#fff0 11% 15%,var(--storm) 16% 17%,#fff0 18% 22%) 0 0/53% 100% repeat-x;
+  animation:lv-u-surface-spin 7s linear infinite}
+.lv-u-cleft{position:absolute;z-index:1;top:7%;left:28%;height:71%;width:34%;border-right:2px solid #a544746e;border-radius:50%;transform:rotate(11deg)}
+.lv-u-leaf{position:absolute;z-index:3;left:49%;top:-4%;width:30%;height:17%;transform:rotate(-27deg);border-radius:100% 0 100% 0;background:linear-gradient(165deg,#e0fca5,#63ac7b 49%,#2c687a);box-shadow:0 2px 5px #382a556b}
+.lv-u-leaf::after{content:'';position:absolute;inset:51% 14% auto 10%;border-top:1px solid #f7ffd1a0;transform:rotate(-13deg)}
+.lv-u-stem{position:absolute;z-index:2;left:51%;top:-7%;width:4%;height:14%;background:linear-gradient(90deg,#c08979,#764558);border-radius:2px;transform:rotate(21deg)}
+.lv-u-peach-ring{position:absolute;z-index:3;left:50%;top:53%;width:66%;height:26%;transform:translate(-50%,-50%) rotate(-28deg);pointer-events:none}
+.lv-u-peach-ring i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 122deg,#9b8dff,#fe93d0,#ffc880,#fff2a9,#a5ead3,#a18dfc,#9b8dff);box-shadow:inset 0 0 4px #fffdcf;mask:radial-gradient(ellipse at center,transparent 65%,#000 67% 72%,transparent 74% 77%,#000a 79% 81%,transparent 83%);opacity:.9}
+.lv-u-ring-front{clip-path:inset(47% 0 0 0)}
+.lv-u-peach-ring .lv-u-ring-back{clip-path:polygon(0 0,24% 0,22% 60%,0 60%,0 0,76% 0,100% 0,100% 62%,77% 62%,76% 0);opacity:.55}
+.lv-u-mini{position:relative;width:24%;aspect-ratio:1;isolation:isolate;border-radius:50%;background:radial-gradient(circle,#371f66a3,#2b18506a 47%,transparent 73%)}
+.lv-u-mini-core{position:absolute;z-index:2;width:39%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.lv-u-mint{--surface:linear-gradient(145deg,#d9ffcf,#5ac3b7 52%,#367fb2);--ripple:#d8ffe4b0;--storm:#4487b49c;--cast:#252c69a0}
+.lv-u-violet{--surface:linear-gradient(145deg,#f9ddff,#c48bef 50%,#7853ba);--ripple:#fbeaffae;--storm:#9959c8a0;--cast:#4a247db9}
+.lv-u-saffron{--surface:linear-gradient(145deg,#fff4a8,#ffb579 52%,#c46a8f);--ripple:#fff4b6bb;--storm:#d57b7790;--cast:#74386bb9}
+.lv-u-moon{display:block;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 25% 24%,#fff5de,var(--moon) 47%,#422453 91%);box-shadow:0 0 6px var(--moon)}
+.lv-u-moon-ice{--moon:#91f0e6}
+.lv-u-moon-rose{--moon:#efaeeb}
+.lv-u-big-moon{width:5.3%}
+@keyframes lv-u-surface-spin{to{background-position:113% 0}}
 .lv-universe-card h2{margin:-3px 0 17px;color:#fff4df;max-width:12em;font:italic 500 clamp(34px,8vw,61px)/.99 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;text-shadow:0 4px 25px #0f071c}
 .lv-universe-return{min-height:44px;padding:0 19px;border:1px solid #f4d1f992;border-radius:99px;background:#201033c9;color:#fff4df;font:700 13px/1.2 Arial,sans-serif;cursor:pointer}
 .lv-universe-return:hover{background:#482b65}
 .lv-universe-return:focus-visible{outline:2px solid #fff1bd;outline-offset:4px}
-@keyframes lv-universe-rise{to{transform:translateY(0)}}
+@keyframes lv-universe-rise{to{transform:translate(0,0) skewY(-16deg)}}
 @keyframes lv-universe-arrive{from{opacity:0;transform:translateY(21px) scale(.88)}72%{opacity:1;transform:translateY(-4px) scale(1.015)}to{opacity:1;transform:none}}
-@keyframes lv-universe-shine{0%,100%{opacity:.55;transform:scale(.79)}50%{opacity:1;transform:scale(1.14)}}
-@media(max-height:430px){.lv-universe-card h2{font-size:clamp(25px,9vh,38px);margin:0 0 10px}.lv-universe-art{width:min(98%,240px,45svh)}}
-@media(prefers-reduced-motion:reduce){.lv-magic-star svg{animation:none!important;opacity:.8}.lv-magic-spark{display:none}.lv-universe-band,.lv-universe-card,.lv-universe-glint{animation:none;transform:none}.lv-rainbow-reward::before{transition:none}}
+@keyframes lv-universe-shine{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.79)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}}
+@media(max-height:430px){.lv-universe-card h2{font-size:clamp(25px,9vh,38px);margin:0 0 10px}.lv-orrery{width:min(98%,240px,46svh)}}
+@media(prefers-reduced-motion:reduce){.lv-magic-star svg{animation:none!important;opacity:.8}.lv-magic-spark{display:none}.lv-universe-band{animation:none;transform:skewY(-16deg)}.lv-universe-card,.lv-u-glint,.lv-u-texture{animation:none}.lv-rainbow-reward::before{transition:none}}
 
 /* ---------- Birthday ---------- */
 .lv-bday{position:absolute;z-index:5;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100% - 32px);padding:9px 16px;border-radius:99px;background:#fff9ee;color:#181527;font:800 13px/1.3 Arial,sans-serif;box-shadow:0 6px 22px #18152733;border:2px solid transparent;background-image:linear-gradient(#fff9ee,#fff9ee),linear-gradient(90deg,#f4495f,#ff912b,#ffd43b,#29b76e,#377dff,#a259ed);background-origin:border-box;background-clip:padding-box,border-box;text-align:center}
