@@ -1,0 +1,91 @@
+// Validation and sanitization for editable site content. Everything is stored and returned as plain
+// text; the browser renders it with textContent only, so no HTML is ever interpreted.
+
+export class ValidationError extends Error {}
+
+/** Strip control characters / zero-width oddities, collapse runaway whitespace, trim, enforce a length. */
+export function cleanText(value: unknown, max: number, { multiline = false } = {}): string {
+  if (value == null) return "";
+  if (typeof value !== "string") throw new ValidationError("Expected text");
+  let s = value.normalize("NFC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, "");
+  s = multiline ? s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n") : s.replace(/\s+/g, " ");
+  s = s.trim();
+  if ([...s].length > max) throw new ValidationError(`Text is longer than ${max} characters`);
+  return s;
+}
+
+export function cleanDate(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new ValidationError("Use a valid date");
+  const d = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) throw new ValidationError("Use a valid date");
+  const y = d.getUTCFullYear();
+  if (y < 1900 || y > 2100) throw new ValidationError("Use a valid date");
+  return value;
+}
+
+function list(value: unknown, { min, max, each }: { min: number; max: number; each: number }) {
+  if (!Array.isArray(value)) throw new ValidationError("Expected a list");
+  const out = value.map((v) => cleanText(v, each)).filter(Boolean);
+  if (out.length < min || out.length > max) throw new ValidationError(`Add between ${min} and ${max} entries`);
+  return out;
+}
+
+export type Facts = {
+  favorites: string[]; originStory: string; happyPlace: string; moods: string[]; traits: string[]; creative: string[];
+};
+
+export function validateFacts(input: any): Facts {
+  if (!input || typeof input !== "object") throw new ValidationError("Expected facts");
+  const facts: Facts = {
+    favorites: list(input.favorites, { min: 1, max: 12, each: 160 }),
+    originStory: cleanText(input.originStory, 300),
+    happyPlace: cleanText(input.happyPlace, 300),
+    moods: list(input.moods, { min: 1, max: 12, each: 160 }),
+    traits: list(input.traits, { min: 3, max: 3, each: 24 }),
+    creative: list(input.creative, { min: 3, max: 3, each: 60 }),
+  };
+  if (!facts.originStory || !facts.happyPlace) throw new ValidationError("Both story answers are required");
+  return facts;
+}
+
+const SPOTIFY_TYPES = ["track", "album", "playlist", "artist", "episode", "show"] as const;
+export type Spotify = { type: (typeof SPOTIFY_TYPES)[number]; id: string; label: string };
+
+/** Accepts open.spotify.com links (incl. /intl-xx/ and /embed/), or spotify:type:id URIs. */
+export function parseSpotify(raw: unknown): { type: Spotify["type"]; id: string } {
+  const s = cleanText(raw, 500);
+  let m = /^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{22})$/.exec(s);
+  if (!m) {
+    let url: URL;
+    try { url = new URL(s); } catch { throw new ValidationError("Paste a Spotify link, e.g. https://open.spotify.com/playlist/…"); }
+    if (url.protocol !== "https:" || url.hostname !== "open.spotify.com") throw new ValidationError("Only open.spotify.com links are allowed");
+    m = /^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{22})\/?$/i.exec(url.pathname);
+    if (!m) throw new ValidationError("That Spotify link isn't a track, album, playlist, artist, episode or show");
+  }
+  return { type: m[1].toLowerCase() as Spotify["type"], id: m[2] };
+}
+
+export function validateSpotify(input: any): Spotify {
+  if (!input || typeof input !== "object") throw new ValidationError("Expected Spotify settings");
+  return { ...parseSpotify(input.url), label: cleanText(input.label, 80) };
+}
+
+export function validateMemoryFields(input: any) {
+  return {
+    caption: cleanText(input?.caption, 280, { multiline: true }),
+    location: cleanText(input?.location, 100),
+    memoryDate: cleanDate(input?.memoryDate),
+  };
+}
+
+/** Detects the image type from magic bytes; never trusts the client-provided type. */
+export function sniffImage(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length > 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((b, i) => bytes[i] === b)) return "image/png";
+  if (bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
+  return null;
+}
+
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+export const MAX_MEMORIES = 60;
