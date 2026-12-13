@@ -25,7 +25,10 @@ function applyFacts(f){
 
 const tilts=[-2.6,1.8,-1.2,2.7,-2,1.3],tapes=['#ffe6a0c4','#ffc9dcc4','#c9e9ffc4','#d8f5c7c4'];
 let viewer,viewIndex=0;
-const visibleMemories=()=>content.memories;
+const postcardSample = window.LV_PREVIEW && new URLSearchParams(location.search).has('postcard-sample');
+const sampleArt = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#391d54"/><stop offset=".57" stop-color="#ce6b81"/><stop offset="1" stop-color="#ffc278"/></linearGradient></defs><path fill="url(#s)" d="M0 0h900v570H0z"/><circle cx="650" cy="250" r="92" fill="#ffd29c"/><path d="M0 330Q150 260 300 356T600 340T900 322V570H0" fill="#783957"/><path d="M0 420h60v-71h40v40h41v-81h65v117h36v-82h41v-90h53v135h39v-94h50v-75h51v-62h8v62h25v166h37v-104h61v58h42v-96h65v136h47v-60h70v80h70v150H0" fill="#392342"/><path d="M0 476Q220 388 390 494T900 447V570H0" fill="#251a35"/><path d="M50 465l57-93 58 74m607 22 52-92 55 65" fill="#2f243e"/></svg>';
+const sampleMemory={src:'data:image/svg+xml,'+encodeURIComponent(sampleArt),width:900,height:570,location:'Atlanta, Georgia',caption:'A little golden hour from the city I call home. This is an illustrated sample to show how your real photos and handwritten notes will look.'};
+const visibleMemories=()=>postcardSample?[sampleMemory]:content.memories;
 
 function layoutInstagram(){
   const section=$('socials'),copy=section?.querySelector('.inner > .copy');
@@ -59,6 +62,7 @@ function renderMemories(){
   const box=$('lv-postcards');if(!box)return;
   const list=visibleMemories();if(!list.length)return;
   box.replaceChildren();
+  box.classList.toggle('lv-sample-postcard',!!postcardSample);
   list.forEach((m,i)=>{
     const card=el('figure','lv-postcard lv-real-postcard');
     const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
@@ -66,7 +70,8 @@ function renderMemories(){
     const b=el('button','lv-postcard-photo');b.type='button';b.setAttribute('aria-label','Enlarge photo: '+memoryAlt(m));
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
     b.append(img);b.onclick=()=>showMemory(i);front.append(b);
-    const frontLabel=el('div','lv-pc-front-label',m.location?'Greetings from '+m.location:'A little moment in my life');
+    const frontLabel=el('div','lv-pc-front-label');
+    frontLabel.append(el('span','lv-pc-greetings',m.location?'Greetings from':'A postcard from'),el('strong','',m.location||'The Lukeverse'));
     front.append(frontLabel);
     const mark=el('div','lv-pc-letterhead');
     mark.append(el('span','','POST CARD'),el('small','','FROM THE LUKEVERSE'));
@@ -75,19 +80,23 @@ function renderMemories(){
     if(m.caption)message.append(el('p','',m.caption));
     else message.append(el('p','lv-pc-no-note','A moment worth keeping.'));
     const stampArea=el('div','lv-pc-stamp-area'),stamp=el('div','lv-pc-stamp');
-    stamp.setAttribute('aria-label','Lukeverse postage stamp: a South Georgia peach in orbit');
     stamp.setAttribute('role','img');
-    const art=el('span','lv-stamp-art');art.append(el('i','lv-stamp-peach'),el('i','lv-stamp-leaf'),el('i','lv-stamp-orbit'),el('i','lv-stamp-star','✦'));
-    stamp.append(el('span','lv-stamp-top','SOUTH GEORGIA'),art,el('span','lv-stamp-bottom','LUKEVERSE · 19¢'));
-    const postmark=el('div','lv-pc-postmark');postmark.append(el('span','','MEMORY MAIL'),el('span','',m.memoryDate?formatDate(m.memoryDate):'WITH LOVE'));
+    stamp.setAttribute('aria-label','19-cent Lukeverse stamp: a South Georgia peach in orbit, with Elmo’s paw and Skylar’s whiskers');
+    stamp.innerHTML='<span class="lv-stamp-top">SOUTH GEORGIA</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><path fill="#271940" d="M0 0h70v58H0z"/><path d="M8 34C13 24 50 14 61 19s-4 16-25 23S3 44 8 34Z" fill="none" stroke="#efbb80" stroke-width="1.1"/><path d="M35 20c-7-8-18-4-19 6-2 12 11 23 18 22 6-1 22-10 21-21-1-11-14-14-20-7Z" fill="#ffab77"/><path d="M35 20c-4 3-5 11-4 18" fill="none" stroke="#c66a69" stroke-width="1.5" stroke-linecap="round"/><path d="M34 19c1-9 8-13 17-11-3 7-8 10-17 11Z" fill="#92c994"/><path d="M8 34c-5 10 7 15 28 8s36-18 25-23" fill="none" stroke="#ffdc9d" stroke-width="1.6"/><g fill="#fff0c6"><path d="M9 7v10m-5-5h10" stroke="#fff0c6"/><path d="M60 8v8m-4-4h8M56 47v6m-3-3h6" stroke="#fff0c6"/><path d="M12 45c-2 2-4 4-2 5s2-1 4-1 2 2 4 1-1-4-3-5c-1-1-2-1-3 0Z"/><circle cx="9" cy="43" r="1.1"/><circle cx="12" cy="41.5" r="1.1"/><circle cx="15" cy="41.5" r="1.1"/><circle cx="18" cy="43" r="1.1"/><path d="m61 35 5-2m-5 4 6 1m-10-3-5-2m5 4-6 1" stroke="#fff0c6" stroke-linecap="round"/><path d="m57 35 4 0-2 2Z"/></g></svg><span class="lv-stamp-bottom"><b>19¢</b> LUKEVERSE</span>';
+    const postmark=el('div','lv-pc-postmark');postmark.setAttribute('aria-hidden','true');
+    postmark.append(el('span','','ATLANTA, GA'),el('span','',m.memoryDate?formatDate(m.memoryDate):'JUN 19'),el('span','','★ AIR MAIL ★'));
     stampArea.append(stamp,postmark);address.append(stampArea);
     if(m.location)address.append(el('span','lv-pc-address-line','From: '+m.location));
     if(m.memoryDate)address.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
     address.append(el('span','lv-pc-address-line','To: future me'));
     body.append(message,address);back.append(body);
-    const flip=el('button','lv-pc-flip','↻ Turn postcard over');flip.type='button';flip.setAttribute('aria-expanded','false');
-    flip.onclick=()=>{const turned=back.hidden;back.hidden=!turned;front.hidden=turned;flip.setAttribute('aria-expanded',String(turned));flip.textContent=turned?'↻ Back to photo':'↻ Turn postcard over';card.classList.toggle('lv-turned',turned)};
-    card.append(front,back,flip);box.append(card);
+    const flip=el('button','lv-pc-flip','tap to flip');flip.type='button';flip.setAttribute('aria-expanded','false');
+    flip.setAttribute('aria-label','Flip postcard to read the note');
+    flip.onclick=()=>{const turned=back.hidden;back.hidden=!turned;front.hidden=turned;flip.setAttribute('aria-expanded',String(turned));flip.setAttribute('aria-label',turned?'Flip postcard back to the photo':'Flip postcard to read the note');card.classList.toggle('lv-turned',turned)};
+    const surfaces=el('div','lv-pc-surfaces');surfaces.append(front,back);
+    const foot=el('div','lv-pc-foot');
+    foot.append(el('span','lv-pc-edition',postcardSample?'Illustrated sample':'Lukeverse Postcards'),flip);
+    card.append(surfaces,foot);box.append(card);
   });
 }
 function resetMemories(){
