@@ -6,7 +6,7 @@
   const status = greeting.querySelector('.howdy-status');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // Bright rainbow inks, with an emerald in place of the curtain’s lime.
-  const spectrum = ['#ff1715','#ff9f08','#ffea00','#00a965','#00daf7','#079dff','#ae1bff'];
+  const spectrum = ['#ff1715','#ff9f08','#ffea00','#00a965','#00daf7','#2179e6','#ae1bff'];
   const roles = ['word','eyes','smile'];
   const storageKey = 'lv-howdy-rainbow';
   let previous = [];
