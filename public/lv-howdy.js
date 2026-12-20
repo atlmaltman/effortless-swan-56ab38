@@ -5,16 +5,8 @@
   const smile = greeting.querySelector('.howdy-smile');
   const status = greeting.querySelector('.howdy-status');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  // The curtain’s seven hues, tuned to remain readable against the day and night skies.
-  const spectrum = [
-    ['#bd003c','#ff3b69'], // red
-    ['#ae4200','#ff8b32'], // orange
-    ['#825b00','#ffdd23'], // yellow
-    ['#087031','#52f25a'], // green
-    ['#006b82','#14e9f5'], // cyan
-    ['#174cde','#669dff'], // blue
-    ['#8220bb','#ce71ff']  // violet
-  ];
+  // The same seven inks used by the hidden-universe rainbow curtain.
+  const spectrum = ['#ff1715','#ff9f08','#ffea00','#52dc08','#00daf7','#079dff','#ae1bff'];
   const roles = ['word','eyes','smile'];
   const storageKey = 'lv-howdy-rainbow';
   let previous = [];
@@ -29,10 +21,14 @@
   }
   try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
   roles.forEach((role,i) => {
-    const [day,night] = spectrum[next[i]];
-    greeting.style.setProperty('--howdy-'+role+'-day',day);
-    greeting.style.setProperty('--howdy-'+role+'-night',night);
+    const color = spectrum[next[i]];
+    greeting.style.setProperty('--howdy-'+role+'-day',color);
+    greeting.style.setProperty('--howdy-'+role+'-night',color);
   });
+  // A fine dark edge keeps the brightest inks readable on the daytime sky.
+  const edge = 'drop-shadow(0.65px 0 #231940) drop-shadow(-0.65px 0 #231940) drop-shadow(0 0.7px #231940)';
+  greeting.querySelector('.howdy-word').style.filter = edge + ' drop-shadow(0 2px 2px #37214e2a)';
+  smile.style.filter = edge;
   smile.hidden = false;
   if (!motion.matches && greeting.querySelector('path')?.getTotalLength) {
     const paths = [...greeting.querySelectorAll('svg path')];
