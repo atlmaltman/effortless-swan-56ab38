@@ -1,5 +1,5 @@
 /* The Lukeverse — public experience layer:
-   editable content (memories, personal facts, Spotify), the June 19 birthday celebration and the secret stars. */
+   editable content (memories, personal facts, Spotify), the June 19 birthday celebration and the hidden universe. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
@@ -263,8 +263,7 @@ function birthday(){
 }
 
 /* ---------------- Secret stars → rainbow ---------------- */
-const STAR='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 0l2.3 7.7L20 10l-7.7 2.3L10 20l-2.3-7.7L0 10l7.7-2.3Z"/></svg>';
-const found=new Set();let rewarding=false;
+let rewarding=false;
 // A live HTML/CSS orrery. Each moon's orbit belongs to its own local system.
 function universeArt(){
   const sky=el('div','lv-universe-art lv-orrery');
@@ -379,7 +378,7 @@ function rainbow(trigger,revisit=false){
   const close=el('button','lv-universe-return','Back to Earth');close.type='button';close.onclick=backToEarth;
   const {sky,motion}=universeArt();
   const message=el('div','lv-u-message');
-  message.append(el('p','lv-u-kicker','THE LUKEVERSE · SECRET SKY'),title,el('p','lv-u-note','Three little stars. A whole universe.'),close);
+  message.append(el('p','lv-u-kicker','THE LUKEVERSE · SECRET SKY'),title,el('p','lv-u-note','One little star. A whole universe.'),close);
   card.append(sky,message);wrap.append(curtain,space,halo,card);document.body.append(wrap);
   let revealTimer,fallback,portalFallback,landing=false,flightAnimation,landingFocus;
   const running=[];
@@ -463,68 +462,15 @@ function rainbow(trigger,revisit=false){
     fallback=setTimeout(openPortal,1880);
   }
 }
-function sparkle(btn){if(reduced.matches)return;for(let i=0;i<6;i++){const s=el('i','lv-magic-spark'),a=i/6*Math.PI*2;s.style.setProperty('--sx',Math.cos(a)*22+'px');s.style.setProperty('--sy',Math.sin(a)*22+'px');btn.append(s);setTimeout(()=>s.remove(),700)}}
-function magicStars(){
-  const hero=document.querySelector('.hero');if(!hero||hero.querySelector('.lv-magic-layer'))return;
-  const layer=el('div','lv-magic-layer');
-  // Reroll on each fresh visit; keep the same rolls during resizing.
-  const rolls=Array.from({length:3},()=>Array.from({length:80},()=>[Math.random(),Math.random()]));
-  const stars=rolls.map((_,i)=>{
-    const b=el('button','lv-magic-star');b.type='button';b.setAttribute('aria-label','A little star');b.innerHTML=STAR;
-    b.style.setProperty('--ms',[17,15,15][i]+'px');
-    b.style.setProperty('--md',[5.5,6.5,4.8][i]+'s');
-    b.style.setProperty('--mdelay',[0,-2,-3.4][i]+'s');
-    b.onclick=()=>{b.classList.remove('lv-touched');void b.offsetWidth;b.classList.add('lv-touched');sparkle(b);found.add(i);if(found.size===3){found.clear();rainbow(b)}};
-    layer.append(b);return b;
-  });
-  function place(){
-    const box=layer.getBoundingClientRect(),w=box.width,h=box.height;
-    const pageTop=box.top+window.scrollY;
-    // Keep all three above the fold on first open, including short mobile screens.
-    const bottom=Math.max(155,Math.min(h-42,window.innerHeight-pageTop-34));
-    const top=35;
-    const heroText=[...hero.querySelectorAll('.hero-copy :is(h1,p,.eyebrow)')];
-    const guards=[...hero.querySelectorAll('button:not(.lv-magic-star),a,h1 img'),
-      ...document.querySelectorAll('.topbar,.find-shortcut,.lv-universe-home,.hero-navigation,.header-dock,.lv-docked')];
-    const textRects=heroText.flatMap(node=>{
-      const range=new Range();range.selectNodeContents(node);return Array.from(range.getClientRects());
-    });
-    const obstacles=[...guards.map(e=>e.getBoundingClientRect()),...textRects]
-      .filter(r=>r.width&&r.height)
-      .map(r=>[r.left-box.left,r.top-box.top,r.right-box.left,r.bottom-box.top]);
-    const used=[];
-    const free=(x,y,pad)=>!obstacles.some(([l,t,r,bt])=>x+pad>l&&x-pad<r&&y+pad>t&&y-pad<bt)
-      &&!used.some(([u,v])=>Math.hypot(x-u,y-v)<54);
-    rolls.forEach((group,i)=>{
-      let chosen=null;
-      for(const [a,b] of group){
-        const x=23+a*(w-46),y=top+(i+b)*((bottom-top)/3);
-        if(free(x,y,22)){chosen=[x,y];break}
-      }
-      // On very compact devices use other open sky spots rather than hide a star.
-      for(let pass=0;pass<2&&!chosen;pass++){
-        for(const [a,b] of group){
-          const x=23+a*(w-46),y=top+b*(bottom-top);
-          if(free(x,y,pass===0?22:16)){chosen=[x,y];break}
-        }
-      }
-      if(!chosen){
-        const [a,b]=group[0];chosen=[a>.5?w-23:23,top+(i+b)*(bottom-top)/3];
-      }
-      const [x,y]=chosen;used.push(chosen);
-      stars[i].style.setProperty('--mx',100*x/Math.max(1,w)+'%');
-      stars[i].style.setProperty('--my',100*y/Math.max(1,h)+'%');
-    });
-  }
-  hero.append(layer);place();
-  addEventListener('resize',place,{passive:true});
-  addEventListener('lv:universe-home',place);
-  if('ResizeObserver' in window)new ResizeObserver(place).observe(hero);
-
+function installDrawnStar(){
+  const star=$('lv-pencil-trigger');
+  if(!star)return;
+  star.hidden=false;
+  star.addEventListener('click',()=>rainbow(star));
 }
 
 /* ---------------- Boot ---------------- */
-layoutInstagram();if(postcardSample)renderMemories();installUniverseHome();magicStars();birthday();
+layoutInstagram();if(postcardSample)renderMemories();installUniverseHome();installDrawnStar();birthday();
 root.dataset.lvLayoutReady='true';dispatchEvent(new Event('lv:boot-state'));
 loadContent();
 if(window.LV_PREVIEW&&new URLSearchParams(location.search).has('hidden-universe')){

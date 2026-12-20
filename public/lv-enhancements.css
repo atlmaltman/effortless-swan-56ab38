@@ -4,19 +4,6 @@
 .hero .lv-clue{margin:14px 0 0;font:italic 13px/1.4 Georgia,serif;letter-spacing:.01em;color:inherit;opacity:.62;max-width:none}
 @media(max-width:700px){.hero .lv-clue{text-align:center;font-size:12px;margin-top:10px}}
 
-/* ---------- Secret stars ---------- */
-.lv-magic-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
-.lv-magic-star{position:absolute;left:var(--mx);top:var(--my);width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;border-radius:50%;-webkit-tap-highlight-color:transparent}
-.lv-magic-star svg{display:block;width:var(--ms,15px);height:var(--ms,15px);margin:auto;overflow:visible;filter:drop-shadow(0 0 1px #4d3066) drop-shadow(0 0 3px #ffe7a6);animation:lv-magic-twinkle var(--md,5s) ease-in-out infinite;animation-delay:var(--mdelay,0s)}
-.lv-magic-star path{fill:#fff6d8}
-.lv-magic-star:focus{outline:none}
-.lv-magic-star:focus-visible{outline:2px dashed currentColor;outline-offset:-6px}
-.lv-magic-star.lv-touched svg{animation:lv-magic-pop .7s ease-out}
-@keyframes lv-magic-twinkle{0%,100%{opacity:.78;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
-@keyframes lv-magic-pop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(25deg);opacity:1}100%{transform:scale(1)}}
-.lv-magic-spark{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff3c4;box-shadow:0 0 6px #ffe08a;pointer-events:none;animation:lv-spark .65s ease-out forwards}
-@keyframes lv-spark{to{transform:translate(var(--sx),var(--sy));opacity:0}}
-
 /* A viewport-sized rainbow curtain, followed by a small universe of its own. */
 dialog.lv-rainbow-reward{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff4e4;background:transparent;overflow:hidden;isolation:isolate}
 .lv-rainbow-reward[open]{display:grid;place-items:center}
@@ -104,7 +91,6 @@ html:has(.lv-rainbow-reward[open]){overflow:hidden}
 @media(max-height:560px){.lv-orrery{width:min(100%,52svh)}.lv-u-kicker{margin-bottom:6px}.lv-u-note{margin-bottom:12px}}
 @media(max-height:440px) and (min-width:500px){.lv-universe-card{width:min(90%,740px);grid-template-columns:1fr 1fr;align-items:center}.lv-orrery{width:min(100%,85svh)}.lv-universe-card h2{font-size:clamp(27px,6vw,46px);margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){
- .lv-magic-star svg{animation:none!important;opacity:.8}.lv-magic-spark{display:none}
  .lv-universe-band,.lv-u-warp-halo{display:none}
  .lv-universe-opening .lv-u-deep-sky{animation:none;clip-path:none}
  .lv-universe-card,.lv-u-glint,.lv-u-texture,.lv-u-message,.lv-u-deep-flare,.lv-universe-revealed .lv-u-comet{animation:none}
@@ -642,3 +628,47 @@ main > #socials + .luke-edge.edge-love.edge-over-portrait {
 .footer .lv-spotify-links .lv-spotify-open{width:min(100%,158px)}
 .footer :is(.lv-spotify-open,.lv-footer-actions>a,.lv-footer-actions>button):is(:hover,:focus-visible){background:#f3e8ff18;border-color:#f6e8ff}
 .footer :is(.lv-spotify-open,.lv-footer-actions>a,.lv-footer-actions>button) svg{flex:0 0 15px}
+
+/* Handwritten welcome. The smile is the original greeting’s interactive surprise. */
+.hero .greeting-stickers.howdy-greeting{
+  --howdy-word:var(--howdy-word-day,#762656);--howdy-smile:var(--howdy-smile-day,#246167);
+  position:relative;isolation:isolate;display:block;width:min(100%,470px);margin:12px auto 18px;
+}
+html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .hero .howdy-greeting{
+  --howdy-word:var(--howdy-word-night,#ff9dcb);--howdy-smile:var(--howdy-smile-night,#8cf0d8);
+}
+.hero .howdy-greeting #hero-title{width:100%;margin:0;line-height:1;color:var(--howdy-word)}
+.howdy-word{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 2px #37214e2a)}
+.howdy-smile{position:absolute;left:47.5%;top:17%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(46px,12%,65px);height:clamp(44px,31%,65px);padding:6px;border:0;border-radius:50%;background:transparent;color:var(--howdy-smile);cursor:pointer;touch-action:manipulation}
+.howdy-smile[hidden]{display:none}
+.howdy-smile svg,.howdy-smile-static{display:block;width:100%;height:100%;overflow:visible}
+.howdy-smile-static{position:absolute;left:47.5%;top:17%;width:clamp(34px,10%,53px);height:auto;transform:translate(-50%,-50%);color:var(--howdy-smile)}
+.howdy-smile:focus-visible{outline:2px dashed currentColor;outline-offset:2px}
+.howdy-smile:hover svg,.howdy-smile.howdy-pop svg{filter:drop-shadow(0 0 5px currentColor)}
+.howdy-smile.howdy-pop svg{animation:howdy-bounce .55s ease-out}
+@keyframes howdy-bounce{35%{transform:rotate(-8deg) scale(1.25)}65%{transform:rotate(4deg) scale(.96)}}
+.howdy-spark{position:absolute;left:50%;top:50%;pointer-events:none;color:currentColor;font:800 16px/1 system-ui;animation:howdy-spark .7s ease-out both}
+@keyframes howdy-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(35deg) scale(.5)}}
+.howdy-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .howdy-ink svg path{stroke-dasharray:var(--ink-length);stroke-dashoffset:var(--ink-length)}
+  html:not(.lv-booting):not(.lv-boot-leaving) .howdy-ink svg path{animation:howdy-draw var(--time,.18s) ease-out var(--delay,0s) both}
+}
+@keyframes howdy-draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.howdy-smile.howdy-pop svg{animation:none}}
+@media(max-width:760px){.hero .greeting-stickers.howdy-greeting{width:min(91%,390px);margin:8px auto 13px}}
+
+/* Luke’s two colored-pencil stars are decorative, not collectible. */
+.lv-pencil-star{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.075em;pointer-events:none}
+.hero .hero-copy>p.lv-pencil-clue{display:flex;align-items:center;gap:.48rem;opacity:.88}
+.lv-pencil-trigger{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:-9px -.22rem -9px -7px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.lv-pencil-trigger[hidden]{display:none}
+.lv-pencil-trigger:focus-visible{outline:2px dashed currentColor;outline-offset:-3px}
+.lv-pencil-trigger .lv-pencil-star{width:24px;height:24px;transform:rotate(-9deg)}
+.lv-pencil-trigger:hover .lv-pencil-star,.lv-pencil-trigger:focus-visible .lv-pencil-star{filter:drop-shadow(0 0 4px #ffe097)}
+@media(max-width:760px){.lv-pencil-trigger{margin-left:-4px}}
+#blog .lv-pencil-star{width:23px;height:25px;margin-left:.5rem;transform:rotate(10deg)}
+.lv-pencil-farewell .lv-pencil-star{width:.85em;height:.85em;margin-left:.12em;transform:rotate(11deg)}
+@media(max-width:760px){.hero .hero-copy>p.lv-pencil-clue{justify-content:center}}
+.hero .howdy-intro-copy,.lv-pencil-clue>span{text-wrap:balance}
+.lv-keep-words{white-space:nowrap}

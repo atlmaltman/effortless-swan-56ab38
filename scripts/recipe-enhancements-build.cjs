@@ -2,13 +2,13 @@ const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const addSplash = require('./lukeverse-boot.cjs');
 const file = 'public/index.html';
-let html = fs.readFileSync(file, 'utf8');
+let html = require('./howdy-greeting-build.cjs')(fs.readFileSync(file, 'utf8'));
 if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
 
 // Netlify sets CONTEXT to production / deploy-preview / branch-deploy / dev.
 // The time-travel preview controls are only ever shipped outside production.
 const isProduction = process.env.CONTEXT === 'production';
-const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js'];
+const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js'];
 if (!isProduction) scripts.push('/lv-preview-controls.js');
 for (const src of [...scripts, '/lv-enhancements.css']) {
   if (!fs.existsSync('public' + src)) throw new Error('Missing required asset: ' + src);
