@@ -5,8 +5,8 @@
   const smile = greeting.querySelector('.howdy-smile');
   const status = greeting.querySelector('.howdy-status');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  // The same seven inks used by the hidden-universe rainbow curtain.
-  const spectrum = ['#ff1715','#ff9f08','#ffea00','#52dc08','#00daf7','#079dff','#ae1bff'];
+  // Bright rainbow inks, with an emerald in place of the curtain’s lime.
+  const spectrum = ['#ff1715','#ff9f08','#ffea00','#00a965','#00daf7','#079dff','#ae1bff'];
   const roles = ['word','eyes','smile'];
   const storageKey = 'lv-howdy-rainbow';
   let previous = [];
