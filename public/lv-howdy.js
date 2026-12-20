@@ -7,13 +7,13 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // The curtain’s seven hues, tuned to remain readable against the day and night skies.
   const spectrum = [
-    ['#941e36','#ff8588'], // red
-    ['#91400d','#ffab64'], // orange
-    ['#796000','#ffe171'], // yellow
-    ['#24632d','#9fec88'], // green
-    ['#075868','#78eaf6'], // cyan
-    ['#244587','#9cbbff'], // blue
-    ['#663586','#d8a5ff']  // violet
+    ['#bd003c','#ff3b69'], // red
+    ['#ae4200','#ff8b32'], // orange
+    ['#825b00','#ffdd23'], // yellow
+    ['#087031','#52f25a'], // green
+    ['#006b82','#14e9f5'], // cyan
+    ['#174cde','#669dff'], // blue
+    ['#8220bb','#ce71ff']  // violet
   ];
   const roles = ['word','eyes','smile'];
   const storageKey = 'lv-howdy-rainbow';
