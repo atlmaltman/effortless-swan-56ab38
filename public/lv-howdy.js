@@ -15,6 +15,7 @@
     if (Array.isArray(saved)) previous = saved;
   } catch {}
   // Curated triples in word / eyes / mouth order, using the curtain’s exact colors.
+  // Each reload picks a coordinated trio and changes all three color roles.
   const coordinated = [
     [0,2,1], // sunrise: red, gold, orange
     [1,0,2], // campfire: orange, red, gold
