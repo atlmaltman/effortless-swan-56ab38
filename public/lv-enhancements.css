@@ -641,6 +641,7 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 }
 .hero .howdy-greeting #hero-title{width:100%;margin:0;line-height:1;color:var(--howdy-word)}
 .howdy-word{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 2px #37214e2a)}
+.howdy-margin-ink{pointer-events:none}
 .howdy-smile{position:absolute;left:47.5%;top:17%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(46px,12%,65px);height:clamp(44px,31%,65px);padding:6px;border:0;border-radius:50%;background:transparent;color:var(--howdy-smile);cursor:pointer;touch-action:manipulation}
 .howdy-smile[hidden]{display:none}
 .howdy-greeting :is(.howdy-smile,.howdy-smile-static) svg path:nth-of-type(-n+2){stroke:var(--howdy-eyes)}
@@ -659,7 +660,7 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 }
 @keyframes howdy-draw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.howdy-smile.howdy-pop svg{animation:none}}
-@media(max-width:760px){.hero .greeting-stickers.howdy-greeting{width:min(91%,390px);margin:8px auto 13px}}
+@media(max-width:760px){.hero .greeting-stickers.howdy-greeting{width:min(91%,390px);margin:8px auto 6px}}
 
 /* Luke’s two colored-pencil stars are decorative, not collectible. */
 .lv-pencil-star{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.075em;pointer-events:none}
