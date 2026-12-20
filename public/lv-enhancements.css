@@ -672,3 +672,15 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 @media(max-width:760px){.hero .hero-copy>p.lv-pencil-clue{justify-content:center}}
 .hero .howdy-intro-copy,.lv-pencil-clue>span{text-wrap:balance}
 .lv-keep-words{white-space:nowrap}
+/* Give the hand-drawn portal a small nudge, never a continuous shake. */
+@media(prefers-reduced-motion:no-preference){
+  .lv-pencil-trigger .lv-pencil-star{animation:lv-pencil-nudge 17s 5s ease-in-out infinite}
+  .lv-pencil-trigger:hover .lv-pencil-star,.lv-pencil-trigger:focus-visible .lv-pencil-star{animation-play-state:paused}
+}
+@keyframes lv-pencil-nudge{
+  0%,4.4%,100%{transform:rotate(-9deg)}
+  .8%{transform:rotate(-20deg)}
+  1.5%{transform:rotate(5deg)}
+  2.3%{transform:rotate(-15deg)}
+  3%{transform:rotate(-4deg)}
+}
