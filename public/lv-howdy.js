@@ -14,11 +14,18 @@
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
     if (Array.isArray(saved)) previous = saved;
   } catch {}
-  const next = [];
-  for (let i = 0; i < roles.length; i++) {
-    const eligible = spectrum.map((_,index) => index).filter(index => index !== previous[i] && !next.includes(index));
-    next.push(eligible[Math.floor(Math.random()*eligible.length)]);
-  }
+  // Curated triples in word / eyes / mouth order, using the curtain’s exact colors.
+  const coordinated = [
+    [0,2,1], // sunrise: red, gold, orange
+    [1,0,2], // campfire: orange, red, gold
+    [2,3,6], // spring: gold, green, violet
+    [3,4,5], // lagoon: green, cyan, blue
+    [4,5,3], // tide: cyan, blue, green
+    [5,6,4], // twilight: blue, violet, cyan
+    [6,1,0]  // bright dusk: violet, orange, red
+  ];
+  const eligible = coordinated.filter(palette => palette.every((color,i) => color !== previous[i]));
+  const next = eligible[Math.floor(Math.random()*eligible.length)];
   try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
   roles.forEach((role,i) => {
     const color = spectrum[next[i]];
