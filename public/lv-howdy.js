@@ -5,23 +5,34 @@
   const smile = greeting.querySelector('.howdy-smile');
   const status = greeting.querySelector('.howdy-status');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const palettes = [
-    ['#762656','#246167','#ff9dcb','#8cf0d8'],
-    ['#274c94','#8d3c26','#a9caff','#ffc390'],
-    ['#27605a','#732f81','#83e6cd','#eec0ff'],
-    ['#753b26','#335286','#ffd283','#acc8ff'],
-    ['#583789','#8a2d57','#d8b9ff','#ffabc7'],
-    ['#8c2842','#3d5b25','#ffabc3','#d4ef9e']
+  // The curtain’s seven hues, tuned to remain readable against the day and night skies.
+  const spectrum = [
+    ['#941e36','#ff8588'], // red
+    ['#91400d','#ffab64'], // orange
+    ['#796000','#ffe171'], // yellow
+    ['#24632d','#9fec88'], // green
+    ['#075868','#78eaf6'], // cyan
+    ['#244587','#9cbbff'], // blue
+    ['#663586','#d8a5ff']  // violet
   ];
-  const storageKey = 'lv-howdy-palette';
-  let previous = -1;
+  const roles = ['word','eyes','smile'];
+  const storageKey = 'lv-howdy-rainbow';
+  let previous = [];
   try {
-    const saved = Number(sessionStorage.getItem(storageKey) ?? -1);
-    if (Number.isInteger(saved) && saved >= 0 && saved < palettes.length) previous = saved;
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(saved)) previous = saved;
   } catch {}
-  const next = (previous + 1 + Math.floor(Math.random() * (palettes.length - 1))) % palettes.length;
-  try { sessionStorage.setItem(storageKey, String(next)); } catch {}
-  ['word-day','smile-day','word-night','smile-night'].forEach((name,i) => greeting.style.setProperty('--howdy-'+name,palettes[next][i]));
+  const next = [];
+  for (let i = 0; i < roles.length; i++) {
+    const eligible = spectrum.map((_,index) => index).filter(index => index !== previous[i] && !next.includes(index));
+    next.push(eligible[Math.floor(Math.random()*eligible.length)]);
+  }
+  try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+  roles.forEach((role,i) => {
+    const [day,night] = spectrum[next[i]];
+    greeting.style.setProperty('--howdy-'+role+'-day',day);
+    greeting.style.setProperty('--howdy-'+role+'-night',night);
+  });
   smile.hidden = false;
   if (!motion.matches && greeting.querySelector('path')?.getTotalLength) {
     const paths = [...greeting.querySelectorAll('svg path')];
