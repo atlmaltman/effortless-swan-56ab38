@@ -425,7 +425,7 @@ function postcardStatus(message,failed=false){
     note.append(el('span','','Your memories may still be saved. Please try again.'));
     const retry=el('button','','Try again');
     retry.type='button';
-    retry.addEventListener('click',()=>loadContent());
+    retry.addEventListener('click',()=>$('lv-shared-memory')?location.reload():loadContent());
     note.append(retry);
   }
   box.replaceChildren(note);
@@ -714,6 +714,20 @@ function installDrawnStar(){
 }
 
 /* ---------------- Boot ---------------- */
+const sharedMemory=$('lv-shared-memory');
+if(sharedMemory){
+  // A sent postcard is its own page. Use exactly the same surfaces, video
+  // handling, stamps and full-card physical turn as the scrapbook.
+  try{
+    const memory=JSON.parse(sharedMemory.textContent);
+    if(!shareableId(memory?.id))throw Error('Invalid shared postcard');
+    content={memories:[memory],facts:null,spotify:null,record:null};
+    renderMemories();
+  }catch{
+    postcardStatus('This postcard couldn’t load right now.',true);
+  }
+  return;
+}
 layoutInstagram();if(postcardSample)renderMemories();installUniverseHome();installDrawnStar();birthday();
 root.dataset.lvLayoutReady='true';dispatchEvent(new Event('lv:boot-state'));
 loadContent();

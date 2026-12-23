@@ -1,0 +1,18 @@
+/* Existing postcard styles remain the source of truth for both share links
+   and the homepage. Only the presentation shell is different. */
+.lv-shared-postcard-page {
+  box-sizing:border-box; margin:0; min-height:100vh; min-height:100svh;
+  padding:clamp(20px,5vw,48px) clamp(12px,4vw,28px);
+  background:radial-gradient(ellipse at top,#594875 0%,#332749 50%,#251c3b 100%);
+  color:#fff4df; font:normal 600 16px/1.5 'LV Pixel',monospace;
+}
+.lv-shared-postcard-page *, .lv-shared-postcard-page *::before, .lv-shared-postcard-page *::after{box-sizing:border-box}
+.lv-shared-postcard-page #socials{max-width:680px;margin:auto;position:relative;text-align:center;display:block;padding:0;scroll-margin:0;color:inherit}
+.lv-shared-postcard-page header{position:static;margin:0 auto 12px;max-width:620px}
+.lv-shared-postcard-page .lv-shared-kicker{font-size:14px;letter-spacing:.12em;color:#f1ced0}
+.lv-shared-postcard-page h1{font:italic 700 clamp(27px,6vw,45px)/1.12 'LV Fraunces',Georgia,serif;margin:8px 0 20px;color:#fff4df}
+.lv-shared-postcard-page #socials .lv-postcards{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;gap:0;padding:12px 5px 25px;overflow:visible;margin:0}
+.lv-shared-postcard-page #socials .lv-real-postcard.lv-ink-postcard{margin:0;max-width:min(620px,100%);text-align:left}
+.lv-shared-postcard-page .lv-shared-home{display:inline-block;padding:12px 18px;border:1px solid #f1ced0;border-radius:999px;color:#fff4df;text-decoration:none}
+.lv-shared-postcard-page .lv-shared-home:hover,.lv-shared-postcard-page .lv-shared-home:focus-visible{background:#fff4df;color:#251c3b}
+.lv-shared-postcard-page .lv-shared-cover{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain}

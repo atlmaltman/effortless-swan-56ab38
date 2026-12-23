@@ -2,7 +2,8 @@ import type { Config, Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
 import { asc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
-import { memories } from '../../db/schema.js';
+import { memories, siteSettings } from '../../db/schema.js';
+import { DESIGN_PREFIX, publicMemory } from '../../lib/public-memory.js';
 import { isVideoType } from '../../lib/content.js';
 import { memoryShareHtml, validMemoryId } from '../../lib/memory-share.mjs';
 
@@ -25,7 +26,10 @@ export default async function(req:Request,context:Context){
       return new Response(head?null:bytes,{headers:{'Content-Type':isVideoType(first.imageType)?'image/jpeg':first.imageType,'Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'}});
     }
     const [m]=await db.select().from(memories).where(eq(memories.id,id)).limit(1);
-    return m?new Response(head?null:memoryShareHtml(m),{headers:readHeaders}):empty(404,head);
+    if(!m)return empty(404,head);
+    if(head)return new Response(null,{headers:readHeaders});
+    const [setting]=await db.select().from(siteSettings).where(eq(siteSettings.key,DESIGN_PREFIX+id)).limit(1);
+    return new Response(memoryShareHtml(m,publicMemory(m,setting?.value)),{headers:readHeaders});
   }catch{return cover?fallback():empty(503,head)}
 }
 export const config:Config={path:['/memory/:id','/memory-share-cover']};
