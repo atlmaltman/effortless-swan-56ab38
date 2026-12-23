@@ -9,7 +9,7 @@ import { memories, siteSettings } from "../../db/schema.js";
 import { AuthError, requireAdmin } from "../../lib/firebase-auth.js";
 import {
   MAX_IMAGE_BYTES, MAX_MEMORIES, ValidationError, cleanText, sniffImage, validateFacts, validateMemoryFields, validateSpotify, validateRecord,
-  MAX_VIDEO_BYTES, VIDEO_CHUNK_BYTES, isVideoType, sniffVideo, validUploadId, videoParts, videoRange,
+  MAX_VIDEO_BYTES, VIDEO_CHUNK_BYTES, isVideoType, sniffVideo, validUploadId, videoParts, videoRange, VIDEO_V2_PART_BYTES, videoPartsV2, validateMediaFrame, DEFAULT_MEDIA_FRAME,
 } from "../../lib/content.js";
 
 const SETTINGS: Record<string, (v: unknown) => unknown> = { facts: validateFacts, spotify: validateSpotify, record: validateRecord };
@@ -30,7 +30,9 @@ const validDesign = (v: unknown) => typeof v === "string" && ["classic","scallop
 const validStamp = (v: unknown) => typeof v === "string" && ["peach","celestial","pets","elmo","skylar","christmas","birthday","pride","adventure"].includes(v) ? v : "peach";
 const validStripeColor=(v:unknown):v is string=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
 const stripeColor=(v:unknown,fallback:string)=>validStripeColor(v)?v.toLowerCase():fallback;
-const appearance = (value: any) => ({design:validDesign(typeof value==="string"?value:value?.design),stamp:validStamp(value?.stamp),greeting:typeof value?.greeting==="string"?value.greeting:"",localPostmark:value?.localPostmark===true,stripeA:stripeColor(value?.stripeA,"#a9444b"),stripeB:stripeColor(value?.stripeB,"#365b79")});
+const frameOrDefault = (v:unknown)=>{try{return validateMediaFrame(v)}catch{return {...DEFAULT_MEDIA_FRAME}}};
+const parseFrame = (value:FormDataEntryValue|null)=>{if(value===null)return undefined;try{return validateMediaFrame(JSON.parse(String(value)))}catch{throw new ValidationError("Invalid media frame")}};
+const appearance = (value: any) => ({mediaFrame:frameOrDefault(value?.mediaFrame),design:validDesign(typeof value==="string"?value:value?.design),stamp:validStamp(value?.stamp),greeting:typeof value?.greeting==="string"?value.greeting:"",localPostmark:value?.localPostmark===true,stripeA:stripeColor(value?.stripeA,"#a9444b"),stripeB:stripeColor(value?.stripeB,"#365b79")});
 const publicMemory = (m: Row, value: unknown = null) => ({
   ...appearance(value),
   id: m.id,
@@ -74,15 +76,16 @@ async function createMemory(req: Request) {
   const fields = validateMemoryFields({
     caption: form.get("caption"), location: form.get("location"), memoryDate: form.get("memoryDate") || null,
   });
-  const id = randomUUID(), imageKey = randomUUID();
+  const id = randomUUID(), imageKey = randomUUID(), mediaFrame=parseFrame(form.get("mediaFrame"));
   await photos().set(imageKey, bytes.buffer as ArrayBuffer);
   try {
-    const [{ next }] = await db.select({ next: sql<number>`coalesce(max(${memories.sortOrder}), -1)::int + 1` }).from(memories);
-    const [row] = await db.insert(memories).values({
-      id, imageKey, imageType: type, imageWidth: intOrNull(form.get("width")), imageHeight: intOrNull(form.get("height")),
-      ...fields, sortOrder: next,
-    }).returning();
-    return json({ memory: publicMemory(row) }, 201);
+    const row = await db.transaction(async tx=>{
+      const [{ next }] = await tx.select({ next: sql<number>`coalesce(max(${memories.sortOrder}), -1)::int + 1` }).from(memories);
+      const [row] = await tx.insert(memories).values({id,imageKey,imageType:type,imageWidth:intOrNull(form.get("width")),imageHeight:intOrNull(form.get("height")),...fields,sortOrder:next}).returning();
+      if(mediaFrame)await tx.insert(siteSettings).values({key:DESIGN_PREFIX+id,value:{mediaFrame}});
+      return row;
+    });
+    return json({ memory: publicMemory(row,{mediaFrame}) }, 201);
   } catch (e) {
     await photos().delete(imageKey).catch(() => {});
     throw e;
@@ -101,8 +104,8 @@ async function uploadVideoPart(req: Request, id: string, rawPart: string) {
   return json({ok:true});
 }
 
-async function clearVideoParts(id: string) {
-  await Promise.all(Array.from({length:Math.ceil(MAX_VIDEO_BYTES / VIDEO_CHUNK_BYTES)}, (_, i) => videos().delete(partKey(id, i)).catch(() => {})));
+async function clearVideoParts(id: string, chunkBytes=VIDEO_CHUNK_BYTES) {
+  await Promise.all(Array.from({length:Math.ceil(MAX_VIDEO_BYTES / chunkBytes)}, (_, i) => videos().delete(partKey(id, i)).catch(() => {})));
 }
 
 async function createVideoMemory(req: Request) {
@@ -137,6 +140,51 @@ async function createVideoMemory(req: Request) {
   } finally { await clearVideoParts(pending); }
 }
 
+
+// V2 uploads are written once to their final, unlisted storage keys. A postcard is
+// public only after its database row exists. The retryable finalization no longer
+// downloads and recopies every video part within one serverless invocation.
+const v2Key=(id:string)=>"v2-"+id;
+async function uploadVideoPartV2(req:Request,id:string,rawPart:string){
+  if(!validUploadId(id)||!/^[0-5]$/.test(rawPart))throw new ValidationError("Invalid upload part");
+  if(Number(req.headers.get("content-length")||0)>VIDEO_V2_PART_BYTES)throw new ValidationError("Video part too large");
+  const bytes=await req.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>VIDEO_V2_PART_BYTES)throw new ValidationError("Video part too large or empty");
+  const type=rawPart==="0"?sniffVideo(new Uint8Array(bytes)):null;
+  if(rawPart==="0"&&!type)throw new ValidationError("Use an MP4, MOV or WebM clip");
+  const [existing]=await db.select({id:memories.id}).from(memories).where(eq(memories.id,id)).limit(1);
+  if(existing)return fail(409,"This video is already saved");
+  await videos().set(partKey(v2Key(id),Number(rawPart)),bytes,{metadata:{bytes:bytes.byteLength,type}});
+  return json({ok:true,bytes:bytes.byteLength});
+}
+async function abandonVideoV2(id:string){
+  if(!validUploadId(id))throw new ValidationError("Invalid upload");
+  const [saved]=await db.select({id:memories.id}).from(memories).where(eq(memories.id,id)).limit(1);
+  if(!saved){const key=v2Key(id);await Promise.all([clearVideoParts(key,VIDEO_V2_PART_BYTES),videos().delete(manifestKey(key)).catch(()=>{}),photos().delete(key).catch(()=>{})])}
+  return json({ok:true});
+}
+async function createVideoMemoryV2(req:Request){
+  if(Number(req.headers.get("content-length")||0)>MAX_IMAGE_BYTES+64*1024)throw new ValidationError("Poster is too large");
+  const form=await req.formData(), id=form.get("uploadId");if(!validUploadId(id))throw new ValidationError("Invalid upload");
+  const imageKey=v2Key(id),[existing]=await db.select().from(memories).where(eq(memories.id,id)).limit(1);
+  if(existing){if(existing.imageKey!==imageKey||!isVideoType(existing.imageType))return fail(409,"Upload ID already used");const [old]=await db.select().from(siteSettings).where(eq(siteSettings.key,DESIGN_PREFIX+id));return json({memory:publicMemory(existing,old?.value)},200)}
+  const [{count}]=await db.select({count:sql<number>`count(*)::int`}).from(memories);
+  if(count>=MAX_MEMORIES)throw new ValidationError(`You can pin up to ${MAX_MEMORIES} memories`);
+  const size=Number(form.get("size")),lengths=videoPartsV2(size),poster=form.get("poster"),mediaFrame=parseFrame(form.get("mediaFrame"));
+  if(!(poster instanceof File)||poster.size>MAX_IMAGE_BYTES)throw new ValidationError("Choose a valid video cover");
+  const posterBytes=await poster.arrayBuffer();if(sniffImage(new Uint8Array(posterBytes))!=="image/jpeg")throw new ValidationError("Invalid video cover");
+  const metadata=await Promise.all(lengths.map((_,i)=>videos().getMetadata(partKey(imageKey,i))));
+  if(metadata.some((part,i)=>!part||part.metadata?.bytes!==lengths[i]))throw new ValidationError("Video upload incomplete. Retry the upload.");
+  const type=metadata[0]?.metadata?.type;if(typeof type!=="string"||!isVideoType(type))throw new ValidationError("Unsupported clip");
+  await Promise.all([videos().setJSON(manifestKey(imageKey),{size,type,chunkBytes:VIDEO_V2_PART_BYTES}),photos().set(imageKey,posterBytes)]);
+  const row=await db.transaction(async tx=>{
+    const [{next}]=await tx.select({next:sql<number>`coalesce(max(${memories.sortOrder}),-1)::int+1`}).from(memories);
+    const [created]=await tx.insert(memories).values({id,imageKey,imageType:type,imageWidth:intOrNull(form.get("width")),imageHeight:intOrNull(form.get("height")),...validateMemoryFields({}),sortOrder:next}).onConflictDoNothing({target:memories.id}).returning();
+    if(created&&mediaFrame)await tx.insert(siteSettings).values({key:DESIGN_PREFIX+id,value:{mediaFrame}});
+    if(created)return created;
+    const [saved]=await tx.select().from(memories).where(eq(memories.id,id));return saved;
+  });
+  return json({memory:publicMemory(row,{mediaFrame})},201);
+}
 async function serveVideo(req: Request, id: string) {
   const [row] = await db.select().from(memories).where(eq(memories.id,id)).limit(1);
   if (!row || !isVideoType(row.imageType)) return new Response("Not found",{status:404});
@@ -144,7 +192,7 @@ async function serveVideo(req: Request, id: string) {
   const manifest = await store.get(manifestKey(row.imageKey),{type:"json"});
   if (!manifest || manifest.type !== row.imageType || !Number.isSafeInteger(manifest.size) || manifest.size<16 || manifest.size>MAX_VIDEO_BYTES)
     return new Response("Not found",{status:404});
-  const size = manifest.size;
+  const size = manifest.size, chunkBytes = manifest.chunkBytes===VIDEO_V2_PART_BYTES?VIDEO_V2_PART_BYTES:VIDEO_CHUNK_BYTES;
   const range = videoRange(req.headers.get("range"),size);
   const headers = new Headers({"Content-Type":row.imageType,"Accept-Ranges":"bytes","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'"});
   if (!range) { headers.set("Content-Range",`bytes */${size}`); return new Response(null,{status:416,headers}); }
@@ -152,14 +200,14 @@ async function serveVideo(req: Request, id: string) {
   headers.set("Content-Length",String(end-start+1));
   if (partial) headers.set("Content-Range",`bytes ${start}-${end}/${size}`);
   if (req.method==="HEAD") return new Response(null,{status:partial?206:200,headers});
-  let next=Math.floor(start/VIDEO_CHUNK_BYTES), last=Math.floor(end/VIDEO_CHUNK_BYTES);
+  let next=Math.floor(start/chunkBytes), last=Math.floor(end/chunkBytes);
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {
       if (next>last) {controller.close();return;}
       try {
         const i=next++, data=await store.get(partKey(row.imageKey,i),{type:"arrayBuffer"});
         if (!data) throw new Error("Missing video part");
-        const offset=i*VIDEO_CHUNK_BYTES;
+        const offset=i*chunkBytes;
         controller.enqueue(new Uint8Array(data,Math.max(0,start-offset),Math.min(data.byteLength,end-offset+1)-Math.max(0,start-offset)));
         if (next>last) controller.close();
       } catch(e) {controller.error(e);}
@@ -174,6 +222,7 @@ async function updateMemory(req: Request, id: string) {
   if (body.stamp !== undefined && validStamp(body.stamp)!==body.stamp) throw new ValidationError("Unknown postcard stamp");
   for(const color of [body.stripeA,body.stripeB])if(color!==undefined&&!validStripeColor(color))throw new ValidationError("Invalid stripe color");
   const greeting=body.greeting===undefined?undefined:cleanText(body.greeting,55);
+  const mediaFrame=body.mediaFrame===undefined?undefined:validateMediaFrame(body.mediaFrame);
   if(body.localPostmark!==undefined&&typeof body.localPostmark!=="boolean")throw new ValidationError("Invalid postmark option");
   return await db.transaction(async tx=>{
     const [row] = await tx.update(memories).set({ ...fields, updatedAt: new Date() }).where(eq(memories.id, id)).returning();
@@ -181,13 +230,14 @@ async function updateMemory(req: Request, id: string) {
     const key=DESIGN_PREFIX+id;
     const [setting]=await tx.select().from(siteSettings).where(eq(siteSettings.key,key));
     const value=appearance(setting?.value);
+    if(mediaFrame!==undefined)value.mediaFrame=mediaFrame;
     if(body.design!==undefined)value.design=body.design;
     if(body.stamp!==undefined)value.stamp=body.stamp;
     if(greeting!==undefined)value.greeting=greeting;
     if(body.localPostmark!==undefined)value.localPostmark=body.localPostmark;
     if(body.stripeA!==undefined)value.stripeA=body.stripeA.toLowerCase();
     if(body.stripeB!==undefined)value.stripeB=body.stripeB.toLowerCase();
-    if(body.design!==undefined||body.stamp!==undefined||greeting!==undefined||body.localPostmark!==undefined||body.stripeA!==undefined||body.stripeB!==undefined)await tx.insert(siteSettings).values({key,value}).onConflictDoUpdate({target:siteSettings.key,set:{value,updatedAt:new Date()}});
+    if(mediaFrame!==undefined||body.design!==undefined||body.stamp!==undefined||greeting!==undefined||body.localPostmark!==undefined||body.stripeA!==undefined||body.stripeB!==undefined)await tx.insert(siteSettings).values({key,value}).onConflictDoUpdate({target:siteSettings.key,set:{value,updatedAt:new Date()}});
     return json({memory:publicMemory(row,value)});
   });
 }
@@ -197,7 +247,7 @@ async function deleteMemory(id: string) {
   if (!row) return fail(404, "Memory not found");
   await db.delete(siteSettings).where(eq(siteSettings.key,DESIGN_PREFIX+id));
   await photos().delete(row.imageKey).catch(() => {});
-  if (isVideoType(row.imageType)) await Promise.all([clearVideoParts(row.imageKey), videos().delete(manifestKey(row.imageKey)).catch(()=>{})]);
+  if (isVideoType(row.imageType)) await Promise.all([clearVideoParts(row.imageKey,row.imageKey.startsWith("v2-")?VIDEO_V2_PART_BYTES:VIDEO_CHUNK_BYTES), videos().delete(manifestKey(row.imageKey)).catch(()=>{})]);
   return json({ ok: true });
 }
 
@@ -241,6 +291,9 @@ export default async (req: Request) => {
     if (!["POST", "PATCH", "PUT", "DELETE"].includes(method)) return fail(405, "Method not allowed");
     await requireAdmin(req);
 
+    if(parts[0]==="video-upload-v2"&&parts.length===3&&method==="PUT")return await uploadVideoPartV2(req,parts[1],parts[2]);
+    if(parts[0]==="video-upload-v2"&&parts.length===2&&method==="DELETE")return await abandonVideoV2(parts[1]);
+    if(parts[0]==="memories"&&parts[1]==="video-v2"&&parts.length===2&&method==="POST")return await createVideoMemoryV2(req);
     if (parts[0] === "video-upload" && parts.length === 3 && method === "PUT") return await uploadVideoPart(req,parts[1],parts[2]);
     if (parts[0] === "video-upload" && parts.length === 2 && method === "DELETE") {
       if (!validUploadId(parts[1])) throw new ValidationError("Invalid upload");

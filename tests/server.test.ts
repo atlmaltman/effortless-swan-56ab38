@@ -100,3 +100,17 @@ test("record message is separate, plain text and limited", () => {
   assert.throws(()=>validateRecord({message:{html:"no"}}));
   assert.throws(()=>validateRecord(null));
 });
+
+import {validateMediaFrame,DEFAULT_MEDIA_FRAME,VIDEO_V2_PART_BYTES,videoPartsV2} from "../lib/content.ts";
+test("postcard framing validates bounds without changing existing defaults",()=>{
+  assert.deepEqual(validateMediaFrame(DEFAULT_MEDIA_FRAME),DEFAULT_MEDIA_FRAME);
+  assert.deepEqual(validateMediaFrame({fit:"cover",x:12.345,y:85,zoom:1.457}),{fit:"cover",x:12.35,y:85,zoom:1.46});
+  for(const frame of [{fit:"stretch",x:50,y:50,zoom:1},{fit:"contain",x:-1,y:50,zoom:1},{fit:"cover",x:50,y:101,zoom:1},{fit:"cover",x:50,y:50,zoom:3.01},{fit:"cover",x:"50",y:50,zoom:1},null])assert.throws(()=>validateMediaFrame(frame));
+});
+test("v2 smaller retryable chunks preserve old video chunk size",()=>{
+  assert.equal(VIDEO_CHUNK_BYTES,3*1024*1024);
+  assert.equal(VIDEO_V2_PART_BYTES,2*1024*1024);
+  assert.equal(videoPartsV2(MAX_VIDEO_BYTES).length,6);
+  assert.deepEqual(videoPartsV2(VIDEO_V2_PART_BYTES+12),[VIDEO_V2_PART_BYTES,12]);
+  assert.throws(()=>videoPartsV2(MAX_VIDEO_BYTES+1));
+});

@@ -126,3 +126,20 @@ export function videoRange(header: string | null, size: number): { start: number
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) return null;
   return { start, end, partial: true };
 }
+
+
+// Non-destructive framing for saved media. Older postcards retain their original fit.
+export type MediaFrame = { fit: "contain"|"cover"; x: number; y: number; zoom: number };
+export function validateMediaFrame(value: unknown): MediaFrame {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new ValidationError("Invalid media frame");
+  const v = value as Record<string,unknown>;
+  if (v.fit!=="contain" && v.fit!=="cover") throw new ValidationError("Choose Fit or Fill");
+  const n=(key:string,min:number,max:number)=>{const x=v[key];if(typeof x!=="number"||!Number.isFinite(x)||x<min||x>max)throw new ValidationError("Invalid framing value");return Math.round(x*100)/100};
+  return {fit:v.fit,x:n("x",0,100),y:n("y",0,100),zoom:n("zoom",1,3)};
+}
+export const DEFAULT_MEDIA_FRAME: MediaFrame = {fit:"contain",x:50,y:50,zoom:1};
+export const VIDEO_V2_PART_BYTES=2*1024*1024;
+export function videoPartsV2(size:number){
+  if(!Number.isSafeInteger(size)||size<16||size>MAX_VIDEO_BYTES)throw new ValidationError("Use a clip up to 12 MB");
+  return Array.from({length:Math.ceil(size/VIDEO_V2_PART_BYTES)},(_,i)=>Math.min(VIDEO_V2_PART_BYTES,size-i*VIDEO_V2_PART_BYTES));
+}

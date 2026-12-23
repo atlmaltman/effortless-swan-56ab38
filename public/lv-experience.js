@@ -134,6 +134,8 @@ function renderMemories(){
     back.hidden=true;
     const photo=el('div','lv-postcard-photo');
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
+    const frame=m.mediaFrame||{};const valid=(x,lo,hi,def)=>typeof x==='number'&&Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):def;
+    photo.style.setProperty('--lv-frame-fit',frame.fit==='cover'?'cover':'contain');photo.style.setProperty('--lv-frame-x',valid(frame.x,0,100,50)+'%');photo.style.setProperty('--lv-frame-y',valid(frame.y,0,100,50)+'%');photo.style.setProperty('--lv-frame-zoom',String(valid(frame.zoom,1,3,1)));
     photo.append(img);
     const videoState=m.videoSrc?registerVideo(m,card,front,photo,img):null;
     const photoArt=el('div','lv-ink-photo-side');photoArt.append(photo);front.append(photoArt);

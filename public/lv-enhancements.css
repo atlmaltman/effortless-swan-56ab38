@@ -905,3 +905,15 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 #journal-admin .lv-stripe-controls label{display:grid;gap:6px;margin:0;flex:1 1 100px}
 #journal-admin .lv-stripe-controls input[type="color"]{width:100%;min-height:42px;padding:3px;cursor:pointer;border-radius:6px}
 #journal-admin .lv-stripe-controls button{font-size:12px;white-space:normal}
+
+
+/* Framing is non-destructive and shared by the cover, live clip and editor. */
+#socials .lv-real-postcard.lv-ink-postcard .lv-postcard-photo{overflow:hidden}
+#socials .lv-real-postcard.lv-ink-postcard .lv-postcard-photo :is(img,video){object-fit:var(--lv-frame-fit,contain);object-position:var(--lv-frame-x,50%) var(--lv-frame-y,50%);transform:scale(var(--lv-frame-zoom,1));transform-origin:var(--lv-frame-x,50%) var(--lv-frame-y,50%)}
+#journal-admin .lv-media-frame-preview{width:min(100%,460px);aspect-ratio:3/2;margin:8px auto 12px;overflow:hidden;background:#33203c;border-radius:8px;touch-action:none;cursor:grab;position:relative}
+#journal-admin .lv-media-frame-preview :is(img,video){display:block!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;pointer-events:none;border-radius:0}
+#journal-admin .lv-frame-details{margin:8px 0 12px;border:1px solid #c9ad9a;border-radius:9px;padding:10px}
+#journal-admin .lv-frame-details summary{font-weight:700;cursor:pointer}
+#journal-admin .lv-trim-controls{display:grid;gap:7px;margin:10px 0}
+#journal-admin .lv-trim-controls input[type=range]{width:100%}
+#journal-admin .lv-design-swatch{overflow:hidden}
