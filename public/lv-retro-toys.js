@@ -1,6 +1,6 @@
 /* Keep the Instagram username inside the actual profile link. */
 (()=>{
- const cta=document.querySelector('#socials .copy>.cta'),handle=document.querySelector('#socials .copy>.handle');
+ const cta=document.querySelector('#socials .lv-ig-actions>.cta,#socials .copy>.cta'),handle=document.querySelector('#socials .lv-ig-actions>.handle,#socials .copy>.handle');
  if(!cta||!handle||cta.querySelector('.lv-instagram-cta-copy'))return;
  const text=[...cta.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
  if(!text)return;
