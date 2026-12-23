@@ -276,12 +276,29 @@ let activeSpotifyController=null;
 function connectSpotifyKnob(player,frame,sp,knob){
  player.dataset.lvControllerState='loading';
  let controller=null,ready=false,playing=false,attempt=0,feedbackTimer=0;
+ const stage=knob.closest('.lv-vinyl-stage'),rotating=stage?.querySelector('.lv-vinyl-rotating');
+ // Individual rotation composes with the existing scroll and drag transform.
+ // At a real 33 1/3 RPM a complete revolution takes 1.8 seconds.
+ let recordMotion=null;
+ function syncRecord(){
+  if(!stage||!rotating)return;
+  const moving=playing&&!reduced.matches&&stage.isConnected;
+  stage.dataset.lvRecordPlaying=String(moving);
+  if(moving&&typeof rotating.animate==='function'){
+   if(!recordMotion)recordMotion=rotating.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:1800,iterations:Infinity,easing:'linear',fill:'both'});
+   else if(recordMotion.playState!=='running')recordMotion.play();
+  }else recordMotion?.pause();
+ }
+ const motionPreference=()=>syncRecord();
+ reduced.addEventListener?.('change',motionPreference);
+ new MutationObserver((_,observer)=>{if(!stage?.isConnected){recordMotion?.cancel();reduced.removeEventListener?.('change',motionPreference);observer.disconnect()}}).observe(stage?.parentElement||player,{childList:true});
  const status=el('p','lv-spotify-status');status.setAttribute('role','status');status.hidden=true;player.append(status);
  knob.setAttribute('aria-label','Turn it up! Play or pause Spotify');knob.setAttribute('aria-pressed','false');
  function fallback(copy){status.textContent=copy;status.hidden=false;player.scrollIntoView({behavior:'smooth',block:'center'})}
  function state(on){
   playing=on;knob.setAttribute('aria-pressed',String(on));knob.setAttribute('aria-label',on?'Pause Spotify':'Turn it up! Play Spotify');
   if(on){status.hidden=true;clearTimeout(feedbackTimer)}
+  syncRecord();
  }
  knob.addEventListener('click',()=>{
   if(!ready||!controller){fallback('Tap the play button in Spotify.');return}
@@ -309,7 +326,9 @@ function connectSpotifyKnob(player,frame,sp,knob){
     ctrl.addListener('playback_started',()=>state(true));
     ctrl.addListener('playback_update',e=>{
      if(typeof e?.data?.isPaused==='boolean'){
-      const on=!e.data.isPaused&&!e.data.isBuffering;
+      const {position,duration}=e.data;
+      const ended=Number.isFinite(position)&&Number.isFinite(duration)&&duration>0&&position>=duration;
+      const on=!e.data.isPaused&&!e.data.isBuffering&&!ended;
       if(on!==playing)clearTimeout(feedbackTimer);state(on);
      }
     });
