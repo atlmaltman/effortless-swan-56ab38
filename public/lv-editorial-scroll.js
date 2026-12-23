@@ -185,10 +185,10 @@
   });
  });
  const trail=document.createElement('div');trail.className='lv-pet-paw-trail';trail.setAttribute('aria-hidden','true');
- const tracks=[[6,22,-28],[9,34,-9],[4,46,-30],[12,59,-13],[89,20,22],[94,32,34],[88,44,12],[94,57,34],[50,69,-12],[48,79,14],[53,89,-8]];
+ const tracks=[[3,23,-48],[12,18,-22],[22,30,5],[32,24,28],[42,43,12],[52,37,33],[62,55,20],[72,49,38],[82,66,15],[91,60,36],[97,78,14]];
  tracks.forEach(([x,y,a],i)=>{
   const paw=document.createElementNS('http://www.w3.org/2000/svg','svg');paw.setAttribute('viewBox','0 0 28 28');paw.setAttribute('class','lv-walking-paw');paw.setAttribute('focusable','false');
-  paw.style.setProperty('--paw-x',x+'%');paw.style.setProperty('--paw-y',y+'%');paw.style.setProperty('--paw-angle',a+'deg');paw.style.setProperty('--paw-delay',(.05+i*.039).toFixed(3));
+  paw.style.setProperty('--paw-x',x+'%');paw.style.setProperty('--paw-y',y+'%');paw.style.setProperty('--paw-angle',a+'deg');paw.style.setProperty('--paw-delay',(.10+i*.065).toFixed(3));
   paw.innerHTML='<ellipse cx="6" cy="9" rx="3.1" ry="4.2" transform="rotate(-25 6 9)"/><ellipse cx="11.5" cy="5.5" rx="3.2" ry="4.3" transform="rotate(-7 11.5 5.5)"/><ellipse cx="17" cy="6" rx="3.2" ry="4.3" transform="rotate(12 17 6)"/><ellipse cx="22.3" cy="10" rx="3.1" ry="4.2" transform="rotate(29 22.3 10)"/><path d="M5 20 C5 16 10 12 14 12 C18 12 23 17 23 20 C23 26 17 23 14 23 C11 23 5 26 5 20Z"/>';
   trail.append(paw);
  });

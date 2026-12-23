@@ -1,3 +1,27 @@
+/* Trace the visible top divider exactly, clipping oversized decorations to
+   its lower colored region rather than to a flat horizontal edge. */
+function lvCreateWaveClip(section,stage){
+ const edge=section.previousElementSibling,pathCache=new Map();let lastClip='';
+ return function(r){
+  if(!edge?.classList.contains('luke-edge'))return;
+  const er=edge.getBoundingClientRect(),overlap=Math.max(0,r.top-er.top);
+  const svg=[...edge.querySelectorAll(':scope > svg')].find(v=>v.getBoundingClientRect().width>0);
+  const path=svg?.querySelector('.edge-shift path[fill="var(--edge-to)"]')||svg?.querySelector('.edge-shift path');
+  if(!path||!overlap)return;
+  const ctm=path.getScreenCTM();if(!ctm)return;
+  const stamp=[Math.round(overlap*10),Math.round(r.width*10),Math.round(ctm.a*1000),Math.round(ctm.b*1000),Math.round(ctm.c*1000),Math.round(ctm.d*1000),Math.round((ctm.e-r.left)*10),Math.round((ctm.f-er.top)*10)].join('/');
+  if(stamp===lastClip)return;lastClip=stamp;
+  if(!pathCache.has(path)){
+   const samples=[],len=path.getTotalLength(),vb=svg.viewBox.baseVal,limit=vb.x+vb.width;
+   for(let i=0;i<=120;i++){const point=path.getPointAtLength(len*i/120);samples.push([point.x,point.y]);if(point.x>=limit-.5)break}
+   pathCache.set(path,samples);
+  }
+  const points=pathCache.get(path).map(([x,y])=>[Math.max(0,Math.min(r.width,ctm.a*x+ctm.c*y+ctm.e-r.left)),Math.max(0,ctm.b*x+ctm.d*y+ctm.f-er.top+4)]);
+  if(points.length<3)return;
+  const polygon=['0px '+points[0][1].toFixed(1)+'px',...points.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px'),r.width.toFixed(1)+'px '+points[points.length-1][1].toFixed(1)+'px','100% 100%','0 100%'].join(',');
+  stage.style.top=-overlap.toFixed(1)+'px';stage.style.clipPath='polygon('+polygon+')';stage.style.webkitClipPath=stage.style.clipPath;
+  };
+}
 /* Keep the Instagram username inside the actual profile link. */
 (()=>{
  const cta=document.querySelector('#socials .lv-ig-actions>.cta,#socials .copy>.cta'),handle=document.querySelector('#socials .lv-ig-actions>.handle,#socials .copy>.handle');
@@ -70,7 +94,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
  section.classList.add('lv-saturn-chapter');const stage=document.createElement('div');stage.className='lv-linkedin-saturn';stage.setAttribute('aria-hidden','true');
  stage.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" focusable="false"><defs><clipPath id="lv-saturn-disc"><circle cx="450" cy="450" r="240"/></clipPath><radialGradient id="lv-saturn-glow" cx=".32" cy=".24" r=".9"><stop stop-color="#bfdcdb"/><stop offset=".6" stop-color="#76abae"/><stop offset="1" stop-color="#477d8e"/></radialGradient></defs><g class="lv-saturn-back"><g transform="rotate(-24 450 450)" stroke-linecap="round" fill="none"><ellipse cx="450" cy="450" rx="410" ry="125" stroke="#9dc7c9" stroke-width="28"/><ellipse cx="450" cy="450" rx="370" ry="102" stroke="#6db0bc" stroke-width="25"/><ellipse cx="450" cy="450" rx="320" ry="85" stroke="#cadce1" stroke-width="13"/></g></g><g class="lv-saturn-planet" clip-path="url(#lv-saturn-disc)"><circle cx="450" cy="450" r="240" fill="url(#lv-saturn-glow)"/><g fill="none" stroke-linecap="round"><path d="M211 352Q412 305 695 354" stroke="#b5d5d5" stroke-width="44"/><path d="M193 401Q430 354 707 403" stroke="#6aa9b2" stroke-width="38"/><path d="M194 459Q436 414 708 458" stroke="#c6d5c9" stroke-width="30"/><path d="M203 502Q438 476 698 509" stroke="#75aab1" stroke-width="46"/><path d="M215 565Q453 521 687 563" stroke="#d0d6b7" stroke-width="25"/><path d="M244 613Q441 575 664 615" stroke="#6e9ba8" stroke-width="34"/></g><circle cx="450" cy="450" r="237" fill="none" stroke="#abd8d7" stroke-width="6"/></g><g class="lv-saturn-front"><g transform="rotate(-24 450 450)" stroke-linecap="round" fill="none"><path d="M40 450A410 125 0 0 0 860 450" stroke="#9dc7c9" stroke-width="28"/><path d="M80 450A370 102 0 0 0 820 450" stroke="#6db0bc" stroke-width="25"/><path d="M130 450A320 85 0 0 0 770 450" stroke="#cadce1" stroke-width="13"/></g></g><g class="lv-saturn-moon-orbit"><circle cx="450" cy="80" r="35" fill="#fbe2a1" stroke="#fef3d7" stroke-width="4"/><circle cx="436" cy="68" r="6" fill="#c6b985"/><circle cx="463" cy="87" r="8" fill="#c6b985"/><circle cx="441" cy="97" r="4" fill="#c6b985"/></g></svg>';
  section.prepend(stage);const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const svg=stage.querySelector('svg'),moon=stage.querySelector('.lv-saturn-moon-orbit');
+ const svg=stage.querySelector('svg'),moon=stage.querySelector('.lv-saturn-moon-orbit'),clipToWave=lvCreateWaveClip(section,stage);
  let active=false,raf=0,last=-1,orbitX=330;
  // Fit the curved orbit inside the visible chapter, even when Saturn is
  // deliberately larger than a narrow phone. Its moon artwork is unchanged.
@@ -82,6 +106,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
  function draw(){
   raf=0;if(!active)return;
   const r=section.getBoundingClientRect(),p=reduced.matches ? .16 : Math.max(0,Math.min(1,((innerHeight||1)-r.top)/((innerHeight||1)+r.height)));
+  clipToWave(r);
   if(Math.abs(p-last)<.003)return;last=p;
   const theta=-Math.PI/2+p*Math.PI*2,dx=Math.cos(theta)*orbitX,dy=370+Math.sin(theta)*330;
   moon.setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+')');
@@ -102,8 +127,10 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
  section.prepend(stage);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let active=false,raf=0,last='';
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const clipToWave=lvCreateWaveClip(section,stage);
  function draw(){
   raf=0;if(!active)return;const r=section.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));
+  clipToWave(r);
   const incoming=reduced.matches?1:smooth(p/.26),outgoing=reduced.matches?0:smooth((p-.76)/.24);
   const signature=incoming.toFixed(3)+'/'+outgoing.toFixed(3);if(last===signature)return;last=signature;
   stage.style.setProperty('--lv-floppy-x',(-82*(1-incoming)+78*outgoing).toFixed(2)+'%');
@@ -182,7 +209,13 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
    }
   }
   else if(['mood-fact','k-reply','yeehaw-note'].includes(id)){
-   heartPrompt=holder.closest('.fact-copy')?.querySelector('.fact-label')||null;
+   const copy=holder.closest('.fact-copy'),label=copy?.querySelector('.fact-label');
+   if(copy&&label){
+    copy.classList.add('lv-snap-swap');holder.classList.add('lv-snap-reply-holder');
+    heartPrompt=document.createElement('div');heartPrompt.className='lv-snap-prompt-card';
+    const hint=document.createElement('div');hint.className='lv-snap-prompt-text';hint.textContent=original;
+    copy.insertBefore(heartPrompt,holder);heartPrompt.append(label,hint);
+   }
   }
   function heartSwap(show){
    if(!heartPrompt||show===!heartPrompt.classList.contains('lv-heart-prompt-hidden'))return;
@@ -198,7 +231,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
   let timer=0,typingTimer=0,version=0,animation,ghost;
   function clearGhost(){if(ghost){ghost.remove();ghost=null}}
   function popOrdinaryPrompt(){
-   if(id==='heart-fact'||reduced.matches||typeof output.animate!=='function')return;
+   if(heartPrompt?.matches('.lv-heart-prompt-card,.lv-snap-prompt-card')||reduced.matches||typeof output.animate!=='function')return;
    clearGhost();
    const clone=output.cloneNode(false);clone.removeAttribute('id');clone.removeAttribute('aria-live');
    clone.classList.remove('reveal');clone.classList.add('lv-prompt-ghost');
@@ -215,7 +248,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
    output.classList.remove('reveal');output.textContent=original;holder.classList.remove('lv-fact-overlay-active','lv-fact-can-continue');holder.style.height='';measure();
    if(id==='pet-feedback')delete output.dataset.lavaPet;
    heartSwap(true);
-   clearGhost();if(id!=='heart-fact')bounceIn(70);
+   clearGhost();if(!heartPrompt?.matches('.lv-heart-prompt-card,.lv-snap-prompt-card'))bounceIn(70);
   }
   // The complete sentence always reserves its final dimensions. Only the
   // paint visibility of one grapheme at a time changes, so the card never
@@ -240,9 +273,9 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
    let index=0;
    function nextLetter(){
     if(expected!==version)return;
-    if(reduced.matches){for(;index<letters.length;index++)letters[index].style.opacity='1';done();return}
-    letters[index++].style.opacity='1';
-    if(index===letters.length){typingTimer=0;done()}else typingTimer=setTimeout(nextLetter,32);
+    if(reduced.matches){for(;index<letters.length;index++){letters[index].style.setProperty('opacity','1','important');letters[index].style.setProperty('animation','none','important')}done();return}
+    const letter=letters[index++];letter.style.setProperty('opacity','1','important');letter.style.setProperty('animation','none','important');
+    if(index===letters.length){for(const l of letters){l.style.setProperty('opacity','1','important');l.style.setProperty('animation','none','important')}typingTimer=0;done()}else typingTimer=setTimeout(nextLetter,32);
    }
    typingTimer=setTimeout(nextLetter,55+delay);
   }

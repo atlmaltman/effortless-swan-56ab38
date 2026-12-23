@@ -1443,3 +1443,42 @@ main>#facebook+.luke-edge.edge-ocean{margin-bottom:-5px!important}
   transform:translateX(8%);height:calc(100% - 24px);max-height:calc(100% - 24px);
  }
 }
+
+/* One Snapchat card per icon: header and instruction share one outline.
+   The temporary fact takes its exact slot next to the icon. */
+#snapchat .fact-action{align-items:center!important}
+#snapchat .fact-action .fact-copy.lv-snap-swap{position:relative;min-width:0;overflow:visible}
+#snapchat .lv-snap-prompt-card{
+ position:relative;box-sizing:border-box;width:100%;min-width:0;padding:11px 13px;
+ background:#fff8cb;border:1.7px solid #974521;border-radius:15px 14px 15px 10px;
+ box-shadow:0 3px 0 #97452135;transform-origin:10% 40%;
+}
+#snapchat .lv-snap-prompt-card .fact-label{
+ width:auto;max-width:100%;padding:0;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#8f401b;line-height:1.2;
+}
+#snapchat .lv-snap-prompt-text{font:500 clamp(16px,2.2vw,19px)/1.34 'LV Pixel',ui-monospace,monospace;color:#33251c;margin-top:5px;overflow-wrap:anywhere}
+#snapchat .lv-snap-prompt-card.lv-heart-prompt-hidden{opacity:0;pointer-events:none}
+#snapchat .lv-snap-reply-holder{position:absolute;top:0;left:0;right:0;height:0!important;overflow:visible}
+#snapchat .lv-snap-reply-holder:not(.lv-fact-overlay-active)>.fact-output{visibility:hidden;pointer-events:none}
+#snapchat .lv-snap-reply-holder.lv-fact-overlay-active>.fact-output{margin:0!important;width:100%;max-width:100%;height:auto;overflow:visible}
+
+/* The disk is truly clipped by the animated preceding wave, not faded. */
+#portfolio.lv-marketing-poster{overflow:visible;position:relative;z-index:3}
+#portfolio .lv-portfolio-floppy{mask-image:none!important;-webkit-mask-image:none!important;overflow:hidden}
+#portfolio.lv-marketing-poster>.inner>.copy{overflow:visible}
+
+/* Larger staggered footprints walk from left to right across the pet area. */
+#pets .lv-walking-paw{display:block!important;width:clamp(29px,5vw,58px);opacity:clamp(0,calc((var(--lv-pet-progress) - var(--paw-delay))*5),.46);transform:translate(-50%,-50%) rotate(var(--paw-angle)) scale(clamp(.68,calc(.68 + (var(--lv-pet-progress) - var(--paw-delay))*2),1))}
+@media(max-width:600px){#pets .lv-walking-paw{width:clamp(24px,5.8vw,39px)}}
+@media(prefers-reduced-motion:reduce){#pets .lv-walking-paw{opacity:.38;transform:translate(-50%,-50%) rotate(var(--paw-angle))}}
+
+/* Desktop knob owns a dedicated pocket beneath the disc, away from Spotify. */
+@media(min-width:1024px) and (min-height:541px){
+ .lv-music .lv-vinyl-stage{--lv-desktop-knob:clamp(80px,9vw,132px);margin-bottom:calc(var(--lv-desktop-knob) + 28px)}
+ .lv-music .lv-volume-knob{top:calc(100% + 17px);right:clamp(12px,2vw,24px);width:var(--lv-desktop-knob);transform:none}
+}
+
+/* Saturn also extends behind its real preceding jagged lightning wave. */
+#linkedin.lv-saturn-chapter{position:relative;z-index:3;overflow:visible}
+#linkedin .lv-linkedin-saturn{overflow:hidden}
