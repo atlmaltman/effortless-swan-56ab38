@@ -1490,3 +1490,25 @@ main>#snapchat+.luke-edge.edge-chaos{z-index:4!important}
 main>#linkedin+.luke-edge.edge-network{z-index:6!important}
 #portfolio.lv-marketing-poster{z-index:7!important}
 main>#portfolio+.luke-edge.edge-paint{z-index:8!important}
+
+
+/* Native autoplay sees the video itself, not an opacity-zero placeholder.
+   Its cover remains visible until the first frame and on source errors. */
+#socials .lv-ink-postcard .lv-postcard-video[src]{opacity:1}
+#socials .lv-ink-postcard .lv-video-error .lv-postcard-video{opacity:0!important}
+@media(max-width:760px) and (orientation:portrait){
+ /* A consistent single dialogue bubble on narrow phones too. */
+ #snapchat .fact-action{display:grid!important;grid-template-columns:clamp(60px,19vw,80px) minmax(0,1fr);column-gap:10px;align-items:center!important}
+ #snapchat .fact-action>.art-control{width:100%;max-width:100%;min-width:0}
+ #snapchat .fact-action .fact-copy.lv-snap-swap{width:100%;min-width:0}
+ #snapchat .lv-snap-prompt-card{width:100%;padding:11px 12px}
+ #snapchat .lv-snap-prompt-text{font-size:clamp(15px,4.4vw,19px);line-height:1.34}
+ #pets .lv-walking-paw{display:block!important;width:clamp(38px,11vw,56px);opacity:clamp(0,calc((var(--lv-pet-progress) - var(--paw-delay))*6),.56)}
+}
+@media(prefers-reduced-motion:reduce){#pets .lv-walking-paw{opacity:.42}}
+
+/* Keep the little postcard intro card within even a 320px phone. */
+@media(max-width:760px){
+ #socials #memories .lv-memories-head{min-width:0;max-width:100%}
+ #socials #memories .lv-memories-head p{box-sizing:border-box;width:fit-content;max-width:100%;min-width:0;white-space:normal;overflow-wrap:break-word}
+}

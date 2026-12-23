@@ -185,7 +185,7 @@
   });
  });
  const trail=document.createElement('div');trail.className='lv-pet-paw-trail';trail.setAttribute('aria-hidden','true');
- const tracks=[[3,23,-48],[12,18,-22],[22,30,5],[32,24,28],[42,43,12],[52,37,33],[62,55,20],[72,49,38],[82,66,15],[91,60,36],[97,78,14]];
+ const tracks=[[7,8,168],[18,15,191],[27,24,167],[37,32,188],[48,40,166],[56,49,188],[66,58,170],[76,67,191],[85,76,168],[94,85,187],[87,94,172]];
  tracks.forEach(([x,y,a],i)=>{
   const paw=document.createElementNS('http://www.w3.org/2000/svg','svg');paw.setAttribute('viewBox','0 0 28 28');paw.setAttribute('class','lv-walking-paw');paw.setAttribute('focusable','false');
   paw.style.setProperty('--paw-x',x+'%');paw.style.setProperty('--paw-y',y+'%');paw.style.setProperty('--paw-angle',a+'deg');paw.style.setProperty('--paw-delay',(.10+i*.065).toFixed(3));

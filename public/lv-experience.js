@@ -75,33 +75,50 @@ function stopVideoObservers(){
   playback.clear();
 }
 function syncPlayback(state,manual=false){
-  const {video,front,card}=state;
+  const {video,front}=state;
   const allowed=state.visible&&!document.hidden&&!front.hidden&&(!reduced.matches||state.manual)&&!state.paused;
-  if(!allowed){video.pause();return}
+  if(!allowed){video.autoplay=false;video.pause();return}
+  // Set the native muted-inline autoplay attributes before assigning the
+  // source. WebKit can start the clip itself once the visible card is ready.
+  video.defaultMuted=true;video.muted=true;video.playsInline=true;video.autoplay=true;
+  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');video.preload='auto';
   if(!video.getAttribute('src'))video.src=state.src;
-  video.muted=true;
-  video.play().catch(()=>{state.button.textContent='▶';state.button.setAttribute('aria-label','Play postcard video')});
+  if(state.pending&&!manual)return;
+  if(!video.paused&&!video.error)return;
+  if(video.error&&manual)video.load();
+  const attempt=video.play();
+  if(!attempt||typeof attempt.then!=='function')return;
+  state.pending=attempt;
+  attempt.then(()=>{state.blocked=false;state.photo.classList.remove('lv-video-error')}).catch(error=>{
+   if(error?.name==='NotAllowedError')state.blocked=true;
+   state.button.textContent='▶';state.button.hidden=false;state.button.setAttribute('aria-label','Play postcard video');
+  }).finally(()=>{if(state.pending===attempt)state.pending=null});
 }
 function registerVideo(m,card,front,photo,img){
   const video=el('video','lv-postcard-video');
-  video.poster=m.src;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='none';
-  video.setAttribute('playsinline','');video.setAttribute('muted','');video.setAttribute('aria-label',memoryAlt(m));
+  video.poster=m.src;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.autoplay=true;video.preload='metadata';
+  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('aria-label',memoryAlt(m));
   const button=el('button','lv-video-toggle','▶');button.type='button';button.setAttribute('aria-label','Play postcard video');
-  const state={video,front,card,button,src:m.videoSrc,visible:false,paused:false,manual:false};
-  video.addEventListener('playing',()=>{photo.classList.add('lv-video-playing');button.textContent='❚❚';button.setAttribute('aria-label','Pause postcard video')});
+  const state={video,front,card,photo,button,src:m.videoSrc,visible:false,paused:false,manual:false,blocked:false,pending:null};
+  video.addEventListener('playing',()=>{state.blocked=false;photo.classList.remove('lv-video-error');photo.classList.add('lv-video-playing');button.textContent='❚❚';button.setAttribute('aria-label','Pause postcard video')});
   video.addEventListener('pause',()=>{button.textContent='▶';button.setAttribute('aria-label','Play postcard video')});
-  video.addEventListener('error',()=>{photo.classList.remove('lv-video-playing');button.hidden=true});
-  button.addEventListener('click',e=>{e.stopPropagation();state.paused=!video.paused;if(state.paused)video.pause();else{state.manual=true;state.visible=true;syncPlayback(state,true)}});
+  video.addEventListener('canplay',()=>{if(state.visible&&video.paused&&!state.pending&&!state.blocked)syncPlayback(state)});
+  video.addEventListener('error',()=>{photo.classList.remove('lv-video-playing');photo.classList.add('lv-video-error');button.hidden=false});
+  button.addEventListener('click',e=>{e.stopPropagation();state.paused=!video.paused;if(state.paused){video.autoplay=false;video.pause()}else{state.manual=true;state.visible=true;state.blocked=false;syncPlayback(state,true)}});
   photo.append(video,button);playback.set(card,state);
   return state;
 }
 function watchVideos(){
   videoVisibility?.disconnect();
   if(!('IntersectionObserver' in window)){for(const state of playback.values()){state.visible=true;syncPlayback(state)}return}
-  videoVisibility=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){const state=playback.get(target);if(state){state.visible=isIntersecting;syncPlayback(state)}}},{threshold:.15});
+  videoVisibility=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){const state=playback.get(target);if(state){state.visible=isIntersecting;syncPlayback(state)}}},{threshold:[0,.03,.15]});
   for(const card of playback.keys())videoVisibility.observe(card);
 }
 document.addEventListener('visibilitychange',()=>playback.forEach(state=>syncPlayback(state)));
+addEventListener('pageshow',()=>playback.forEach(state=>syncPlayback(state)));
+// A browser that requires a genuine activation can retry silently on the
+// next touch of the page, only for a currently visible unpaused postcard.
+document.addEventListener('pointerup',()=>{for(const state of playback.values())if(state.blocked&&state.visible&&!state.paused&&!state.front.hidden){state.blocked=false;syncPlayback(state,true)}},{passive:true});
 reduced.addEventListener?.('change',()=>playback.forEach(state=>syncPlayback(state)));
 
 function watchPostcards(box){
