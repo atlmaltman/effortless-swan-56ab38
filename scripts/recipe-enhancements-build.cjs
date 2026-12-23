@@ -100,5 +100,18 @@ html = html.replace(/<\/head>/i, `<style id="lv-sunflower-styles">
 @keyframes lv-sunflower-float{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-4px) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.lv-sunflower-sticker{animation:none!important}}
 </style></head>`);
+// A small, privacy-friendly website-design invitation at the end of the Lukeverse.
+const designInvite = '<section class="lv-footer-design" aria-labelledby="lv-footer-design-title"><span class="lv-design-eyebrow">LOOKING FOR A WEBSITE?</span><h3 id="lv-footer-design-title">Want a little corner of the internet of your own? <em>Let’s build it.</em></h3><a class="lv-design-contact" href="https://lukealtman.netlify.app/">View my work &amp; get in touch</a></section>';
+const footerCredit = '<div class="tiny">The Lukeverse · Made with personality in Atlanta</div>';
+if (!html.includes(footerCredit)) throw new Error('Missing footer credit');
+html = html.replace(footerCredit, designInvite + footerCredit);
+html = html.replace(/<\/head>/i, `<style id="lv-footer-design-style">
+.footer .lv-footer-design{position:relative;display:grid;justify-items:center;gap:12px;width:min(100%,530px);box-sizing:border-box;margin:30px auto 22px;padding:24px clamp(16px,5vw,34px);border:1px solid #d6b9ee;border-radius:23px 20px 24px 18px;background:#29223f;color:#fff7e8;box-shadow:0 5px 0 #100d1b;text-align:center}
+.footer .lv-footer-design .lv-design-eyebrow{font:600 12px/1.3 'LV Pixel',ui-monospace,monospace;color:#ffda76;letter-spacing:.08em}
+.footer .lv-footer-design h3{font:700 clamp(23px,5.5vw,33px)/1.13 'LV Fraunces',Georgia,serif;margin:0;letter-spacing:-.035em;text-wrap:balance;color:#fff7e8}
+.footer .lv-footer-design h3 em{display:block;color:#e5b6ff;font-style:italic;margin-top:4px}
+.footer .lv-footer-design a.lv-design-contact{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;min-height:44px;margin:3px 0 0;padding:12px 19px;border:2px solid #ffda76;border-radius:999px;background:#ffda76;color:#26203a;font:600 clamp(15px,3.8vw,17px)/1.25 'LV Pixel',ui-monospace,monospace;text-decoration:none;white-space:normal;text-align:center;box-shadow:0 3px 0 #a38c46}
+.footer .lv-footer-design a.lv-design-contact:hover,.footer .lv-footer-design a.lv-design-contact:focus-visible{background:#ffe8ac;color:#26203a;outline:2px solid #fff7e8;outline-offset:3px}
+</style></head>`);
 fs.writeFileSync(file, addSplash(html, { preview: !isProduction }));
 console.log(`Injected ${scripts.length} scripts (${isProduction ? 'production' : 'preview'} build).`);
