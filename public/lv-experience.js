@@ -275,17 +275,18 @@ function getSpotifyAPI(){
 let activeSpotifyController=null;
 function connectSpotifyKnob(player,frame,sp,knob){
  player.dataset.lvControllerState='loading';
- let controller=null,ready=false,playing=false,attempt=0,feedbackTimer=0;
- const stage=knob.closest('.lv-vinyl-stage'),rotating=stage?.querySelector('.lv-vinyl-rotating');
- // Individual rotation composes with the existing scroll and drag transform.
+ let controller=null,ready=false,playing=false,attempt=0,feedbackTimer=0,commandPending=false;
+ const stage=knob.closest('.lv-vinyl-stage'),motor=stage?.querySelector('.lv-vinyl-motor');
+ // Motor lives on a separate layer from the scroll and scrub transform.
  // At a real 33 1/3 RPM a complete revolution takes 1.8 seconds.
  let recordMotion=null;
  function syncRecord(){
-  if(!stage||!rotating)return;
+  if(!stage||!motor)return;
   const moving=playing&&!reduced.matches&&stage.isConnected;
-  stage.dataset.lvRecordPlaying=String(moving);
-  if(moving&&typeof rotating.animate==='function'){
-   if(!recordMotion)recordMotion=rotating.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:1800,iterations:Infinity,easing:'linear',fill:'both'});
+  const next=String(moving);
+  if(stage.dataset.lvRecordPlaying!==next){stage.dataset.lvRecordPlaying=next;dispatchEvent(new Event('lv:record-state'))}
+  if(moving&&typeof motor.animate==='function'){
+   if(!recordMotion)recordMotion=motor.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity,easing:'linear',fill:'both'});
    else if(recordMotion.playState!=='running')recordMotion.play();
   }else recordMotion?.pause();
  }
@@ -294,17 +295,19 @@ function connectSpotifyKnob(player,frame,sp,knob){
  new MutationObserver((_,observer)=>{if(!stage?.isConnected){recordMotion?.cancel();reduced.removeEventListener?.('change',motionPreference);observer.disconnect()}}).observe(stage?.parentElement||player,{childList:true});
  const status=el('p','lv-spotify-status');status.setAttribute('role','status');status.hidden=true;player.append(status);
  knob.setAttribute('aria-label','Turn it up! Play or pause Spotify');knob.setAttribute('aria-pressed','false');
- function fallback(copy){status.textContent=copy;status.hidden=false;player.scrollIntoView({behavior:'smooth',block:'center'})}
+ function fallback(copy){status.textContent=copy;status.hidden=false;}
  function state(on){
+  if(playing!==on){commandPending=false;clearTimeout(feedbackTimer)}
   playing=on;knob.setAttribute('aria-pressed',String(on));knob.setAttribute('aria-label',on?'Pause Spotify':'Turn it up! Play Spotify');
-  if(on){status.hidden=true;clearTimeout(feedbackTimer)}
+  if(on&&!commandPending){status.hidden=true;clearTimeout(feedbackTimer)}
   syncRecord();
  }
  knob.addEventListener('click',()=>{
   if(!ready||!controller){fallback('Tap the play button in Spotify.');return}
+  if(commandPending)return;commandPending=true;
   const wasPlaying=playing,serial=++attempt;clearTimeout(feedbackTimer);status.hidden=true;
-  try{controller.togglePlay()}catch{fallback('Tap the play button in Spotify.');return}
-  feedbackTimer=setTimeout(()=>{if(serial===attempt&&playing===wasPlaying)fallback('Use the play or pause button in Spotify.')},2300);
+  try{controller.togglePlay()}catch{commandPending=false;fallback('Tap the play button in Spotify.');return}
+  feedbackTimer=setTimeout(()=>{commandPending=false;if(serial===attempt&&playing===wasPlaying)fallback('Use the play or pause button in Spotify.')},3000);
  });
  getSpotifyAPI().then(api=>{
   if(!player.isConnected)return;
@@ -328,7 +331,8 @@ function connectSpotifyKnob(player,frame,sp,knob){
      if(typeof e?.data?.isPaused==='boolean'){
       const {position,duration}=e.data;
       const ended=Number.isFinite(position)&&Number.isFinite(duration)&&duration>0&&position>=duration;
-      const on=!e.data.isPaused&&!e.data.isBuffering&&!ended;
+      if(e.data.isBuffering&&!e.data.isPaused&&!ended)return;
+      const on=!e.data.isPaused&&!ended;
       if(on!==playing)clearTimeout(feedbackTimer);state(on);
      }
     });
@@ -341,7 +345,7 @@ function volumeKnob(){
  const numbers=Array.from({length:11},(_,i)=>{const a=-135+i*27;return '<g transform="rotate('+a+' 120 120)"><path d="M120 47V54" stroke="#d7dce0" stroke-width="2.7" stroke-linecap="round"/><text x="120" y="67" text-anchor="middle" fill="#e4e5e7" font-size="10" font-weight="700">'+i+'</text></g>'}).join('');
  const letters=[...'TURN IT UP!'].map((letter,i)=>letter===' '?'':'<g transform="rotate('+(-72+i*14.4)+' 120 120)"><text class="lv-volume-letter" style="--letter-delay:'+(i*.073).toFixed(3)+'" x="120" y="29" text-anchor="middle">'+letter+'</text></g>').join('');
  button.innerHTML='<svg viewBox="0 0 240 240" focusable="false" aria-hidden="true"><defs><radialGradient id="lv-volume-ring" cx=".37" cy=".28" r=".76"><stop stop-color="#626771"/><stop offset=".38" stop-color="#23262a"/><stop offset=".74" stop-color="#101215"/><stop offset="1" stop-color="#050607"/></radialGradient><radialGradient id="lv-volume-metal"><stop stop-color="#e5e6e7"/><stop offset=".45" stop-color="#b4b7bb"/><stop offset=".83" stop-color="#e8e9eb"/><stop offset="1" stop-color="#676a70"/></radialGradient><linearGradient id="lv-volume-shine" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#42464d" stop-opacity=".55"/></linearGradient></defs><g fill="none" transform="translate(0 8)"><circle cx="120" cy="120" r="75" fill="#27282d" stroke="#0007" stroke-width="2"/><circle cx="120" cy="117" r="74" fill="url(#lv-volume-ring)" stroke="#555b60" stroke-width="1.25"/><circle cx="120" cy="117" r="68" stroke="#ffffff29"/><g transform="translate(0 -3)">'+numbers+'</g><g class="lv-volume-rotor"><g class="lv-volume-tap-spin"><circle cx="120" cy="117" r="48" fill="#08090b" stroke="#101010" stroke-width="2"/><circle cx="120" cy="117" r="44" fill="url(#lv-volume-metal)" stroke="#90969b" stroke-width="1.4"/><circle cx="120" cy="117" r="41" stroke="#f4f4f45f" stroke-width="1"/><path d="M120 117L82 96A44 44 0 0 1 140 78Z M120 117L158 139A44 44 0 0 1 100 156Z" fill="url(#lv-volume-shine)"/><circle cx="120" cy="117" r="31" stroke="#ffffff22" stroke-width=".8"/><path d="M120 78v9" stroke="#262a30" stroke-width="4" stroke-linecap="round"/><text x="120" y="121" text-anchor="middle" fill="#22262c" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing=".6">VOLUME</text></g></g></g>'+letters+'</svg>';
- button.addEventListener('click',()=>{const spin=button.querySelector('.lv-volume-tap-spin');if(!spin)return;spin.getAnimations?.().forEach(a=>a.cancel());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;spin.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:720,easing:'cubic-bezier(.18,.78,.24,1)'})});
+ button.addEventListener('click',()=>{const spin=button.querySelector('.lv-volume-tap-spin');if(!spin)return;spin.getAnimations?.().forEach(a=>a.cancel());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;spin.animate([{transform:'rotate(0deg)'},{transform:'rotate(22deg)',offset:.45},{transform:'rotate(0deg)'}],{duration:350,easing:'ease-in-out'})});
  return button;
 }
 function vinylRecord(message=""){
@@ -351,7 +355,7 @@ function vinylRecord(message=""){
  record.src='/lv-vinyl-photo.webp';record.alt='Blue vinyl record with a yellow Lukeverse Records label';record.decoding='async';record.loading='eager';record.fetchPriority='low';
  const rotating=el("div","lv-vinyl-rotating");rotating.append(record);
  if(message){const label=el("div","lv-vinyl-custom-label");label.append(el("span","lv-vinyl-label-brand","LUKEVERSE RECORDS"),el("strong","lv-vinyl-label-message",message),el("span","lv-vinyl-label-rpm","SIDE A · 33⅓ RPM"));label.dataset.length=message.length>42?"long":message.length>22?"medium":"short";rotating.append(label);record.alt="Blue vinyl record";}
- platter.append(rotating);deck.append(platter);
+ const motor=el('div','lv-vinyl-motor');motor.style.cssText='width:100%;height:100%;transform-origin:50% 50%';motor.append(rotating);platter.append(motor);deck.append(platter);
  // Drag the actual circular platter. Spotify stays independent.
  platter.tabIndex=0;platter.setAttribute('role','button');platter.setAttribute('aria-label','Scrub the record by dragging or using the arrow keys');
  record.draggable=false;
@@ -359,17 +363,17 @@ function vinylRecord(message=""){
  const angle=e=>{const r=platter.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
  function spin(delta){offset=(offset+delta)%360;stage.style.setProperty('--lv-record-scrub',offset.toFixed(2)+'deg')}
  platter.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0)return;
+  if(stage.dataset.lvRecordPlaying==='true'||!e.isPrimary||e.button!==0)return;
   grip={id:e.pointerId,angle:angle(e)};platter.setPointerCapture(e.pointerId);platter.classList.add('lv-record-grabbed');
   if(e.pointerType==='mouse')e.preventDefault();
  });
  platter.addEventListener('pointermove',e=>{
-  if(grip?.id!==e.pointerId)return;
+  if(stage.dataset.lvRecordPlaying==='true'||grip?.id!==e.pointerId)return;
   const next=angle(e),delta=((next-grip.angle+540)%360)-180;grip.angle=next;spin(delta);
  });
  const release=e=>{if(grip?.id===e.pointerId){grip=null;platter.classList.remove('lv-record-grabbed')}};
  platter.addEventListener('pointerup',release);platter.addEventListener('pointercancel',release);platter.addEventListener('lostpointercapture',release);
- platter.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();spin(e.key==='ArrowLeft'?-24:24)}});
+ platter.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();if(stage.dataset.lvRecordPlaying!=='true')spin(e.key==='ArrowLeft'?-24:24)}});
  const arm=el('img','lv-vinyl-arm');arm.src='/lv-tonearm-photo.webp';arm.alt='';arm.setAttribute('aria-hidden','true');arm.loading='eager';arm.fetchPriority='low';deck.append(arm);stage.append(deck,volumeKnob());
  return stage;
 }

@@ -106,18 +106,36 @@
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('pageshow',queue);reduced.addEventListener?.('change',queue);queue();
 })();
-/* Spin only the record (not the needle/player) when the visitor scrolls. */
+/* Scroll drives the platter only while Spotify is stopped. Keep the
+   previous angle on each handoff, so scrolling never fights the motor. */
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let frame=0;
+ const baselines=new WeakMap();
+ const write=(node,key,value)=>{if(node&&node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value)};
  function paint(){frame=0;const stage=document.querySelector('.lv-vinyl-stage');if(!stage)return;
   const r=stage.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));
-  const next=reduced.matches?'0deg':(p*540).toFixed(1)+'deg';if(stage.style.getPropertyValue('--lv-record-spin')!==next)stage.style.setProperty('--lv-record-spin',next);
-  const knob=stage.querySelector('.lv-volume-knob');if(knob){const kr=knob.getBoundingClientRect();const v=reduced.matches?1:Math.max(0,Math.min(1,(innerHeight-kr.top)/Math.max(120,innerHeight*.62)));
-   const progress=v.toFixed(3);if(knob.style.getPropertyValue('--lv-volume-progress')!==progress){knob.style.setProperty('--lv-volume-progress',progress);knob.style.setProperty('--lv-volume-spin',(-135+270*v).toFixed(1)+'deg')}
+  const raw=reduced.matches?0:p*540,playing=stage.dataset.lvRecordPlaying==='true';
+  const knob=stage.querySelector('.lv-volume-knob'),kr=knob?.getBoundingClientRect();
+  const progress=reduced.matches?1:kr?Math.max(0,Math.min(1,(innerHeight-kr.top)/Math.max(120,innerHeight*.62))):0;
+  const knobRaw=-135+270*progress;
+  const last=baselines.get(stage);
+  if(!last){
+   write(stage,'--lv-record-spin',raw.toFixed(1)+'deg');
+   write(knob,'--lv-volume-spin',knobRaw.toFixed(1)+'deg');
+  }else if(!playing&&!last.playing){
+   const angle=(parseFloat(stage.style.getPropertyValue('--lv-record-spin'))||0)+raw-last.raw;
+   write(stage,'--lv-record-spin',angle.toFixed(1)+'deg');
+   if(knob){
+    const old=parseFloat(knob.style.getPropertyValue('--lv-volume-spin'));
+    const angle=Math.max(-135,Math.min(135,(Number.isFinite(old)?old:knobRaw)+knobRaw-last.knobRaw));
+    write(knob,'--lv-volume-spin',angle.toFixed(1)+'deg');
+   }
   }
+  if(!playing)write(knob,'--lv-volume-progress',progress.toFixed(3));
+  baselines.set(stage,{raw,knobRaw,playing});
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
- addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('lv:content',queue);reduced.addEventListener?.('change',queue);queue();
+ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('lv:content',queue);addEventListener('lv:record-state',queue);reduced.addEventListener?.('change',queue);queue();
 })();
 
 
