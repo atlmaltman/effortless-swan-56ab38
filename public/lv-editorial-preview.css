@@ -1482,3 +1482,11 @@ main>#facebook+.luke-edge.edge-ocean{margin-bottom:-5px!important}
 /* Saturn also extends behind its real preceding jagged lightning wave. */
 #linkedin.lv-saturn-chapter{position:relative;z-index:3;overflow:visible}
 #linkedin .lv-linkedin-saturn{overflow:hidden}
+
+/* Keep the original illustrated dividers above the outgoing chapter and
+   below the incoming clipped artwork. The divider is never replaced. */
+main>#snapchat+.luke-edge.edge-chaos{z-index:4!important}
+#linkedin.lv-saturn-chapter{z-index:5!important}
+main>#linkedin+.luke-edge.edge-network{z-index:6!important}
+#portfolio.lv-marketing-poster{z-index:7!important}
+main>#portfolio+.luke-edge.edge-paint{z-index:8!important}
