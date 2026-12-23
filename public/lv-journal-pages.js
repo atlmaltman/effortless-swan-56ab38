@@ -29,8 +29,12 @@ function preparePreview(post){
     const summary=details.querySelector('summary'),recipe=post.querySelector('.journal-content > .jr-jump'),href=link.href;
     const read=make('a','lv-read-article',summary?.textContent?.includes('recipe')?'Read story & recipe':'Read the story');
     read.href=href;read.addEventListener('click',()=>{try{sessionStorage.setItem('lv-journal-return',new URL(href).pathname)}catch{}});
-    details.replaceWith(read);link.remove();
-    if(recipe){const jump=make('a','jr-jump lv-recipe-article','Jump to recipe');jump.href=href+'#recipe';recipe.replaceWith(jump)}
+    if(recipe){
+      const actions=make('div','lv-journal-reading-actions');
+      const jump=make('a','jr-jump lv-recipe-article','Jump to recipe');jump.href=href+'#recipe';
+      actions.append(read,jump);details.replaceWith(actions);recipe.remove();
+    }else details.replaceWith(read);
+    link.remove();
   }
 }
 
