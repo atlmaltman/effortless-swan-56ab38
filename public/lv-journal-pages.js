@@ -22,7 +22,7 @@ const corner=make('span','lv-journal-corner-lift');corner.setAttribute('aria-hid
 if(notebook&&'IntersectionObserver'in window){new IntersectionObserver(entries=>notebook.classList.toggle('lv-corner-visible',entries.some(e=>e.isIntersecting)),{threshold:.12}).observe(notebook)}else notebook?.classList.add('lv-corner-visible');
 function preparePreview(post){
   const img=post.querySelector(':scope > .journal-cover');
-  if(img){const mount=make('div','lv-journal-photo');img.before(mount);mount.append(img)}
+  if(img){const mount=make('div','lv-journal-photo');mount.dataset.coverStyle=['polaroid','taped','plain'].includes(img.dataset.coverStyle)?img.dataset.coverStyle:'polaroid';img.before(mount);mount.append(img)}
   // Keep sharing and the real article URL; the homepage is now only a short index page.
   const link=post.querySelector('.journal-share-direct'),details=post.querySelector('.journal-content > details');
   if(link&&details){

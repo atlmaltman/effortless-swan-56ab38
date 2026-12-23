@@ -169,6 +169,8 @@ function renderMemories(){
     card.addEventListener('click',async ()=>{
       if(turning)return;
       const toPhoto=front.hidden,keepFocus=document.activeElement===flip;
+      // An interaction permanently completes the entrance reveal. Never fade it in again.
+      card.classList.add('lv-ink-turned');
       if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof card.animate!=='function'){
         showSide(toPhoto,keepFocus);return;
       }
@@ -178,15 +180,15 @@ function renderMemories(){
       const direction=Math.random()<.5?-1:1;
       card.dataset.lastFlipDirection=direction<0?'left':'right';
       card.classList.add('lv-whole-card-turning');
-      const flat={transform:'perspective(950px) rotateY(0deg)'};
-      const onEdge={transform:'perspective(950px) rotateY('+90*direction+'deg)'};
-      const fromEdge={transform:'perspective(950px) rotateY('+ -90*direction+'deg)'};
+      const tilt=getComputedStyle(card).getPropertyValue('--ink-tilt').trim()||'0deg';
+      const angled=y=>({transform:'perspective(950px) rotateZ('+tilt+') rotateY('+y+'deg)'});
+      const flat=angled(0),onEdge=angled(90*direction),fromEdge=angled(-90*direction);
       let a,b;
       try{
         a=card.animate([flat,onEdge],{duration:240,easing:'cubic-bezier(.42,.08,.78,.5)',fill:'forwards'});
         await a.finished;
         showSide(toPhoto,keepFocus);
-        b=card.animate([fromEdge,{transform:'perspective(950px) rotateY('+7*direction+'deg)',offset:.78},flat],{duration:300,easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
+        b=card.animate([fromEdge,{...angled(7*direction),offset:.78},flat],{duration:300,easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
         a.cancel();await b.finished;
       }catch{showSide(toPhoto,keepFocus)}
       finally{a?.cancel();b?.cancel();card.classList.remove('lv-whole-card-turning');turning=false}

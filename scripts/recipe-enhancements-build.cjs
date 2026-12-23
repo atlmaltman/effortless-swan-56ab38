@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const addSplash = require('./lukeverse-boot.cjs');
 const file = 'public/index.html';
 let html = require('./howdy-greeting-build.cjs')(fs.readFileSync(file, 'utf8'));
+html = require('./journal-cover-style-build.cjs')(html);
 if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
 
 // Netlify sets CONTEXT to production / deploy-preview / branch-deploy / dev.

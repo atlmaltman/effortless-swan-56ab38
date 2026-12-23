@@ -874,3 +874,27 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 #socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] .lv-pc-surfaces{width:100%;height:100%;min-width:0;min-height:0;border-radius:2px;overflow:hidden}
 #socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] :is(.lv-pc-front,.lv-pc-back){box-sizing:border-box;width:100%;height:100%;min-height:0;background:#fff9ea}
 #socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] .lv-pc-front{padding:calc(var(--lv-frame-inset) - var(--airmail-trim)) calc(var(--lv-frame-inset) - var(--airmail-trim)) 0}
+
+/* Safari can resolve a percentage-height grid item against the card's outer
+   aspect-ratio box. Explicitly pin the two faces inside the trim instead. */
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"]{
+ overflow:hidden;box-shadow:4px 7px 0 #7a4b6337,0 12px 20px #562d4f1c;
+}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] > .lv-pc-surfaces{
+ position:absolute;inset:var(--airmail-trim);width:auto;height:auto;margin:0;
+ box-sizing:border-box;overflow:hidden;box-shadow:none;border:1px solid #332e36;border-radius:2px;
+}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] > .lv-pc-surfaces > :is(.lv-pc-front,.lv-pc-back){
+ position:absolute;inset:0;width:auto;height:auto;max-height:100%;margin:0;overflow:hidden;
+}
+#socials .lv-real-postcard.lv-ink-postcard{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ #socials .lv-ink-postcard.lv-ink-turned:not(.lv-whole-card-turning){
+  opacity:1;animation:lv-mail-drift 7.2s ease-in-out infinite;animation-delay:0s
+ }
+ #socials .lv-ink-postcard.lv-ink-turned:is(:focus-within,.lv-ink-offscreen){animation-play-state:paused}
+ #socials .lv-ink-postcard.lv-ink-turned.lv-whole-card-turning{opacity:1;animation:none!important}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #socials .lv-ink-postcard.lv-ink-turned:hover{animation-play-state:paused}
+}
