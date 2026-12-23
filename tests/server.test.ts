@@ -67,3 +67,28 @@ test("memory fields and image sniffing", () => {
   assert.equal(sniffImage(new TextEncoder().encode("RIFF1234WEBPVP8 ")), "image/webp");
   assert.equal(sniffImage(new TextEncoder().encode("<svg onload=alert(1)>")), null);
 });
+
+import { MAX_VIDEO_BYTES, VIDEO_CHUNK_BYTES, sniffVideo, isVideoType, videoParts, validUploadId, videoRange } from "../lib/content.ts";
+test("video size, type, and chunk validation", ()=>{
+  const mp4=new Uint8Array(32);mp4.set(new TextEncoder().encode("ftypisom"),4);
+  assert.equal(sniffVideo(mp4),"video/mp4");
+  mp4.set(new TextEncoder().encode("qt  "),8);
+  assert.equal(sniffVideo(mp4),"video/quicktime");
+  const webm=new Uint8Array(20);webm.set([0x1a,0x45,0xdf,0xa3]);
+  assert.equal(sniffVideo(webm),"video/webm");
+  assert.equal(sniffVideo(new TextEncoder().encode("<html><script>hello")),null);
+  assert.equal(isVideoType("text/html"),false);
+  assert.deepEqual(videoParts(VIDEO_CHUNK_BYTES+12),[VIDEO_CHUNK_BYTES,12]);
+  assert.equal(videoParts(MAX_VIDEO_BYTES).length,4);
+  assert.throws(()=>videoParts(MAX_VIDEO_BYTES+1));
+  assert.equal(validUploadId("../x"),false);
+  assert.equal(validUploadId("12345678-1234-4234-9234-123456789abc"),true);
+});
+test("video byte ranges and Safari media probe",()=>{
+  assert.deepEqual(videoRange(null,100),{start:0,end:99,partial:false});
+  assert.deepEqual(videoRange("bytes=0-1",100),{start:0,end:1,partial:true});
+  assert.deepEqual(videoRange("bytes=4-",100),{start:4,end:99,partial:true});
+  assert.deepEqual(videoRange("bytes=-12",100),{start:88,end:99,partial:true});
+  assert.deepEqual(videoRange("bytes=10-500",100),{start:10,end:99,partial:true});
+  for(const bad of ["bytes=100-","bytes=12-1","bytes=0-1,4-5","bytes=-0","bytes=-","garbage"])assert.equal(videoRange(bad,100),null);
+});

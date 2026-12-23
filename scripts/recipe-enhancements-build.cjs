@@ -8,9 +8,9 @@ if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
 // Netlify sets CONTEXT to production / deploy-preview / branch-deploy / dev.
 // The time-travel preview controls are only ever shipped outside production.
 const isProduction = process.env.CONTEXT === 'production';
-const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js'];
+const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js', '/lv-journal-pages.js'];
 if (!isProduction) scripts.push('/lv-preview-controls.js');
-for (const src of [...scripts, '/lv-enhancements.css']) {
+for (const src of [...scripts, '/lv-enhancements.css', '/lv-notebook.css']) {
   if (!fs.existsSync('public' + src)) throw new Error('Missing required asset: ' + src);
 }
 if (isProduction && fs.existsSync('public/lv-preview-controls.js')) fs.rmSync('public/lv-preview-controls.js');
@@ -25,6 +25,8 @@ html = html.replace(/(<meta content=")[^"]*(" property="og:image:alt"\/?>)/,(_,a
 const fingerprint = (src) => src + '?v=' +
   createHash('sha256').update(fs.readFileSync('public' + src)).digest('hex').slice(0, 12);
 html = html.replace(/href="\/lv-enhancements\.css(?:\?v=[^"]+)?"/, 'href="' + fingerprint('/lv-enhancements.css') + '"');
+html = html.replace(/<link rel="stylesheet" href="\/lv-notebook\.css(?:\?v=[^"]+)?">/g,'');
+html = html.replace(/<\/head>/i,'<link rel="stylesheet" href="'+fingerprint('/lv-notebook.css')+'"></head>');
 html = html.replace('<script>window.LV_PREVIEW=true</script>', '');
 const controlled = [...scripts, '/lv-preview-controls.js'];
 for (const src of new Set(controlled)) {

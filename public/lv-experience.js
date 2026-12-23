@@ -37,8 +37,73 @@ function layoutInstagram(){
   actions.append(cta,handle);section.append(actions,facts);
 }
 
+const STAMPS={
+  peach:{label:'19-cent Lukeverse stamp: a South Georgia peach in orbit, with Elmo’s paw and Skylar’s whiskers',html:'<span class="lv-stamp-top">SOUTH GEORGIA</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><path fill="#271940" d="M0 0h70v58H0z"/><path d="M8 34C13 24 50 14 61 19s-4 16-25 23S3 44 8 34Z" fill="none" stroke="#efbb80" stroke-width="1.1"/><path d="M35 20c-7-8-18-4-19 6-2 12 11 23 18 22 6-1 22-10 21-21-1-11-14-14-20-7Z" fill="#ffab77"/><path d="M35 20c-4 3-5 11-4 18" fill="none" stroke="#c66a69" stroke-width="1.5" stroke-linecap="round"/><path d="M34 19c1-9 8-13 17-11-3 7-8 10-17 11Z" fill="#92c994"/><path d="M8 34c-5 10 7 15 28 8s36-18 25-23" fill="none" stroke="#ffdc9d" stroke-width="1.6"/><g fill="#fff0c6"><path d="M9 7v10m-5-5h10" stroke="#fff0c6"/><path d="M60 8v8m-4-4h8M56 47v6m-3-3h6" stroke="#fff0c6"/><path d="M12 45c-2 2-4 4-2 5s2-1 4-1 2 2 4 1-1-4-3-5c-1-1-2-1-3 0Z"/><circle cx="9" cy="43" r="1.1"/><circle cx="12" cy="41.5" r="1.1"/><circle cx="15" cy="41.5" r="1.1"/><circle cx="18" cy="43" r="1.1"/><path d="m61 35 5-2m-5 4 6 1m-10-3-5-2m5 4-6 1" stroke="#fff0c6" stroke-linecap="round"/><path d="m57 35 4 0-2 2Z"/></g></svg><span class="lv-stamp-bottom"><b>19¢</b> LUKEVERSE</span>'},
+  celestial:{label:'19-cent Lukeverse stamp: a crescent moon and stars',html:'<span class="lv-stamp-top">THE LUKEVERSE</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#25214a"/><circle cx="35" cy="29" r="17" fill="#f7d38d"/><circle cx="44" cy="22" r="17" fill="#25214a"/><g fill="#ffebbb"><path d="M13 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM57 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM50 7l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><circle cx="10" cy="44" r="1.6"/><circle cx="29" cy="9" r="1.3"/><circle cx="48" cy="48" r="1.3"/></g><path d="M7 47Q35 30 64 15" fill="none" stroke="#bcb6ff" stroke-width="1.3" stroke-dasharray="2 3"/></svg><span class="lv-stamp-bottom"><b>19¢</b> STAR MAIL</span>'},
+  pets:{label:'19-cent Lukeverse stamp: Elmo and Skylar, paw prints and whiskers',html:'<span class="lv-stamp-top">SPECIAL DELIVERY</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#f5dfce"/><g fill="#986846"><circle cx="13" cy="16" r="4"/><circle cx="23" cy="11" r="4"/><circle cx="33" cy="16" r="4"/><circle cx="38" cy="24" r="3.5"/><path d="M20 28C13 24 9 38 15 42q7 5 14-2 9 2 10-4c2-7-5-15-10-12z"/></g><path d="M38 28l-1-13 11 8 10-8 1 13q7 3 6 12c-1 8-22 12-27 3-4-7-4-11 0-15z" fill="#66516b"/><g fill="#fff5e8"><circle cx="45" cy="33" r="1.6"/><circle cx="57" cy="33" r="1.6"/><path d="M49 37h4l-2 3z"/></g><path d="M44 38l-10-2m10 5-10 2m24-5 9-2m-9 5 9 2" stroke="#fff5e8" fill="none" stroke-width="1.1"/></svg><span class="lv-stamp-bottom"><b>19¢</b> ELMO + SKYLAR</span>'},
+  christmas:{label:'19-cent holiday stamp: a Christmas tree and golden stars',html:'<span class="lv-stamp-top">MERRY MAIL</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#183b32"/><path d="M34 6l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#f8ce73"/><path d="M34 16l-17 18h8L13 46h44L45 34h7z" fill="#599b70"/><path d="M31 45h8v8h-8z" fill="#d79b70"/><g fill="#ed667d"><circle cx="28" cy="32" r="3"/><circle cx="44" cy="42" r="3"/><circle cx="23" cy="43" r="3"/></g><g fill="#fff1cd"><circle cx="9" cy="12" r="1.6"/><circle cx="59" cy="24" r="1.5"/><circle cx="12" cy="49" r="1.5"/></g></svg><span class="lv-stamp-bottom"><b>19¢</b> HAPPY HOLIDAYS</span>'},
+  birthday:{label:'19-cent birthday stamp: birthday cake, candles and confetti',html:'<span class="lv-stamp-top">BIRTHDAY MAIL</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#e8b1c5"/><rect x="15" y="29" width="40" height="19" rx="5" fill="#f9ebd8"/><path d="M15 33q5 8 10 0q5 8 10 0q5 8 10 0q5 8 10 0" fill="none" stroke="#a94d7d" stroke-width="3"/><path d="M23 28v-12m12 12V13m12 15V16" stroke="#765a9a" stroke-width="3"/><g fill="#f7d36d"><ellipse cx="23" cy="12" rx="2.3" ry="4"/><ellipse cx="35" cy="9" rx="2.3" ry="4"/><ellipse cx="47" cy="12" rx="2.3" ry="4"/></g><path d="M5 19l5 3m47-10 5-3M7 42l4-4m49 3 5 3" stroke="#a94d7d" stroke-width="2"/></svg><span class="lv-stamp-bottom"><b>19¢</b> MAKE A WISH</span>'},
+  pride:{label:'19-cent Pride stamp: a colorful rainbow heart',html:'<span class="lv-stamp-top">LOVE IS LOVE</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><defs><clipPath id="lv-heart-stamp"><path d="M35 49C15 34 7 27 11 16s18-11 24 1c7-12 21-12 25-1s-4 18-25 33z"/></clipPath></defs><rect width="70" height="58" fill="#fff5da"/><g clip-path="url(#lv-heart-stamp)"><path d="M0 5h70v9H0z" fill="#df4053"/><path d="M0 14h70v9H0z" fill="#f68b35"/><path d="M0 23h70v9H0z" fill="#f8c945"/><path d="M0 32h70v8H0z" fill="#3c9b69"/><path d="M0 40h70v8H0z" fill="#4288ca"/><path d="M0 48h70v10H0z" fill="#8e5bb4"/></g><path d="M35 49C15 34 7 27 11 16s18-11 24 1c7-12 21-12 25-1s-4 18-25 33z" fill="none" stroke="#b64d7a" stroke-width="1.2"/></svg><span class="lv-stamp-bottom"><b>19¢</b> LOVE MAIL</span>'},
+  adventure:{label:'19-cent adventure stamp: winding road and mountain sunrise',html:'<span class="lv-stamp-top">THE SCENIC ROUTE</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#bad3dc"/><circle cx="53" cy="17" r="10" fill="#efae60"/><path d="M0 34 19 11 39 37 54 22 70 40v18H0" fill="#4d786a"/><path d="m12 20 7-9 8 10-9-3z" fill="#fff7e4"/><path d="M0 48Q20 30 38 45T70 42v16H0" fill="#84aa72"/><path d="M32 58q19-11 8-15l-2-2q15 4 10 10l-7 7z" fill="#f7d3a1"/></svg><span class="lv-stamp-bottom"><b>19¢</b> THE JOURNEY</span>'}
+};
+// Original pet portraits, drawn from the actual photos in the supporting-cast section.
+// Elmo's scruffy black coat, pink tongue and collar; Skylar's ivory fur, green eyes and pink ears.
+const elmoPortrait=`<g stroke-linecap="round" stroke-linejoin="round"><path d="M16 53q-3-14 8-19L43 34q14 6 12 19z" fill="#28272b" stroke="#16151a" stroke-width=".7"/><path d="M15 18q-1-9 11-13l5-2 2 3 6-3 3 3 7 1 4 6 4 10-2 15-7 3-3-6-24 2-4 6-5-5-2-10z" fill="#27272b" stroke="#17171b" stroke-width=".6"/><path d="M22 12q-10 0-10 17l4 10 5-6m26-21q11 3 11 17l-3 10-7-6" fill="#1a191d" stroke="#4b484c" stroke-width=".9"/><path d="M22 14q5-7 12-6m9 1q6 3 8 10M19 18l-3 9m6-5-3 11m32-13 3 13m-23-22-5 7m15-6 5 7m-5 19 5 7m-23-6-4 11m30-9 4 10" fill="none" stroke="#666268" stroke-width=".65" opacity=".85"/><path d="M24 20q4-4 8 0m7 0q5-4 9 0" fill="none" stroke="#898080" stroke-width=".7"/><ellipse cx="28" cy="22" rx="3.2" ry="2.5" fill="#30231b"/><ellipse cx="44" cy="22" rx="3.2" ry="2.5" fill="#30231b"/><circle cx="28" cy="22" r="1.7" fill="#09090a"/><circle cx="44" cy="22" r="1.7" fill="#09090a"/><circle cx="27" cy="21" r=".8" fill="#f4e7ce"/><circle cx="43" cy="21" r=".8" fill="#f4e7ce"/><path d="M25 26q10-6 20 0l2 9-10 7-13-6z" fill="#343236"/><path d="M29 28q1-5 7-5t7 5q-1 4-7 5-6-1-7-5z" fill="#111115"/><path d="M31 26q5-2 9 0" stroke="#77737a" fill="none" stroke-width="1"/><path d="M28 35q8 6 17 0l-3 9-6 2-7-5z" fill="#121216"/><path d="M32 39q4-3 8 0l1 7q-1 5-5 5-5 0-5-5z" fill="#d88c9a" stroke="#9c596a" stroke-width=".5"/><path d="M36 42v6" stroke="#ac657a" stroke-width=".6"/><path d="M22 43q13 7 28-1" fill="none" stroke="#896b4c" stroke-width="3"/><path d="M22 43q13 7 28-1" fill="none" stroke="#d9bd84" stroke-width=".7" stroke-dasharray="1 2"/><path d="M34 48q-1 4 3 4t4-4" stroke="#c8c5b7" stroke-width="1.5" fill="none"/><path d="M24 28l-4 4m6 2-4 3m22-9 4 4m-4 3 4 3" stroke="#777279" stroke-width=".6" fill="none"/></g>`;
+const skylarPortrait=`<g stroke-linejoin="round" stroke-linecap="round"><path d="M12 53q-3-13 6-20l32-2q11 8 10 22z" fill="#e8e2d0" stroke="#b7a98f" stroke-width=".8"/><path d="M20 23L19 5q1-3 4-1l12 13 12 1L57 7q4-2 4 2l-3 22q0 16-18 20-18 2-23-12-3-8 3-16z" fill="#f7efda" stroke="#b4a58e" stroke-width=".9"/><path d="M22 8l2 15 9-5zM49 20l9-10-3 15z" fill="#dfac9d" stroke="#ae8d81" stroke-width=".6"/><path d="M25 22q5-5 12-3m5 0q7-2 11 4M18 32l4 6m29-15 5 8m-6 14 5 5M21 43l-4 6m10-2-2 5m18-3 3 4" stroke="#c9b9a1" fill="none" stroke-width=".7"/><path d="M23 28q5-4 11 0-5 5-11 0zM40 28q6-4 12 1-6 5-12-1z" fill="#9aa874" stroke="#615f47" stroke-width=".8"/><ellipse cx="29" cy="28.4" rx="1.4" ry="2.4" fill="#282c20"/><ellipse cx="46" cy="28.7" rx="1.4" ry="2.4" fill="#282c20"/><circle cx="28.5" cy="27.7" r=".7" fill="#fffdf1"/><circle cx="45.5" cy="28" r=".7" fill="#fffdf1"/><path d="M31 35q4-3 8 0l-4 4z" fill="#cf998c" stroke="#ac8075" stroke-width=".5"/><path d="M35 39q-2 4-6 3m6-3q2 4 6 3" fill="none" stroke="#aa8e7c" stroke-width=".8"/><path d="M24 36L5 31m19 7L4 38m20 3L8 46m34-10 20-6m-20 9 22 1m-22 2 16 7" fill="none" stroke="#877b72" stroke-width=".55" opacity=".9"/></g>`;
+const portraitFrame=(fill,art,ink="#c4a77a")=>`<svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="${fill}"/><ellipse cx="35" cy="30" rx="28" ry="25" fill="none" stroke="${ink}" stroke-width=".7" stroke-dasharray="1.5 1.3"/><path d="M5 7l4-4 4 4-4 4zm52 0 4-4 4 4-4 4zM5 51l4-4 4 4-4 4zm52 0 4-4 4 4-4 4z" fill="${ink}"/>${art}</svg>`;
+const stampHTML=(top,art,bottom)=>`<span class="lv-stamp-top">${top}</span>${art}<span class="lv-stamp-bottom"><b>19¢</b> ${bottom}</span>`;
+STAMPS.elmo={label:"19-cent Elmo stamp: black shaggy dog, pink tongue and collar",html:stampHTML("PAW MAIL",portraitFrame("#b9c3bd",elmoPortrait,"#e8e2bf"),"ELMO")};
+STAMPS.skylar={label:"19-cent Skylar stamp: ivory cat with green eyes and pink ears",html:stampHTML("PURR MAIL",portraitFrame("#9b7893",skylarPortrait,"#f5d6bc"),"SKYLAR")};
+STAMPS.pets={label:"19-cent Elmo and Skylar stamp: both pets together",html:stampHTML("SPECIAL DELIVERY",portraitFrame("#c8aabb",`<g transform="translate(-6 8) scale(.76)">${elmoPortrait}</g><g transform="translate(24 11) scale(.73)">${skylarPortrait}</g>`,"#82657d"),"ELMO + SKYLAR")};
+const christmasScene=`<svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><rect width="70" height="58" fill="#23463c"/><path d="M0 47q33-10 70 0v11H0" fill="#c6bda2"/><path d="M35 9 22 25h6L17 37h36L42 25h6zM33 37h4v11h-4z" fill="#639d77" stroke="#294f3c" stroke-width=".65"/><path d="M35 2l2 4 5 1-4 3 1 4-4-2-4 2 1-4-4-3 5-1z" fill="#f4cb6e"/><path d="M27 24q10 7 17 2m-22 8q15 7 26 1" stroke="#e2c187" stroke-width="1" fill="none"/><g fill="#d8626f"><circle cx="32" cy="21" r="1.8"/><circle cx="42" cy="30" r="1.7"/><circle cx="23" cy="34" r="1.5"/></g><g fill="#f4db95"><circle cx="38" cy="18" r="1.3"/><circle cx="30" cy="33" r="1.5"/><circle cx="10" cy="12" r=".8"/><circle cx="57" cy="11" r="1"/><circle cx="62" cy="26" r=".8"/></g><g stroke="#b99760" stroke-width=".6"><rect x="2" y="43" width="13" height="12" fill="#bc4d59"/><path d="M8.5 43v12M2 47h13" stroke="#f5d893" stroke-width="1.1"/><path d="M8 43q-8-7-6-2 2 3 6 2 5-7 7-3 0 3-7 3" fill="none" stroke="#f5d893"/><rect x="55" y="42" width="12" height="14" fill="#e4bd74"/><path d="M61 42v14m-6-10h12" stroke="#a44858" stroke-width="1.1"/><path d="M61 42q-7-7-6-2 3 4 6 2 5-6 6-2-2 3-6 2" stroke="#b34d5d" fill="none"/></g><g transform="translate(10 26) scale(.54)">${elmoPortrait}</g><g transform="translate(34 28) scale(.51)">${skylarPortrait}</g></svg>`;
+STAMPS.christmas={label:"19-cent Christmas stamp: Elmo and Skylar under the tree with wrapped gifts",html:stampHTML("MERRY MAIL",christmasScene,"HAPPY HOLIDAYS")};
+// Fine cartridge-like inset rule and corner engravings on each miniature print, with theme-matched ink.
+const stampInks={peach:"#f4d99f",celestial:"#ead8ab",pets:"#82657d",elmo:"#e8e2bf",skylar:"#f5d6bc",christmas:"#f0d69a",birthday:"#a96083",pride:"#c2937b",adventure:"#e8d0a6"};
+for(const [key,value] of Object.entries(STAMPS)){
+  const ink=stampInks[key];
+  value.html=value.html.replace("</svg>",`<rect x="1.5" y="1.5" width="67" height="55" rx="1" fill="none" stroke="${ink}" opacity=".88" stroke-width=".7"/><rect x="3" y="3" width="64" height="52" rx=".6" fill="none" stroke="${ink}" opacity=".56" stroke-width=".4"/><path d="M5 12V5h7M58 5h7v7M5 46v7h7m46 0h7v-7" stroke="${ink}" fill="none" stroke-width=".8"/></svg>`);
+}
+
+window.LVPostcardStamps=STAMPS;
+
 function memoryAlt(m){return m.caption||('Memory'+(m.location?' from '+m.location:'')+(m.memoryDate?', '+formatDate(m.memoryDate):''))}
-let postcardMotion;
+let postcardMotion,videoVisibility;
+const playback=new Map();
+function stopVideoObservers(){
+  videoVisibility?.disconnect();
+  for(const state of playback.values()){state.video.pause();state.video.removeAttribute('src');state.video.load()}
+  playback.clear();
+}
+function syncPlayback(state,manual=false){
+  const {video,front,card}=state;
+  const allowed=state.visible&&!document.hidden&&!front.hidden&&(!reduced.matches||state.manual)&&!state.paused;
+  if(!allowed){video.pause();return}
+  if(!video.getAttribute('src'))video.src=state.src;
+  video.muted=true;
+  video.play().catch(()=>{state.button.textContent='▶';state.button.setAttribute('aria-label','Play postcard video')});
+}
+function registerVideo(m,card,front,photo,img){
+  const video=el('video','lv-postcard-video');
+  video.poster=m.src;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='none';
+  video.setAttribute('playsinline','');video.setAttribute('muted','');video.setAttribute('aria-label',memoryAlt(m));
+  const button=el('button','lv-video-toggle','▶');button.type='button';button.setAttribute('aria-label','Play postcard video');
+  const state={video,front,card,button,src:m.videoSrc,visible:false,paused:false,manual:false};
+  video.addEventListener('playing',()=>{photo.classList.add('lv-video-playing');button.textContent='❚❚';button.setAttribute('aria-label','Pause postcard video')});
+  video.addEventListener('pause',()=>{button.textContent='▶';button.setAttribute('aria-label','Play postcard video')});
+  video.addEventListener('error',()=>{photo.classList.remove('lv-video-playing');button.hidden=true});
+  button.addEventListener('click',e=>{e.stopPropagation();state.paused=!video.paused;if(state.paused)video.pause();else{state.manual=true;state.visible=true;syncPlayback(state,true)}});
+  photo.append(video,button);playback.set(card,state);
+  return state;
+}
+function watchVideos(){
+  videoVisibility?.disconnect();
+  if(!('IntersectionObserver' in window)){for(const state of playback.values()){state.visible=true;syncPlayback(state)}return}
+  videoVisibility=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){const state=playback.get(target);if(state){state.visible=isIntersecting;syncPlayback(state)}}},{threshold:.15});
+  for(const card of playback.keys())videoVisibility.observe(card);
+}
+document.addEventListener('visibilitychange',()=>playback.forEach(state=>syncPlayback(state)));
+reduced.addEventListener?.('change',()=>playback.forEach(state=>syncPlayback(state)));
+
 function watchPostcards(box){
   postcardMotion?.disconnect();
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -56,17 +121,20 @@ function watchPostcards(box){
 function renderMemories(){
   const box=$('lv-postcards');if(!box)return;
   const list=visibleMemories();if(!list.length)return;
-  box.replaceChildren();
+  stopVideoObservers();box.replaceChildren();
   box.classList.toggle('lv-sample-postcard',!!postcardSample);
   list.forEach(m=>{
     const card=el('figure','lv-postcard lv-real-postcard');
+    card.dataset.design=['classic','scalloped','airmail'].includes(m.design)?m.design:'classic';
     const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
     back.hidden=true;
     const photo=el('div','lv-postcard-photo');
     const img=el('img');img.src=m.src;img.alt=memoryAlt(m);img.loading='lazy';img.decoding='async';if(m.width&&m.height){img.width=m.width;img.height=m.height}
-    photo.append(img);const photoArt=el('div','lv-ink-photo-side');photoArt.append(photo);front.append(photoArt);
+    photo.append(img);
+    const videoState=m.videoSrc?registerVideo(m,card,front,photo,img):null;
+    const photoArt=el('div','lv-ink-photo-side');photoArt.append(photo);front.append(photoArt);
     const frontLabel=el('div','lv-pc-front-label');
-    frontLabel.append(el('span','lv-pc-greetings',m.location?'Greetings from':'A postcard from'),el('strong','',m.location||'The Lukeverse'));
+    frontLabel.append(el('span','lv-pc-greetings',m.greeting|| (m.location?'Greetings from':'A postcard from')),el('strong','',m.location||'The Lukeverse'));
     photoArt.append(frontLabel);
     const body=el('div','lv-pc-letterbody'),message=el('div','lv-pc-message'),address=el('div','lv-pc-address');
     if(m.caption)message.append(el('p','',m.caption));
@@ -74,13 +142,16 @@ function renderMemories(){
     const stampArea=el('div','lv-pc-stamp-area'),stamp=el('div','lv-pc-stamp');
     stamp.setAttribute('role','img');
     stamp.setAttribute('aria-label','19-cent Lukeverse stamp: a South Georgia peach in orbit, with Elmo’s paw and Skylar’s whiskers');
-    stamp.innerHTML='<span class="lv-stamp-top">SOUTH GEORGIA</span><svg class="lv-stamp-art" viewBox="0 0 70 58" aria-hidden="true"><path fill="#271940" d="M0 0h70v58H0z"/><path d="M8 34C13 24 50 14 61 19s-4 16-25 23S3 44 8 34Z" fill="none" stroke="#efbb80" stroke-width="1.1"/><path d="M35 20c-7-8-18-4-19 6-2 12 11 23 18 22 6-1 22-10 21-21-1-11-14-14-20-7Z" fill="#ffab77"/><path d="M35 20c-4 3-5 11-4 18" fill="none" stroke="#c66a69" stroke-width="1.5" stroke-linecap="round"/><path d="M34 19c1-9 8-13 17-11-3 7-8 10-17 11Z" fill="#92c994"/><path d="M8 34c-5 10 7 15 28 8s36-18 25-23" fill="none" stroke="#ffdc9d" stroke-width="1.6"/><g fill="#fff0c6"><path d="M9 7v10m-5-5h10" stroke="#fff0c6"/><path d="M60 8v8m-4-4h8M56 47v6m-3-3h6" stroke="#fff0c6"/><path d="M12 45c-2 2-4 4-2 5s2-1 4-1 2 2 4 1-1-4-3-5c-1-1-2-1-3 0Z"/><circle cx="9" cy="43" r="1.1"/><circle cx="12" cy="41.5" r="1.1"/><circle cx="15" cy="41.5" r="1.1"/><circle cx="18" cy="43" r="1.1"/><path d="m61 35 5-2m-5 4 6 1m-10-3-5-2m5 4-6 1" stroke="#fff0c6" stroke-linecap="round"/><path d="m57 35 4 0-2 2Z"/></g></svg><span class="lv-stamp-bottom"><b>19¢</b> LUKEVERSE</span>';
+    const designStamp=STAMPS[m.stamp]||STAMPS.peach;
+    stamp.setAttribute('aria-label',designStamp.label);stamp.innerHTML=designStamp.html.replaceAll('lv-heart-stamp','lv-heart-stamp-'+(m.id||'sample'));
     const postmark=el('div','lv-pc-postmark');postmark.setAttribute('aria-hidden','true');
-    postmark.append(el('span','','ATLANTA, GA'),el('span','',m.memoryDate?formatDate(m.memoryDate):'JUN 19'),el('span','','★ AIR MAIL ★'));
-    stampArea.append(stamp,postmark);address.append(stampArea);
-    address.append(el('span','lv-pc-address-line','To: future me'));
-    if(m.location)address.append(el('span','lv-pc-address-line',m.location));
-    if(m.memoryDate)address.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
+    postmark.append(el('span','',m.localPostmark&&m.location?m.location.toUpperCase():'ATLANTA, GA'),el('span','',m.memoryDate?formatDate(m.memoryDate):'JUN 19'),el('span','','★ AIR MAIL ★'));
+    const stampFrame=el("div","lv-stamp-outline");stampFrame.append(stamp);stampArea.append(stampFrame,postmark);address.append(stampArea);
+    const lines=el('div','lv-address-lines');
+    lines.append(el('span','lv-pc-address-line','To: future me'));
+    if(m.location)lines.append(el('span','lv-pc-address-line',m.location));
+    if(m.memoryDate)lines.append(el('span','lv-pc-address-line',formatDate(m.memoryDate)));
+    address.append(lines);
     const noteFlip=el('div','lv-ink-flip-line');address.append(noteFlip);
     body.append(message,address);back.append(body);
     const flip=el('button','lv-pc-flip','tap to flip');flip.type='button';
@@ -88,8 +159,9 @@ function renderMemories(){
     function showSide(photo,focus=false){
       front.hidden=!photo;back.hidden=photo;
       (photo?photoFlip:noteFlip).append(flip);
-      flip.setAttribute('aria-label',photo?'Flip postcard to read the note':'Flip postcard to see the photo');
+      flip.setAttribute('aria-label',photo?'Flip postcard to read the note':(videoState?'Flip postcard to see the video':'Flip postcard to see the photo'));
       card.classList.toggle('lv-show-photo',photo);
+      if(videoState)syncPlayback(videoState);
       if(focus)flip.focus({preventScroll:true});
     }
     const surfaces=el('div','lv-pc-surfaces');surfaces.append(front,back);
@@ -97,19 +169,27 @@ function renderMemories(){
     card.addEventListener('click',async ()=>{
       if(turning)return;
       const toPhoto=front.hidden,keepFocus=document.activeElement===flip;
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof surfaces.animate!=='function'){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof card.animate!=='function'){
         showSide(toPhoto,keepFocus);return;
       }
       turning=true;
-      const direction=toPhoto?1:-1,flat={transform:'rotateY(0deg)'};
-      const onEdge={transform:'rotateY('+90*direction+'deg)'};
-      const fromEdge={transform:'rotateY('+ -90*direction+'deg)'};
+      // Turn the entire postcard, including perforated paper or striped trim.
+      // Re-randomize the side on every turn so it never feels mechanical.
+      const direction=Math.random()<.5?-1:1;
+      card.dataset.lastFlipDirection=direction<0?'left':'right';
+      card.classList.add('lv-whole-card-turning');
+      const flat={transform:'perspective(950px) rotateY(0deg)'};
+      const onEdge={transform:'perspective(950px) rotateY('+90*direction+'deg)'};
+      const fromEdge={transform:'perspective(950px) rotateY('+ -90*direction+'deg)'};
+      let a,b;
       try{
-        await surfaces.animate([flat,onEdge],{duration:145,easing:'cubic-bezier(.45,.05,.8,.5)'}).finished;
+        a=card.animate([flat,onEdge],{duration:240,easing:'cubic-bezier(.42,.08,.78,.5)',fill:'forwards'});
+        await a.finished;
         showSide(toPhoto,keepFocus);
-        await surfaces.animate([fromEdge,{transform:'rotateY('+7*direction+'deg)',offset:.76},flat],{duration:230,easing:'cubic-bezier(.2,.65,.3,1)'}).finished;
+        b=card.animate([fromEdge,{transform:'perspective(950px) rotateY('+7*direction+'deg)',offset:.78},flat],{duration:300,easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
+        a.cancel();await b.finished;
       }catch{showSide(toPhoto,keepFocus)}
-      finally{turning=false}
+      finally{a?.cancel();b?.cancel();card.classList.remove('lv-whole-card-turning');turning=false}
     });
     card.classList.add('lv-ink-postcard');
     if(m.id)card.dataset.memoryId=m.id;
@@ -117,11 +197,11 @@ function renderMemories(){
     if(postcardSample)card.append(el('figcaption','lv-ink-sample','Sample postcard'));
     showSide(true);box.append(card);
   });
-  watchPostcards(box);
+  watchPostcards(box);watchVideos();
 }
 function resetMemories(){
   const box=$('lv-postcards');if(!box||visibleMemories().length)return;
-  postcardMotion?.disconnect();
+  postcardMotion?.disconnect();stopVideoObservers();
   const note=el('div','lv-postcard-empty');
   note.append(el('strong','','The first postcards are still in the mail.'),el('span','','More memories are on the way.'));
   box.replaceChildren(note);

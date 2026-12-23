@@ -10,10 +10,10 @@ function field(parent,label,input){const l=el('label','',label);l.append(input);
 function input(value,{max=200,type='text',placeholder=''}={}){const i=el('input');i.type=type;i.value=value||'';if(type!=='date')i.maxLength=max;i.placeholder=placeholder;return i}
 function area(value,{max=2000,rows=4}={}){const t=el('textarea');t.rows=rows;t.maxLength=max;t.value=value||'';return t}
 
-async function api(path,{method='GET',json,form}={}){
+async function api(path,{method='GET',json,form,raw}={}){
   if(typeof window.lvAdminToken!=='function')throw Error('Sign in first.');
   const headers={Authorization:'Bearer '+await window.lvAdminToken()};let body;
-  if(form)body=form;else if(json!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(json)}
+  if(raw){body=raw;headers['Content-Type']='application/octet-stream';}else if(form)body=form;else if(json!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(json)}
   const r=await fetch('/api/site-content'+path,{method,headers,body});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(data.error||'Request failed ('+r.status+').');
@@ -108,13 +108,69 @@ function cropEditor(host,file,img,onSave,onSkip){
   host.append(el('h4','','Frame your postcard'),el('p','lv-hint','Drag the photo or use the sliders. What you see here is what will print on the postcard.'),canvas,controls,actions);
   draw();
 }
+const VIDEO_CHUNK=3*1024*1024,VIDEO_MAX=12*1024*1024;
+const DESIGNS=[['classic','Original'],['scalloped','Vintage wavy'],['airmail','Retro airmail']];
+function designPicker(host,m){
+  const label=el('label','','Postcard design');const select=el('select');
+  for(const [id,name] of DESIGNS){const option=el('option','',name);option.value=id;select.append(option)}
+  select.value=DESIGNS.some(([id])=>id===m.design)?m.design:'classic';
+  label.append(select);host.append(label);
+  const mini=el('div','lv-design-swatch');const photo=el('img');photo.src=m.src;photo.alt='Postcard design preview';
+  const text=el('span','lv-design-swatch-title',m.location||'Greetings from The Lukeverse');mini.append(photo,text);host.append(mini);
+  const update=()=>{mini.dataset.design=select.value};select.addEventListener('change',update);update();
+  return select;
+}
+function stampPicker(host,m){
+  const stamps=window.LVPostcardStamps||{};const options=["peach","celestial","elmo","skylar","pets","christmas","birthday","pride","adventure"].filter(id=>stamps[id]).map(id=>[id,stamps[id]]);
+  const label=el('label','','Stamp design'),select=el('select');
+  const labels={peach:'Georgia peach',celestial:'Celestial mail',pets:'Elmo & Skylar',elmo:'Elmo',skylar:'Skylar',christmas:'Christmas with Elmo & Skylar',birthday:'Birthday',pride:'Pride',adventure:'Adventure'};
+  for(const [id] of options){const option=el('option','',labels[id]);option.value=id;select.append(option)}
+  select.value=labels[m.stamp]?m.stamp:'peach';label.append(select);host.append(label);
+  const preview=el('div','lv-stamp-picker-preview');const stamp=el('div','lv-pc-stamp');stamp.setAttribute('role','img');const frame=el('div','lv-stamp-outline');frame.append(stamp);preview.append(frame);host.append(preview);
+  const update=()=>{const choice=window.LVPostcardStamps?.[select.value];if(choice){stamp.innerHTML=choice.html.replaceAll("lv-heart-stamp","lv-heart-preview-"+m.id);stamp.setAttribute('aria-label',choice.label)}};
+  select.addEventListener('change',update);update();return select;
+}
+function isVideo(file){return file.type.startsWith('video/')||/\.(mp4|mov|webm)$/i.test(file.name)}
+async function openVideo(file){
+  if(file.size>VIDEO_MAX)throw Error('This clip is over 12 MB. Trim or export a shorter MP4 and try again.');
+  if(!/\.(mp4|mov|webm)$/i.test(file.name)&&!['video/mp4','video/quicktime','video/webm'].includes(file.type))throw Error('Use an MP4, MOV or WebM video.');
+  const url=URL.createObjectURL(file),video=el('video','lv-video-preview');
+  video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='auto';video.setAttribute('playsinline','');
+  try{
+    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Video preview timed out. Try an MP4.')),12000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});video.addEventListener('error',()=>{clearTimeout(timer);reject(Error('This video cannot play here. Try a standard H.264 MP4.'))},{once:true});video.src=url});
+    if(!video.videoWidth||!Number.isFinite(video.duration))throw Error('This clip could not be opened.');
+    return {video,dispose:()=>{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}};
+  }catch(e){URL.revokeObjectURL(url);throw e}
+}
+async function videoPoster(video){
+  if(video.readyState<2)throw Error('Wait for the video preview to load.');
+  const canvas=document.createElement('canvas');canvas.width=900;canvas.height=600;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#33203c';ctx.fillRect(0,0,900,600);
+  const scale=Math.min(900/video.videoWidth,600/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
+  ctx.drawImage(video,(900-w)/2,(600-h)/2,w,h);
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.86));
+  if(!blob)throw Error('Unable to capture the video cover.');
+  return blob;
+}
+async function saveVideo(file,video,status){
+  const poster=await videoPoster(video),uploadId=crypto.randomUUID();
+  try{
+    for(let start=0,i=0;start<file.size;start+=VIDEO_CHUNK,i++){
+      status.textContent='Uploading video… '+Math.round(start/file.size*100)+'%';
+      await api('/video-upload/'+uploadId+'/'+i,{method:'PUT',raw:file.slice(start,start+VIDEO_CHUNK)});
+    }
+    status.textContent='Saving video postcard…';
+    const form=new FormData();form.append('poster',poster,'cover.jpg');form.append('uploadId',uploadId);form.append('size',String(file.size));form.append('width','900');form.append('height','600');
+    return await api('/memories/video',{method:'POST',form});
+  }finally{await api('/video-upload/'+uploadId,{method:'DELETE'}).catch(()=>{})}
+}
 const SHARE_CURSOR='lv-next-memory-share';
 const PUBLIC_SITE='https://effortless-swan-56ab38.netlify.app';
 function postcardSharing(holder){
   const details=el('details','lv-memory-share');details.id='lv-memory-share';details.hidden=true;
   details.append(el('summary','','Share a postcard'));
   const panel=el('div','lv-memory-share-panel');
-  panel.append(el('p','lv-memory-share-help','Pick the photo that appears in the link preview. After you share or copy it, the next postcard is ready.'));
+  panel.append(el('p','lv-memory-share-help','Pick the postcard that appears in the link preview. Videos use their saved cover frame. After you share or copy it, the next postcard is ready.'));
   const stage=el('div','lv-memory-share-stage'),photo=el('img');photo.loading='lazy';
   stage.append(photo);panel.append(stage);
   const controls=el('div','lv-memory-share-controls'),current=el('div','lv-memory-share-label');
@@ -166,26 +222,30 @@ function postcardSharing(holder){
 }
 
 function memoriesPanel(p){
-  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Choose a photo, adjust the postcard crop, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
+  p.append(el('h3','','Memories I’ve Made'),el('p','lv-hint','Create your own postcards for the Instagram section. Choose a photo or short video, pick a postcard design, write a personal message for the back, and add the location and date for the postmark. All text is optional. Use the arrows to set the order.'));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');
-  const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*';up.multiple=true;
-  field(p,'Add photos (you can choose several)',up);const crop=el('div','lv-crop-editor');crop.hidden=true;p.append(crop,status);
+  const up=el('input');up.type='file';up.accept='image/jpeg,image/png,image/webp,image/heic,image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm';up.multiple=true;
+  field(p,'Add photos or videos (up to 12 MB per video)',up);const crop=el('div','lv-crop-editor');crop.hidden=true;p.append(crop,status);
   const drawShare=postcardSharing(p);
   const list=el('div','lv-mem-list');p.append(list);
   let items=[],busy=false,pending=[],cropVersion=0;
-  const setBusy=v=>{busy=v;p.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=v)};
-  async function load(){status.textContent='Loading memories…';try{items=(await current()).memories||[];draw();status.textContent=items.length?'':'No memories yet. Add your first photo above.'}catch(e){status.textContent=e.message}}
+  const setBusy=v=>{busy=v;p.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=v)};
+  async function load(){status.textContent='Loading memories…';try{items=(await current()).memories||[];draw();status.textContent=items.length?'':'No memories yet. Add your first photo or video above.'}catch(e){status.textContent=e.message}}
   async function run(msg,fn){if(busy)return;setBusy(true);status.textContent=msg;try{await fn();await refreshPublic()}catch(e){status.textContent=e.message}finally{setBusy(false)}}
   function draw(){
     drawShare(items);list.replaceChildren();
     items.forEach((m,i)=>{
       const row=el('div','lv-mem-item'),img=el('img');img.src=m.src;img.alt=m.caption||'Memory photo';
       const f=el('div');const cap=field(f,'Postcard message (optional, up to 280 characters)',area(m.caption,{max:280,rows:2}));const loc=field(f,'From / location (optional)',input(m.location,{max:100,placeholder:'Atlanta, GA'}));const date=field(f,'Memory date / postmark (optional)',input(m.memoryDate||'',{type:'date'}));
+      const design=designPicker(f,m),stamp=stampPicker(f,m);
+      const greeting=field(f,"Custom front greeting (optional)",input(m.greeting,{max:55,placeholder:"Wish you were here!"}));
+      const local=el("input");local.type="checkbox";local.checked=!!m.localPostmark;field(f,"Use the memory location on the postmark",local);
+      if(m.videoSrc)f.append(el('p','lv-hint','Video postcard · muted looping playback · saved cover frame')) ;
       const actions=el('div','lv-row');
-      btn(actions,'Save',()=>run('Saving…',async()=>{const r=await api('/memories/'+encodeURIComponent(m.id),{method:'PATCH',json:{caption:cap.value,location:loc.value,memoryDate:date.value||null}});items[i]=r.memory;draw();status.textContent='Memory saved.'}),false);
+      btn(actions,'Save',()=>run('Saving…',async()=>{const r=await api('/memories/'+encodeURIComponent(m.id),{method:'PATCH',json:{caption:cap.value,location:loc.value,memoryDate:date.value||null,design:design.value,stamp:stamp.value,greeting:greeting.value,localPostmark:local.checked}});items[i]=r.memory;draw();status.textContent='Memory saved.'}),false);
       btn(actions,'↑',()=>move(i,-1)).setAttribute('aria-label','Move earlier');
       btn(actions,'↓',()=>move(i,1)).setAttribute('aria-label','Move later');
-      const del=btn(actions,'Delete',()=>{if(!confirm('Delete this memory and its photo?'))return;run('Deleting…',async()=>{await api('/memories/'+encodeURIComponent(m.id),{method:'DELETE'});items.splice(i,1);draw();status.textContent='Memory deleted.'})});del.className='ja-danger';
+      const del=btn(actions,'Delete',()=>{if(!confirm('Delete this memory and its photo or video?'))return;run('Deleting…',async()=>{await api('/memories/'+encodeURIComponent(m.id),{method:'DELETE'});items.splice(i,1);draw();status.textContent='Memory deleted.'})});del.className='ja-danger';
       f.append(actions);row.append(img,f);list.append(row);
     });
   }
@@ -194,8 +254,19 @@ function memoriesPanel(p){
     const file=pending[0],version=++cropVersion;
     if(!file){crop.hidden=true;crop.replaceChildren();return}
     crop.hidden=false;crop.replaceChildren(el('p','lv-hint','Opening '+file.name+'…'));
-    const advance=()=>{pending.shift();void nextCrop()};
+    let dispose=()=>{};const advance=()=>{dispose();pending.shift();void nextCrop()};
     try{
+      if(isVideo(file)){
+        const opened=await openVideo(file);dispose=opened.dispose;
+        if(version!==cropVersion){dispose();return}
+        crop.replaceChildren(el('h4','','Preview your video postcard'),el('p','lv-hint','Your clip will play silently in a loop when the postcard is visible. Pause on the frame you want as the share preview.'),opened.video);
+        const row=el('div','lv-row');
+        btn(row,'Save video & cover',()=>run('Preparing video…',async()=>{
+          const r=await saveVideo(file,opened.video,status);items.push(r.memory);draw();status.textContent='Video added. Choose a design and write your message below.';advance();
+        }),false);
+        btn(row,'Skip video',()=>{if(!busy)advance()});crop.append(row);
+        opened.video.play().catch(()=>{});return;
+      }
       const img=await cropSource(file);if(version!==cropVersion)return;
       cropEditor(crop,file,img,make=>run('Saving postcard crop…',async()=>{
         const {blob,width,height}=await make(),form=new FormData();
@@ -206,7 +277,7 @@ function memoriesPanel(p){
       crop.querySelector('button')?.focus({preventScroll:true});
     }catch(e){
       if(version!==cropVersion)return;
-      crop.replaceChildren(el('p','lv-hint',e.message));btn(crop,'Skip photo',advance);
+      crop.replaceChildren(el('p','lv-hint',e.message));btn(crop,'Skip file',advance);
     }
   }
   up.onchange=()=>{const files=[...up.files];up.value='';if(!files.length||busy)return;pending=files;void nextCrop()};

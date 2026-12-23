@@ -1,0 +1,307 @@
+/* The Lukeverse journal: paper, spiral binding and kraft backing.
+   Retains all original reading, search, sharing, recipe and admin controls. */
+@font-face{font-family:"Lukeverse Notebook";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/lukeverse-hand.woff2") format("woff2")}
+#blog .journal-inner,.lv-journal-page main>article{
+  --notebook-paper:#fffdf6;--notebook-ink:#304466;--notebook-rule:#a6bbc63d;--notebook-margin:#c87b8266;
+  position:relative;box-sizing:border-box;
+  background:var(--notebook-paper);
+  border:1px solid #d1c4a9;border-radius:3px 3px 8px 5px;
+  box-shadow:3px 5px 0 #f3ead9,5px 8px 0 #e1d3b8,9px 12px 0 #b78e63,12px 17px 0 #9d744f,15px 22px 32px #432c2c29;
+  color:#302f37;
+  padding:clamp(42px,6vw,70px) clamp(18px,5vw,58px) clamp(25px,5vw,45px);
+}
+#blog .journal-inner:before,.lv-journal-page main>article:before{
+  content:"";position:absolute;z-index:2;top:-23px;left:clamp(15px,5vw,50px);right:clamp(15px,5vw,50px);height:49px;pointer-events:none;
+  background:url("/notebook-binding.svg") repeat-x center top / 39px 49px;
+}
+#blog .journal-inner{max-width:980px;margin:18px auto 22px;background:
+  linear-gradient(90deg,transparent 0,transparent clamp(13px,3.1vw,35px),var(--notebook-margin) clamp(13px,3.1vw,35px),var(--notebook-margin) calc(clamp(13px,3.1vw,35px) + 1px),transparent calc(clamp(13px,3.1vw,35px) + 1px)),
+  repeating-linear-gradient(0deg,transparent 0 31px,var(--notebook-rule) 31px 32px),var(--notebook-paper)}
+#blog .journal-head{align-items:center;gap:10px}
+#blog .journal-sticker{display:none}
+#blog .journal-head .eyebrow,.lv-journal-page .brand{font-size:12px;color:#8b5c4c;letter-spacing:.16em;text-transform:uppercase}
+#blog .journal-head h2{font:600 clamp(44px,6.5vw,74px)/.95 "Lukeverse Notebook",cursive;color:var(--notebook-ink);letter-spacing:-.025em;margin:12px 0 8px;text-wrap:balance}
+#blog .journal-head h2 em{display:inline;font:inherit;color:#8e5169}
+#blog .journal-intro{font:600 clamp(21px,3vw,27px)/1.24 "Lukeverse Notebook",cursive;color:var(--notebook-ink);max-width:640px;margin:14px 0 26px}
+#blog .journal-search{gap:8px;margin:0 0 25px}
+#blog .journal-search :is(input,select){background:#fffdf7de;border:1px solid #b6a48e;border-radius:8px;color:#304466}
+#blog .journal-list{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+#blog .journal-empty{border-top:1px solid #a58f7a;max-width:none}
+#blog .journal-empty strong{font:600 30px/1.2 "Lukeverse Notebook",cursive;color:var(--notebook-ink)}
+#blog .journal-post{border:0;background:transparent;border-radius:0;box-shadow:none;overflow:visible;min-width:0;display:grid;align-items:start;gap:clamp(11px,3vw,25px);padding:0 0 24px;border-bottom:1px dashed #ad9478a1}
+#blog .journal-post:has(>.journal-cover){grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+#blog .journal-post:has(details[open]){grid-template-columns:minmax(0,1fr)}
+#blog .journal-post.journal-featured{outline:none}
+#blog .journal-post>.journal-cover{width:100%;height:auto;aspect-ratio:auto;max-height:300px;object-fit:contain;background:#fdfbf5;border:1px solid #cabbab;padding:6px;box-shadow:1px 4px 9px #422b2a24;border-radius:1px;transform:rotate(-1.1deg)}
+#blog .journal-post:has(details[open])>.journal-cover{max-width:520px;justify-self:start;max-height:420px;transform:none}
+#blog .journal-content{padding:0;min-width:0}
+#blog .journal-meta{color:#805844;font-size:11px;letter-spacing:.07em}
+#blog .journal-category{border:0;border-radius:3px;background:#eddfc2;color:#694b35;padding:4px 8px}
+#blog .journal-post h3{font:600 clamp(31px,4vw,42px)/1.03 "Lukeverse Notebook",cursive;color:var(--notebook-ink);letter-spacing:normal;margin:10px 0 7px;overflow-wrap:break-word;text-wrap:pretty}
+#blog .journal-excerpt{font:600 23px/1.22 "Lukeverse Notebook",cursive;color:#344768;overflow-wrap:break-word}
+#blog .journal-body{color:#302f37;font:17px/1.75 Georgia,serif}
+#blog .journal-body>p{line-height:32px;margin:0 0 32px;background:repeating-linear-gradient(0deg,transparent 0 31px,#a6bbc653 31px 32px);background-position:0 6px}
+#blog .journal-body>p:first-child{margin-top:18px}
+#blog summary{font:600 23px/1.1 "Lukeverse Notebook",cursive;color:#8e5169;border-bottom:1px solid #b47288}
+#blog .journal-share{border-top:0;margin-top:14px;padding-top:0}
+#blog .journal-share button,#blog .journal-share a{min-height:42px;border-radius:8px;font-size:12px}
+#blog .journal-share-primary{background:#8b5c4c;border-color:#8b5c4c;color:white}
+#blog .journal-share-copy,#blog .journal-share-direct{color:#73554b;border-color:#b9a18d;background:#fffdf4b3}
+#blog .journal-admin-edit{min-height:44px}
+#journal-admin-open{color:#675448}
+#blog .jr-gallery,#blog .jr-recipe,#blog .jr-related{background:#fffdf6}
+#blog .jr-gallery img{border-radius:3px}
+.lv-journal-page{background:radial-gradient(ellipse at 92% 0,#f5d7d7,transparent 50%),#f4e4c8}
+.lv-journal-page main{width:min(960px,100%);padding:52px clamp(16px,4vw,34px) 70px}
+.lv-journal-page main>article{
+  padding:clamp(44px,6vw,68px) clamp(20px,6vw,64px) clamp(28px,5vw,48px);
+  background:linear-gradient(90deg,transparent 0,transparent clamp(13px,3vw,36px),var(--notebook-margin) clamp(13px,3vw,36px),var(--notebook-margin) calc(clamp(13px,3vw,36px) + 1px),transparent calc(clamp(13px,3vw,36px) + 1px)),var(--notebook-paper)
+}
+.lv-journal-page h1{font:600 clamp(44px,7vw,73px)/1 "Lukeverse Notebook",cursive;letter-spacing:-.02em;color:var(--notebook-ink);text-wrap:pretty;overflow-wrap:break-word;margin:12px 0 16px}
+.lv-journal-page .meta{color:#805844}
+.lv-journal-page .category{border:0;border-radius:4px;background:#eddfc2;color:#694b35}
+.lv-journal-page .cover{background:#fffdf6;padding:8px;border:1px solid #d1c4a9;border-radius:1px;box-shadow:2px 4px 14px #432c2c24;object-fit:contain;margin:24px 0}
+.lv-journal-page .excerpt{font:600 clamp(23px,3.5vw,30px)/1.25 "Lukeverse Notebook",cursive;color:#344768;margin:24px 0}
+.lv-journal-page .story{font:18px/32px Georgia,serif;color:#302f37}
+.lv-journal-page .story>p{line-height:32px;margin:0 0 32px;background:repeating-linear-gradient(0deg,transparent 0 31px,#a6bbc653 31px 32px);background-position:0 6px}
+.lv-journal-page .story>p:last-child{margin-bottom:0}
+.lv-journal-page .jr-gallery img{border-radius:3px}
+.lv-journal-page .jr-recipe,.lv-journal-page .jr-related{background:#fffdf6}
+.lv-journal-page .jr-related{margin-top:40px}
+.lv-journal-page .actions :is(button,a){border-radius:8px}
+@media(max-width:680px){
+ #blog{padding:54px 17px 55px}
+ #blog .journal-inner{padding:42px 16px 25px 20px;box-shadow:2px 4px 0 #f4ead9,4px 7px 0 #e1d3b8,6px 10px 0 #b78e63,8px 13px 0 #9d744f,9px 15px 24px #432c2c26}
+ #blog .journal-post:has(>.journal-cover){grid-template-columns:minmax(0,1fr)}
+ #blog .journal-post>.journal-cover{max-height:340px;transform:none}
+ #blog .journal-inner:before,.lv-journal-page main>article:before{left:17px;right:17px;background-size:32px 43px;height:44px;top:-20px}
+ .lv-journal-page main{padding:43px 15px 55px 12px}
+ .lv-journal-page main>article{padding:42px 17px 28px 21px;box-shadow:2px 4px 0 #f4ead9,4px 7px 0 #e1d3b8,6px 10px 0 #b78e63,8px 13px 0 #9d744f}
+ .lv-journal-page .story{font-size:17px}
+}
+@media print{#blog .journal-inner,.lv-journal-page main>article{padding:0;background:white;box-shadow:none;border:0}#blog .journal-inner:before,.lv-journal-page main>article:before{display:none}#blog .journal-body>p,.lv-journal-page .story>p{background:none}.lv-journal-page main{padding:0}.lv-journal-page .jr-recipe{box-shadow:none}}
+#blog{scroll-margin-top:100px}
+#blog .journal-share-primary:before{content:none}
+#blog .journal-body>p,.lv-journal-page .story>p{background-position:0 0}
+
+/* The top page tears away at the lower edge. The kraft board and paper stack stay
+   intact behind it. Three non-stretched edge patterns suit narrow, medium and wide screens. */
+#blog .journal-inner,.lv-journal-page main>article{
+  --tear-image:url("/notebook-tear-wide.svg");--tear-width:510px;--tear-height:26px;--tear-extension:16px;
+  border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;
+  margin-bottom:calc(22px + var(--tear-extension));
+}
+#blog .journal-inner:after,.lv-journal-page main>article:after{
+  content:"";position:absolute;z-index:1;left:-1px;right:-1px;bottom:calc(-1 * var(--tear-extension));height:var(--tear-height);
+  background:var(--tear-image) repeat-x 0 0/var(--tear-width) var(--tear-height);
+  pointer-events:none;filter:drop-shadow(0 1px 0 #8c76591a)
+}
+@media(max-width:1024px){
+  #blog .journal-inner,.lv-journal-page main>article{--tear-image:url("/notebook-tear-mid.svg");--tear-width:326px;--tear-height:22px;--tear-extension:14px}
+}
+@media(max-width:600px){
+  #blog .journal-inner,.lv-journal-page main>article{--tear-image:url("/notebook-tear-compact.svg");--tear-width:210px;--tear-height:18px;--tear-extension:11px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #blog .journal-inner,.lv-journal-page main>article{--tear-image:url("/notebook-tear-mid.svg");--tear-width:326px;--tear-height:22px;--tear-extension:14px}
+  #blog{padding-top:52px;padding-bottom:45px}
+  #blog .journal-inner,.lv-journal-page main>article{max-width:min(920px,100%)}
+}
+@media print{
+  #blog .journal-inner:after,.lv-journal-page main>article:after{display:none}
+  #blog .journal-inner,.lv-journal-page main>article{margin-bottom:0}
+}
+/* Pronounced torn page: deep valleys expose the warm kraft beneath. */
+#blog .journal-inner,.lv-journal-page main>article{
+ --tear-height:46px;--tear-extension:39px;
+ box-shadow:3px 6px 0 #f3ead9,5px 12px 0 #e1d3b8,9px 30px 0 #bd976c,12px 44px 0 #9d744f,15px 50px 33px #432c2c29;
+ margin-bottom:calc(30px + var(--tear-extension));
+}
+#blog .journal-inner:after,.lv-journal-page main>article:after{
+ filter:drop-shadow(0 2px 1px #775b3f3b);
+}
+@media(max-width:1024px){
+ #blog .journal-inner,.lv-journal-page main>article{--tear-height:40px;--tear-extension:34px;box-shadow:3px 5px 0 #f3ead9,5px 11px 0 #e1d3b8,8px 26px 0 #bd976c,11px 38px 0 #9d744f,12px 43px 28px #432c2c29}
+}
+@media(max-width:600px){
+ #blog .journal-inner,.lv-journal-page main>article{--tear-height:32px;--tear-extension:27px;box-shadow:2px 4px 0 #f3ead9,4px 9px 0 #e1d3b8,6px 21px 0 #bd976c,8px 31px 0 #9d744f,9px 34px 24px #432c2c26}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #blog .journal-inner,.lv-journal-page main>article{--tear-height:40px;--tear-extension:34px;box-shadow:3px 5px 0 #f3ead9,5px 11px 0 #e1d3b8,8px 26px 0 #bd976c,11px 38px 0 #9d744f,12px 43px 28px #432c2c29}
+}
+@media print{
+ #blog .journal-inner,.lv-journal-page main>article{box-shadow:none;margin-bottom:0}
+}
+
+/* Notebook page navigation: a real-looking rubber eraser and paper sleeve. */
+#blog .journal-list{position:relative;isolation:isolate;scroll-margin-top:110px}
+#blog .journal-post[hidden],#blog .lv-journal-eraser[hidden],#blog .lv-journal-pull[hidden]{display:none!important}
+#blog .journal-post{min-width:0}
+#blog .lv-notebook-leaf{position:absolute;inset:0 0 auto;z-index:8;pointer-events:none;overflow:visible}
+#blog .lv-notebook-strip{position:absolute;overflow:hidden;background:#fffdf6;box-shadow:0 1px 1px #66543a16}
+#blog .lv-notebook-strip-ink{position:absolute;top:0;left:0;transform-origin:top left;background:repeating-linear-gradient(0deg,transparent 0 31px,#a6bbc63d 31px 32px),#fffdf6}
+#blog .lv-notebook-strip-shade{position:absolute;inset:0;pointer-events:none}
+#blog .lv-journal-pull{display:block;touch-action:none;cursor:grab;margin:6px auto 10px;padding:9px 12px;min-height:44px;background:none;border:0;color:#8e5169;font:600 22px/1.1 "Lukeverse Notebook",cursive}
+#blog .lv-journal-pull:active{cursor:grabbing}
+#blog .lv-journal-pull:before{content:"";display:block;width:44px;height:4px;margin:0 auto 5px;border-radius:99px;background:#bea88a}
+#blog .lv-journal-eraser{
+ display:flex;align-items:stretch;justify-content:center;width:min(430px,100%);min-height:71px;margin:0 auto 14px;
+ background:linear-gradient(150deg,#f3a6ad,#e88c9d 47%,#dd8193);border:1px solid #c46f83;border-radius:12px;
+ box-shadow:0 3px 0 #bd6379,0 6px 8px #79514b2b;transform:rotate(-1deg);overflow:hidden
+}
+#blog .lv-eraser-key{
+ width:auto;flex:0 0 27%;min-width:44px;padding:8px 6px;color:#512f46;background:transparent;border:0;
+ cursor:pointer;font:600 clamp(18px,3vw,24px)/1 "Lukeverse Notebook",cursive;white-space:normal;min-height:60px
+}
+#blog .lv-eraser-key:not(:disabled):hover{background:#ffffff28}
+#blog .lv-eraser-key:disabled{opacity:.38;cursor:default}
+#blog .lv-eraser-sleeve{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 42%;min-width:0;
+ background:linear-gradient(90deg,#d7c5aa,#fff6de 6%,#fff8e6 94%,#d7c5aa);border-inline:1px solid #b99875;padding:8px 4px;
+ color:#6b4a3a;text-align:center;box-shadow:0 1px 0 #ab7e68
+}
+#blog .lv-eraser-brand{font:800 9px/1.1 Arial,sans-serif;letter-spacing:.13em;margin-bottom:5px}
+#blog .lv-eraser-count{font:600 clamp(19px,4vw,26px)/1 "Lukeverse Notebook",cursive;white-space:nowrap}
+#blog :is(.lv-eraser-key,.lv-journal-pull):focus-visible{outline:2px solid #304466;outline-offset:-3px}
+@media(max-width:390px){#blog .lv-eraser-brand{font-size:8px;letter-spacing:.08em}#blog .lv-eraser-key{font-size:18px}#blog .lv-eraser-count{font-size:21px}}
+@media print{#blog .lv-journal-eraser,#blog .lv-journal-pull,#blog .lv-notebook-leaf{display:none!important}}
+
+/* Taped photos, and a real little featured-story ribbon. The category dropdown remains. */
+#blog .journal-post:has(>.lv-journal-photo){grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+#blog .journal-post:has(details[open]){grid-template-columns:minmax(0,1fr)}
+#blog .lv-journal-photo,.lv-journal-page .lv-journal-photo{position:relative;min-width:0;align-self:start;max-width:100%;isolation:isolate}
+#blog .lv-journal-photo .journal-cover{width:100%;height:auto;aspect-ratio:auto;max-height:300px;object-fit:contain;background:#fdfbf5;border:1px solid #cabbab;padding:6px;box-shadow:1px 4px 9px #422b2a24;border-radius:1px;transform:rotate(-1.1deg)}
+#blog .journal-post:has(details[open])>.lv-journal-photo{max-width:520px}
+#blog .journal-post:has(details[open]) .lv-journal-photo .journal-cover{max-height:420px;transform:none}
+.lv-journal-page .lv-journal-photo{margin:22px 0}
+.lv-journal-page .lv-journal-photo .cover{margin:0}
+#blog .lv-journal-photo:before,.lv-journal-page .lv-journal-photo:before,#blog .jr-gallery figure:before,.lv-journal-page .jr-gallery figure:before{
+ content:"";position:absolute;z-index:2;width:clamp(35px,11%,78px);height:18px;top:-6px;left:7px;transform:rotate(-9deg);
+ background:repeating-linear-gradient(107deg,#dba9ba85 0 5px,#eec9c680 5px 9px);border-inline:1px dotted #8e697c7a;pointer-events:none;mix-blend-mode:multiply
+}
+#blog .lv-journal-photo:after,.lv-journal-page .lv-journal-photo:after,#blog .jr-gallery figure:after,.lv-journal-page .jr-gallery figure:after{
+ content:"";position:absolute;z-index:2;width:clamp(15px,7%,36px);height:clamp(15px,7%,36px);bottom:2px;right:2px;
+ background:linear-gradient(135deg,transparent 49%,#bca990 50%,#dac7a6 53%,#ddcbb0 100%);pointer-events:none
+}
+#blog .jr-gallery figure,.lv-journal-page .jr-gallery figure{position:relative}
+#blog .jr-gallery figure:after,.lv-journal-page .jr-gallery figure:after{top:0;right:0;bottom:auto;transform:rotate(-90deg)}
+#blog .lv-journal-ribbon,.lv-journal-page .lv-journal-ribbon{
+ position:absolute;z-index:3;top:31px;right:-5px;width:43px;height:86px;background:linear-gradient(90deg,#a74762,#b95770 50%,#a74762);
+ color:#fff7e7;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);writing-mode:vertical-rl;display:grid;place-items:center;padding-bottom:12px;
+ font:600 18px/1 "Lukeverse Notebook",cursive;box-shadow:2px 2px 2px #412f37;pointer-events:none
+}
+#blog .lv-journal-ribbon[hidden]{display:none!important}
+@media(max-width:680px){
+ #blog .journal-post:has(>.lv-journal-photo){grid-template-columns:minmax(0,1fr)}
+ #blog .lv-journal-photo .journal-cover{max-height:340px;transform:none}
+ #blog .lv-journal-ribbon,.lv-journal-page .lv-journal-ribbon{width:26px;height:66px;top:21px;right:-3px;font-size:14px}
+}
+@media print{#blog .lv-journal-ribbon,.lv-journal-page .lv-journal-ribbon{display:none!important}}
+/* An occasional soft, momentary lift at the torn corner, not a permanent dog-ear. */
+#blog .lv-journal-corner-lift{
+ position:absolute;z-index:4;right:0;bottom:calc(-1 * var(--tear-extension) + 7px);width:clamp(38px,6vw,67px);height:clamp(25px,4vw,44px);pointer-events:none;
+ background:linear-gradient(145deg,#fffdf6 8%,#f7ecd7 39%,#e0c6a2 67%,#b18a60 100%);clip-path:polygon(0 100%,100% 0,100% 100%);
+ transform:scale(.06) skew(-6deg) rotate(0);transform-origin:right bottom;opacity:0;filter:drop-shadow(-2px -3px 2px #5c473144);
+}
+#blog .lv-corner-visible .lv-journal-corner-lift:not([hidden]){animation:lv-paper-breeze 18s 5s ease-in-out infinite}
+#blog .lv-journal-corner-lift[hidden]{display:none!important}
+@keyframes lv-paper-breeze{
+ 0%,88%,100%{opacity:0;transform:scale(.06) skew(-6deg) rotate(0)}
+ 91%{opacity:.94;transform:scale(.78) skew(-5deg) rotate(-5deg)}
+ 94%{opacity:1;transform:scale(1) skew(-8deg) rotate(-8deg)}
+ 97%{opacity:.5;transform:scale(.36) skew(-3deg) rotate(-3deg)}
+}
+@media(prefers-reduced-motion:reduce){#blog .lv-journal-corner-lift{animation:none!important;display:none!important}}
+
+/* Compact one-entry notebook cards; longer writing lives in the standalone story. */
+#blog .journal-inner{padding-top:36px;padding-bottom:18px}
+#blog .journal-head h2{font-size:clamp(36px,5vw,55px);margin:8px 0 5px}
+#blog .journal-intro{font-size:clamp(18px,2.3vw,22px);line-height:1.15;margin:8px 0 14px}
+#blog .journal-search{margin:0 0 14px;gap:6px}
+#blog .journal-search :is(input,select){min-height:42px;padding:8px 11px;font-size:14px}
+#blog .journal-post{padding-bottom:12px;gap:clamp(12px,2vw,21px)}
+#blog .journal-post:has(>.lv-journal-photo){grid-template-columns:minmax(0,200px) minmax(0,1fr)}
+#blog .lv-journal-photo .journal-cover{max-height:174px;width:100%}
+#blog .journal-post h3{font-size:clamp(26px,3.2vw,36px);margin:6px 0}
+#blog .journal-excerpt{font-size:21px;line-height:1.15;margin:5px 0 9px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#blog .lv-read-article{display:inline-flex;align-items:center;min-height:39px;color:#8e5169;text-decoration:none;border-bottom:1px solid #b47288;margin:3px 0 0;font:600 23px/1 "Lukeverse Notebook",cursive}
+#blog .lv-read-article:hover{text-decoration:underline}
+#blog .journal-share{margin-top:8px;gap:6px}
+#blog .journal-share :is(button,a){min-height:40px;padding:7px 10px}
+#blog .lv-journal-pull{min-height:34px;padding:4px 8px;margin:2px auto 4px;font-size:18px}
+#blog .lv-journal-eraser{min-height:58px;width:min(360px,100%);margin-bottom:8px}
+#blog .lv-eraser-key{min-height:54px}
+#journal-admin-open{margin:6px 0 0}
+.lv-journal-page header .lv-back-journal{padding:8px 12px;background:#fff1da;color:#563b40;border-radius:7px;font-weight:700;font-size:13px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:680px){
+ #blog .journal-inner{padding-top:33px;padding-bottom:16px}
+ #blog .journal-head h2{font-size:39px}
+ #blog .journal-intro{font-size:19px;margin-bottom:12px}
+ #blog .journal-post:has(>.lv-journal-photo){grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:10px}
+ #blog .lv-journal-photo .journal-cover{max-height:155px}
+ #blog .journal-post h3{font-size:27px;line-height:1;margin:7px 0}
+ #blog .journal-meta{font-size:10px;gap:5px}
+ #blog .journal-excerpt{font-size:19px;line-height:1.15}
+ #blog .lv-read-article{font-size:21px}
+ #blog .lv-journal-eraser{min-height:53px}
+ #blog .journal-share{grid-column:1/-1}
+ #blog .journal-share button{min-height:40px;font-size:11px}
+}
+@media(max-width:365px){
+ #blog .journal-post:has(>.lv-journal-photo){grid-template-columns:minmax(0,85px) minmax(0,1fr)}
+ #blog .journal-post h3{font-size:25px}
+ #blog .journal-share button{padding:6px 7px}
+}
+
+/* The eraser lives on the desk. The moving sheet includes the entire paper,
+   including the bottom tear; its fixed wire binding stays in front. */
+#blog .lv-journal-desk{display:grid;justify-items:center;margin:0 auto;padding:0 4px;max-width:520px}
+#blog .lv-journal-desk:has(.lv-journal-eraser[hidden]){display:none}
+#blog .journal-inner{scroll-margin-top:108px;isolation:isolate}
+#blog .journal-inner:before{z-index:15}
+#blog .journal-inner.lv-sheet-turning{overflow:visible}
+#blog .journal-inner>.lv-notebook-leaf{position:absolute;left:0;top:0;right:auto;z-index:10;pointer-events:none;overflow:visible}
+#blog .lv-notebook-strip{background:transparent;box-shadow:none}
+#blog .lv-notebook-strip-ink,#blog .lv-notebook-strip-back{position:absolute;top:0;left:0;transform-origin:top left;background:transparent;overflow:visible}
+#blog .lv-notebook-strip-ink .journal-inner.lv-moving-paper{position:relative;max-width:none;isolation:auto;margin:0!important;box-shadow:none!important;transform:none!important;overflow:visible;scroll-margin-top:0}
+#blog .lv-moving-paper:before{display:none!important}
+#blog .lv-moving-paper:after{filter:none}
+#blog .lv-notebook-back-paper{position:relative;background:repeating-linear-gradient(0deg,transparent 0 31px,#a6bbc61f 31px 32px),#fbf5e8;border:1px solid #d1c4a9;border-bottom:0}
+#blog .lv-notebook-back-paper:after{content:"";position:absolute;left:-1px;right:-1px;bottom:calc(-1 * var(--tear-extension));height:var(--tear-height);background:var(--tear-image) repeat-x 0 0/var(--tear-width) var(--tear-height)}
+#blog .lv-journal-desk .lv-journal-pull{margin:6px auto 4px}
+#blog .lv-journal-desk .lv-journal-eraser{width:min(360px,100%)}
+
+/* All journal previews occupy the same grid cell and reserve the tallest page.
+   Hidden pages remain inert and invisible; the eraser never jumps between entries. */
+#blog{overflow-anchor:none}
+#blog .journal-list>.journal-post{grid-area:1/1;align-self:stretch}
+#blog .journal-list>.journal-post[hidden]{display:grid!important;visibility:hidden!important;pointer-events:none}
+
+/* A genuine slightly crooked instant-print frame, with a wider lower writing
+   border and translucent washi tape attached to the print itself. */
+#blog .lv-journal-photo,.lv-journal-page .lv-journal-photo{
+ box-sizing:border-box;background:#fffefa;border:1px solid #d8d0c2;border-radius:2px;
+ padding:6px 6px 21px;box-shadow:2px 4px 9px #5c403d38;transform:rotate(-3deg);
+ transform-origin:50% 42%;margin:5px 0 4px;max-width:100%;
+}
+#blog .journal-post:nth-child(even)>.lv-journal-photo{transform:rotate(2.6deg)}
+#blog .lv-journal-photo .journal-cover,.lv-journal-page .lv-journal-photo .cover{
+ display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;
+ background:#eeeae2;border:0;border-radius:0;padding:0;margin:0;box-shadow:none;transform:none;max-height:none;
+}
+#blog .lv-journal-photo:before,.lv-journal-page .lv-journal-photo:before{
+ width:44%;max-width:94px;height:20px;top:-8px;left:28%;transform:rotate(7deg);
+ background:repeating-linear-gradient(108deg,#dfb6bdaf 0 6px,#f0d4c4b8 6px 10px);
+ border:0;clip-path:polygon(0 5%,97% 0,100% 16%,96% 28%,100% 46%,97% 65%,100% 95%,2% 100%,4% 82%,0 62%,4% 42%,0 21%);
+ opacity:.87;mix-blend-mode:multiply
+}
+#blog .lv-journal-photo:after,.lv-journal-page .lv-journal-photo:after{display:none}
+.lv-journal-page .lv-journal-photo{width:min(460px,90%);margin:30px auto 38px;padding:13px 13px 48px;transform:rotate(-2.4deg)}
+.lv-journal-page .lv-journal-photo .cover{aspect-ratio:5/4;max-height:420px}
+.lv-journal-page .lv-journal-photo:before{height:31px;top:-12px;width:38%;max-width:170px;left:31%}
+@media(max-width:680px){
+ #blog .lv-journal-photo{padding:4px 4px 15px;margin:8px 0 4px;transform:rotate(-3deg)}
+ #blog .lv-journal-photo:before{height:14px;top:-6px;width:58%;left:21%}
+ .lv-journal-page .lv-journal-photo{padding:8px 8px 30px}
+}
+@media(prefers-reduced-motion:reduce){#blog .lv-notebook-leaf{display:none!important}}

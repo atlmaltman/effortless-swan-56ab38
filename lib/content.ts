@@ -89,3 +89,35 @@ export function sniffImage(bytes: Uint8Array): "image/jpeg" | "image/png" | "ima
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const MAX_MEMORIES = 60;
+
+export const VIDEO_CHUNK_BYTES = 3 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
+export type VideoType = (typeof VIDEO_TYPES)[number];
+export const isVideoType = (type: string): type is VideoType => VIDEO_TYPES.includes(type as VideoType);
+export const validUploadId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+export function sniffVideo(bytes: Uint8Array): VideoType | null {
+  if (bytes.length < 16) return null;
+  if ([0x1a, 0x45, 0xdf, 0xa3].every((b, i) => bytes[i] === b)) return "video/webm";
+  if (String.fromCharCode(...bytes.slice(4, 8)) === "ftyp") {
+    const brand = String.fromCharCode(...bytes.slice(8, 12));
+    return brand === "qt  " ? "video/quicktime" : "video/mp4";
+  }
+  return null;
+}
+export function videoParts(size: number) {
+  if (!Number.isSafeInteger(size) || size < 16 || size > MAX_VIDEO_BYTES)
+    throw new ValidationError("Use a video up to 12 MB.");
+  return Array.from({ length: Math.ceil(size / VIDEO_CHUNK_BYTES) }, (_, i) => Math.min(VIDEO_CHUNK_BYTES, size - i * VIDEO_CHUNK_BYTES));
+}
+/** Single HTTP byte ranges, including Safari's bytes=0-1 probe. */
+export function videoRange(header: string | null, size: number): { start: number; end: number; partial: boolean } | null {
+  if (!header) return { start: 0, end: size - 1, partial: false };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!m || (!m[1] && !m[2])) return null;
+  let start: number, end: number;
+  if (!m[1]) { const suffix = Number(m[2]); if (!Number.isSafeInteger(suffix) || suffix <= 0) return null; start = Math.max(0, size - suffix); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1; }
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) return null;
+  return { start, end, partial: true };
+}

@@ -762,3 +762,115 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
   .hero .hero-copy .greeting-stickers.howdy-greeting{width:min(100%,180px);margin-bottom:4px}
   .hero .hero-copy>p.lv-pencil-clue{margin-top:0}
 }
+
+/* Optional postcard skins: the original is unchanged; each memory chooses its own. */
+#socials .lv-ink-postcard[data-design="scalloped"]{border:0;border-radius:0;background:transparent;box-shadow:none;filter:drop-shadow(0 8px 7px #3c214544)}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-surfaces{
+  --lv-wavy-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20400%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M%2013%2013%20Q%2037%201%2061%2013%20Q%2085%201%20109%2013%20Q%20133%201%20157%2013%20Q%20181%201%20205%2013%20Q%20229%201%20253%2013%20Q%20277%201%20301%2013%20Q%20325%201%20349%2013%20Q%20373%201%20397%2013%20Q%20421%201%20445%2013%20Q%20469%201%20493%2013%20Q%20517%201%20541%2013%20Q%20565%201%20589%2013%20Q%20599%2016%20587%2025%20Q%20599%2050%20587%2075%20Q%20599%20100%20587%20125%20Q%20599%20150%20587%20175%20Q%20599%20200%20587%20225%20Q%20599%20250%20587%20275%20Q%20599%20300%20587%20325%20Q%20599%20350%20587%20375%20Q%20599%20399%20587%20387%20Q%20563%20399%20539%20387%20Q%20515%20399%20491%20387%20Q%20467%20399%20443%20387%20Q%20419%20399%20395%20387%20Q%20371%20399%20347%20387%20Q%20323%20399%20299%20387%20Q%20275%20399%20251%20387%20Q%20227%20399%20203%20387%20Q%20179%20399%20155%20387%20Q%20131%20399%20107%20387%20Q%2083%20399%2059%20387%20Q%2035%20399%2011%20387%20Q%201%20399%2013%20375%20Q%201%20350%2013%20325%20Q%201%20300%2013%20275%20Q%201%20250%2013%20225%20Q%201%20200%2013%20175%20Q%201%20150%2013%20125%20Q%201%20100%2013%2075%20Q%201%2050%2013%2025%20Q%201%201%2013%2013%20Z%27%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask:var(--lv-wavy-mask) center / 100% 100% no-repeat;mask:var(--lv-wavy-mask) center / 100% 100% no-repeat;
+  background:#fff5df;
+}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-front{padding:17px 17px 5px;background:#fff5df}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-back{padding:21px 20px;background:#fff5df}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-postcard-photo{outline:1px solid #a9865b66;outline-offset:2px}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-front-label{inset:0 0 auto;padding:10px 11px 24px;background:linear-gradient(#34212299,transparent);color:white;align-items:flex-start;text-align:left}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-front-label .lv-pc-greetings{font-family:Caveat,cursive;font-size:clamp(24px,5vw,36px);line-height:1;text-transform:none;letter-spacing:0}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-front-label strong{font-family:Caveat,cursive;font-size:clamp(23px,4vw,34px);line-height:1}
+#socials .lv-ink-postcard[data-design="airmail"]{background:repeating-linear-gradient(135deg,#a9444b 0 12px,#fffbef 12px 24px,#365b79 24px 36px,#fffbef 36px 48px);border:0;padding:7px;border-radius:5px}
+#socials .lv-ink-postcard[data-design="airmail"] .lv-pc-surfaces{background:#fff9ea;border-radius:2px}
+#socials .lv-ink-postcard[data-design="airmail"] .lv-pc-back,#socials .lv-ink-postcard[data-design="airmail"] .lv-pc-front{background:#fff9ea}
+#socials .lv-ink-postcard[data-design="airmail"] .lv-pc-front-label{background:linear-gradient(transparent,#233c51bb)}
+#socials .lv-ink-postcard .lv-postcard-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;background:#33203c}
+#socials .lv-ink-postcard .lv-video-playing .lv-postcard-video{opacity:1}
+#socials .lv-ink-postcard .lv-video-toggle{position:absolute;z-index:4;top:7px;right:7px;border:1px solid #ffffff80;background:#251b36bf;color:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font:700 15px/1 system-ui;cursor:pointer}
+#socials .lv-ink-postcard .lv-video-toggle[hidden]{display:none}
+#socials .lv-ink-postcard .lv-video-toggle:focus-visible{outline:3px solid white;outline-offset:2px}
+#journal-admin .lv-video-preview{width:100%;aspect-ratio:3/2;max-height:420px;object-fit:contain;background:#33203c;border-radius:7px}
+#journal-admin .lv-design-swatch{width:min(100%,220px);position:relative;display:block;padding:6px;background:#fffaf0;border:1px solid #c9ad9a;border-radius:4px;margin:7px 0 10px}
+#journal-admin .lv-design-swatch img{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:none;object-fit:contain;border-radius:1px;background:#33203c}
+#journal-admin .lv-design-swatch-title{position:absolute;bottom:6px;inset-inline:6px;text-align:center;background:#251b3699;color:white;font-family:Caveat,cursive;font-size:19px}
+#journal-admin .lv-design-swatch[data-design="scalloped"]{border:0;border-radius:0;padding:12px;background:#fff5df;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20400%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M%2013%2013%20Q%2037%201%2061%2013%20Q%2085%201%20109%2013%20Q%20133%201%20157%2013%20Q%20181%201%20205%2013%20Q%20229%201%20253%2013%20Q%20277%201%20301%2013%20Q%20325%201%20349%2013%20Q%20373%201%20397%2013%20Q%20421%201%20445%2013%20Q%20469%201%20493%2013%20Q%20517%201%20541%2013%20Q%20565%201%20589%2013%20Q%20599%2016%20587%2025%20Q%20599%2050%20587%2075%20Q%20599%20100%20587%20125%20Q%20599%20150%20587%20175%20Q%20599%20200%20587%20225%20Q%20599%20250%20587%20275%20Q%20599%20300%20587%20325%20Q%20599%20350%20587%20375%20Q%20599%20399%20587%20387%20Q%20563%20399%20539%20387%20Q%20515%20399%20491%20387%20Q%20467%20399%20443%20387%20Q%20419%20399%20395%20387%20Q%20371%20399%20347%20387%20Q%20323%20399%20299%20387%20Q%20275%20399%20251%20387%20Q%20227%20399%20203%20387%20Q%20179%20399%20155%20387%20Q%20131%20399%20107%20387%20Q%2083%20399%2059%20387%20Q%2035%20399%2011%20387%20Q%201%20399%2013%20375%20Q%201%20350%2013%20325%20Q%201%20300%2013%20275%20Q%201%20250%2013%20225%20Q%201%20200%2013%20175%20Q%201%20150%2013%20125%20Q%201%20100%2013%2075%20Q%201%2050%2013%2025%20Q%201%201%2013%2013%20Z%27%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20400%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M%2013%2013%20Q%2037%201%2061%2013%20Q%2085%201%20109%2013%20Q%20133%201%20157%2013%20Q%20181%201%20205%2013%20Q%20229%201%20253%2013%20Q%20277%201%20301%2013%20Q%20325%201%20349%2013%20Q%20373%201%20397%2013%20Q%20421%201%20445%2013%20Q%20469%201%20493%2013%20Q%20517%201%20541%2013%20Q%20565%201%20589%2013%20Q%20599%2016%20587%2025%20Q%20599%2050%20587%2075%20Q%20599%20100%20587%20125%20Q%20599%20150%20587%20175%20Q%20599%20200%20587%20225%20Q%20599%20250%20587%20275%20Q%20599%20300%20587%20325%20Q%20599%20350%20587%20375%20Q%20599%20399%20587%20387%20Q%20563%20399%20539%20387%20Q%20515%20399%20491%20387%20Q%20467%20399%20443%20387%20Q%20419%20399%20395%20387%20Q%20371%20399%20347%20387%20Q%20323%20399%20299%20387%20Q%20275%20399%20251%20387%20Q%20227%20399%20203%20387%20Q%20179%20399%20155%20387%20Q%20131%20399%20107%20387%20Q%2083%20399%2059%20387%20Q%2035%20399%2011%20387%20Q%201%20399%2013%20375%20Q%201%20350%2013%20325%20Q%201%20300%2013%20275%20Q%201%20250%2013%20225%20Q%201%20200%2013%20175%20Q%201%20150%2013%20125%20Q%201%20100%2013%2075%20Q%201%2050%2013%2025%20Q%201%201%2013%2013%20Z%27%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
+#journal-admin .lv-design-swatch[data-design="scalloped"] .lv-design-swatch-title{top:12px;bottom:auto;inset-inline:12px;text-align:left;padding-left:6px;font-size:22px;background:#251b3666}
+#journal-admin .lv-design-swatch[data-design="airmail"]{padding:9px;background:repeating-linear-gradient(135deg,#a9444b 0 8px,#fffbef 8px 16px,#365b79 16px 24px,#fffbef 24px 32px);border:0}
+#journal-admin .lv-design-swatch[data-design="airmail"] .lv-design-swatch-title{bottom:9px;inset-inline:9px}
+#journal-admin .lv-stamp-picker-preview{position:relative;display:grid;place-items:center;width:116px;height:112px;padding:8px;margin:6px 0 10px;background:#f9ecd8;border-radius:7px}
+#journal-admin .lv-stamp-picker-preview .lv-pc-stamp{position:relative;inset:auto;width:78px;height:87px;transform:rotate(-5deg);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #b79a7b;background:#fff8e4}
+#journal-admin .lv-stamp-picker-preview .lv-stamp-art{width:60px;height:49px}
+#journal-admin .lv-stamp-picker-preview :is(.lv-stamp-top,.lv-stamp-bottom){font-size:7px}
+#journal-admin .lv-admin select{width:100%;max-width:360px;padding:9px;border-radius:7px;border:1px solid #dac9dc;background:#fffaf5;color:#31182b;font:inherit}
+#journal-admin .lv-admin input[type="checkbox"]{width:18px;height:18px;display:inline-block;vertical-align:middle;margin:0 8px}
+#socials .lv-pc-postmark span:first-child{max-width:100%;overflow-wrap:anywhere;text-align:center}
+
+/* Every postcard uses the same dimensions in the grid, including video postcards.
+   Long messages scroll inside the letter face rather than stretching the collectible. */
+#socials .lv-postcards{align-items:start}
+#socials .lv-real-postcard.lv-ink-postcard{
+  box-sizing:border-box;width:100%;aspect-ratio:1.31;min-height:0;height:auto;max-width:620px;
+  --lv-card-inset:clamp(9px,1.5vw,15px);
+}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-surfaces{height:100%;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-front{
+  box-sizing:border-box;height:100%;min-height:0;padding:var(--lv-card-inset) var(--lv-card-inset) 0;
+  display:grid;grid-template-rows:minmax(0,1fr) 44px;align-content:stretch
+}
+#socials .lv-real-postcard.lv-ink-postcard .lv-ink-photo-side{min-height:0;height:100%;overflow:hidden}
+#socials .lv-real-postcard.lv-ink-postcard .lv-postcard-photo{height:100%;width:100%;aspect-ratio:auto;min-height:0}
+#socials .lv-real-postcard.lv-ink-postcard .lv-postcard-photo :is(img,video){width:100%;height:100%;object-fit:contain;max-height:none}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-foot{min-height:44px;align-self:end}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-back{height:100%;min-height:0;padding:var(--lv-card-inset);grid-template-rows:minmax(0,1fr)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-letterbody{min-height:0;height:100%;overflow:hidden}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-message{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-address{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#socials .lv-real-postcard.lv-ink-postcard .lv-ink-flip-line{position:sticky;bottom:0;background:var(--postcard-paper,#fffdf7);flex-shrink:0}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="scalloped"]{--lv-card-inset:clamp(15px,2.2vw,22px);--postcard-paper:#fff5df}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"]{--lv-card-inset:clamp(6px,1.2vw,10px);--postcard-paper:#fff9ea}
+@media(max-width:400px){
+ #socials .lv-real-postcard.lv-ink-postcard{--lv-card-inset:9px}
+ #socials .lv-real-postcard.lv-ink-postcard[data-design="scalloped"]{--lv-card-inset:14px}
+ #socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"]{--lv-card-inset:6px}
+ #socials .lv-real-postcard.lv-ink-postcard .lv-pc-address-line{font-size:18px}
+ #socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp-area{min-height:67px}
+ #socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp{width:55px;height:61px}
+ #socials .lv-real-postcard.lv-ink-postcard .lv-stamp-art{width:44px;height:37px}
+ #socials .lv-real-postcard.lv-ink-postcard .lv-pc-message p{font-size:19px}
+}
+#socials .lv-ink-postcard[data-design="scalloped"] .lv-pc-front-label :is(.lv-pc-greetings,strong),#journal-admin .lv-design-swatch-title{font-family:"Lukeverse Hand",cursive;font-weight:600}
+#socials .lv-ink-postcard .lv-pc-stamp,#journal-admin .lv-stamp-picker-preview .lv-pc-stamp{background:#fff9e9;outline:1px solid #b7a589;box-shadow:0 1px 3px #40312444}
+#socials .lv-ink-postcard .lv-stamp-art,#journal-admin .lv-stamp-picker-preview .lv-stamp-art{outline:.6px solid #aa957b;outline-offset:1px}
+/* Keep the address and flip line separate so ordinary dates never hide under the control. */
+#socials .lv-real-postcard.lv-ink-postcard{container-type:inline-size;--lv-frame-inset:clamp(14px,2vw,19px)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-front{padding:var(--lv-frame-inset) var(--lv-frame-inset) 7px}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] .lv-pc-front{padding:calc(var(--lv-frame-inset) - 7px) calc(var(--lv-frame-inset) - 7px) 0}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-address{overflow:hidden;gap:2px}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp-area{flex:0 0 auto;min-height:clamp(60px,20cqi,106px);padding-bottom:3px;margin-bottom:1px}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp{width:clamp(49px,17cqi,80px);height:clamp(55px,19cqi,90px)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-stamp-art{width:clamp(39px,13cqi,64px);height:clamp(32px,11cqi,53px)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-postmark{width:clamp(34px,10cqi,54px);height:clamp(34px,10cqi,54px);right:clamp(35px,12cqi,64px);top:clamp(22px,7cqi,37px);font-size:clamp(5px,1.35cqi,7px)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-address-lines{min-height:0;flex:0 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-address-line{font-size:clamp(16px,4.7cqi,24px);line-height:1.1;display:block;padding:0 1px 2px;flex:none;overflow-wrap:break-word}
+#socials .lv-real-postcard.lv-ink-postcard .lv-ink-flip-line{position:static;min-height:36px;margin-top:auto;flex:0 0 auto}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-back .lv-pc-flip{min-height:36px}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp-area{padding-right:6px;overflow:visible}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp{box-sizing:border-box;flex:0 0 auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:4px 3px;margin:3px 2px 1px 0;transform:rotate(3deg)}
+#socials .lv-real-postcard.lv-ink-postcard .lv-stamp-art{width:100%;max-width:64px;height:auto;aspect-ratio:70/58}
+#socials .lv-real-postcard.lv-ink-postcard :is(.lv-stamp-top,.lv-stamp-bottom){font-size:clamp(4.7px,1.32cqi,7px);letter-spacing:0;white-space:normal;max-width:100%;text-align:center;overflow-wrap:break-word}
+#socials .lv-real-postcard.lv-ink-postcard .lv-stamp-bottom b{font-size:inherit}
+/* The outline follows the actual perforations (not a square border). */
+#socials .lv-ink-postcard .lv-stamp-outline,#journal-admin .lv-stamp-picker-preview .lv-stamp-outline{
+  display:block;flex:0 0 auto;position:relative;
+  filter:drop-shadow(.65px 0 0 #927455) drop-shadow(-.65px 0 0 #927455) drop-shadow(0 .65px 0 #927455) drop-shadow(0 -.65px 0 #927455) drop-shadow(0 1px 1px #533d312b)
+}
+#socials .lv-ink-postcard .lv-pc-stamp,#journal-admin .lv-stamp-picker-preview .lv-pc-stamp{
+  -webkit-mask:url("/stamp-perforation.svg") center/100% 100% no-repeat;mask:url("/stamp-perforation.svg") center/100% 100% no-repeat;
+  outline:none;border:0;background:#fff9e9;box-shadow:none;padding:6px 5px
+}
+#socials .lv-real-postcard.lv-ink-postcard .lv-pc-stamp{padding:5px 4px}
+
+/* A whole-card turn exposes the page behind it, including airmail trim and wavy paper. */
+#socials .lv-real-postcard.lv-ink-postcard.lv-whole-card-turning{
+  animation:none!important;opacity:1!important;translate:none!important;transform:none;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform
+}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"]{--airmail-trim:7px;box-sizing:border-box;padding:var(--airmail-trim);background-clip:border-box;border:0}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] .lv-pc-surfaces{width:100%;height:100%;min-width:0;min-height:0;border-radius:2px;overflow:hidden}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] :is(.lv-pc-front,.lv-pc-back){box-sizing:border-box;width:100%;height:100%;min-height:0;background:#fff9ea}
+#socials .lv-real-postcard.lv-ink-postcard[data-design="airmail"] .lv-pc-front{padding:calc(var(--lv-frame-inset) - var(--airmail-trim)) calc(var(--lv-frame-inset) - var(--airmail-trim)) 0}

@@ -3,6 +3,7 @@ import { getStore } from '@netlify/blobs';
 import { asc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { memories } from '../../db/schema.js';
+import { isVideoType } from '../../lib/content.js';
 import { memoryShareHtml, validMemoryId } from '../../lib/memory-share.mjs';
 
 const FALLBACK='https://gray-lyn-37.tiiny.site/lukeverse-share.jpg';
@@ -18,10 +19,10 @@ export default async function(req:Request,context:Context){
   try{
     if(cover){
       const [first]=await db.select().from(memories).orderBy(asc(memories.sortOrder),asc(memories.createdAt)).limit(1);
-      if(!first||!['image/jpeg','image/png','image/webp'].includes(first.imageType))return fallback();
+      if(!first||(!['image/jpeg','image/png','image/webp'].includes(first.imageType)&&!isVideoType(first.imageType)))return fallback();
       const bytes=await getStore('memories').get(first.imageKey,{type:'arrayBuffer'});
       if(!bytes)return fallback();
-      return new Response(head?null:bytes,{headers:{'Content-Type':first.imageType,'Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'}});
+      return new Response(head?null:bytes,{headers:{'Content-Type':isVideoType(first.imageType)?'image/jpeg':first.imageType,'Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'}});
     }
     const [m]=await db.select().from(memories).where(eq(memories.id,id)).limit(1);
     return m?new Response(head?null:memoryShareHtml(m),{headers:readHeaders}):empty(404,head);
