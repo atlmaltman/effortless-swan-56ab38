@@ -330,7 +330,7 @@ html.js .chapter .copy,html.js .chapter:not(.seen) .copy{opacity:1!important;tra
 /* Shadows do not need to be re-rasterized as the record and rainbows move.
    A static shadow looks the same without expensive per-frame filter changes. */
 .lv-vinyl-platter{filter:none;box-shadow:none}.lv-vinyl-platter::before{content:"";position:absolute;inset:1.15%;border-radius:50%;box-shadow:0 14px 20px #08071045;z-index:-1;pointer-events:none}
-.quick.lv-docked{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#252235!important}
+.quick.lv-docked{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--lv-dock)!important}
 @media(prefers-reduced-motion:no-preference){
  .rainbow-art{animation:rainbow-drift 8.5s ease-in-out infinite!important;filter:drop-shadow(0 8px 10px #18152720)}
  .chapter.reverse .rainbow-art{animation:rainbow-drift-reverse 8.5s ease-in-out infinite!important}

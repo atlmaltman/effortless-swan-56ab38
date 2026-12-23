@@ -6,7 +6,7 @@ const style=document.createElement('style');style.id='lv-sky-style';style.textCo
 @property --lv-top{syntax:"<color>";inherits:true;initial-value:#211a38}
 @property --lv-mid{syntax:"<color>";inherits:true;initial-value:#362750}
 @property --lv-bottom{syntax:"<color>";inherits:true;initial-value:#191628}
-:root{--lv-top:#211a38;--lv-mid:#362750;--lv-bottom:#191628;--lv-glow:#b398ec;--lv-ink:#fff9ee;--lv-muted:#e4d8f3;--lv-stars:1;--lv-clouds:0;--lv-dock:rgba(25,22,40,.87);--lv-border:rgba(255,255,255,.38);--lv-height:0px;transition:--lv-top 2s linear,--lv-mid 2s linear,--lv-bottom 2s linear}
+:root{--lv-top:#211a38;--lv-mid:#362750;--lv-bottom:#191628;--lv-glow:#b398ec;--lv-ink:#fff9ee;--lv-muted:#e4d8f3;--lv-stars:1;--lv-clouds:0;--lv-dock:#191628;--lv-border:rgba(255,255,255,.38);--lv-height:0px;transition:--lv-top 2s linear,--lv-mid 2s linear,--lv-bottom 2s linear}
 html.lv-living .hero{background:linear-gradient(155deg,var(--lv-top),var(--lv-mid) 48%,var(--lv-bottom));color:var(--lv-ink)}
 html.lv-living .hero:before{background:radial-gradient(ellipse at 75% 30%,var(--lv-glow),transparent 62%);opacity:.32}
 html.lv-living .hero p,html.lv-living .hero .magic-note{color:var(--lv-muted)}
@@ -43,7 +43,7 @@ html[data-lv-night="false"] .lv-shoot{display:none}
 .lv-nav-home{display:flow-root;width:100%}
 .quick.lv-docked{position:fixed;z-index:110;top:max(7px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin:0!important;padding:9px 12px;width:max-content;max-width:calc(100% - 16px);background:var(--lv-dock);border:1px solid var(--lv-border);border-radius:24px;box-shadow:0 5px 24px #0002;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);color:var(--lv-ink);animation:lv-dock-in .2s ease-out}
 .quick.lv-docked a{border:1px solid var(--lv-border);border-radius:99px;padding:10px 15px;font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;text-decoration:none;color:var(--lv-ink);transition:.2s}
-.quick.lv-docked a:hover,.quick.lv-docked a:focus-visible{background:var(--lv-ink);color:var(--lv-bottom)}
+.quick.lv-docked a:hover,.quick.lv-docked a:focus-visible{background:var(--lv-ink);color:var(--lv-dock)}
 html.lv-living main [id]{scroll-margin-top:max(100px,calc(var(--lv-height) + 28px + env(safe-area-inset-top,0px)))}
 @keyframes lv-dock-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
 .lv-planets{position:absolute;inset:0;pointer-events:none;opacity:var(--lv-planets,.85);transition:opacity 2s}
@@ -160,7 +160,7 @@ function update(){
  root.dataset.lvPhase=t<rise-.4||t>set+.4?'night':t<rise+.15?'dawn':golden>.5?'golden':t>set-.15?'dusk':'day';
  root.dataset.lvNight=String(night>.65);
  root.style.setProperty('--lv-stars',String(night));root.style.setProperty('--lv-clouds',String(1-night));root.style.setProperty('--lv-planets',String(.28+.62*night));
- root.style.setProperty('--lv-ink',isDark?'#fff9ee':'#201831');root.style.setProperty('--lv-muted',isDark?'#e4d8f3':'#261c37');root.style.setProperty('--lv-border',isDark?'#ffffff66':'#20183166');root.style.setProperty('--lv-dock',isDark?'rgba(25,22,40,.91)':'rgba(255,249,238,.91)');
+ root.style.setProperty('--lv-ink',isDark?'#fff9ee':'#201831');root.style.setProperty('--lv-muted',isDark?'#e4d8f3':'#261c37');root.style.setProperty('--lv-border',isDark?'#ffffff66':'#20183166');root.style.setProperty('--lv-dock',isDark?'#191628':'#fff9ee');
  const layout=skyLayout(),p=clamp((t-rise)/(set-rise)),np=clamp(((t-set+24)%24)/(rise+24-set));
  placeOrb(sun,p,layout);placeOrb(moon,np,layout);
  if(layout){sky.style.setProperty('--gx',sun.style.getPropertyValue('--x'));sky.style.setProperty('--gy',sun.style.getPropertyValue('--y'));}
