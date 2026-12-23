@@ -9,9 +9,9 @@ if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
 // Netlify sets CONTEXT to production / deploy-preview / branch-deploy / dev.
 // The time-travel preview controls are only ever shipped outside production.
 const isProduction = process.env.CONTEXT === 'production';
-const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js', '/lv-journal-pages.js'];
+const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js', '/lv-journal-pages.js', '/lv-editorial-scroll.js'];
 if (!isProduction) scripts.push('/lv-preview-controls.js');
-for (const src of [...scripts, '/lv-enhancements.css', '/lv-notebook.css']) {
+for (const src of [...scripts, '/lv-enhancements.css', '/lv-notebook.css', '/lv-editorial-preview.css']) {
   if (!fs.existsSync('public' + src)) throw new Error('Missing required asset: ' + src);
 }
 if (isProduction && fs.existsSync('public/lv-preview-controls.js')) fs.rmSync('public/lv-preview-controls.js');
@@ -27,7 +27,9 @@ const fingerprint = (src) => src + '?v=' +
   createHash('sha256').update(fs.readFileSync('public' + src)).digest('hex').slice(0, 12);
 html = html.replace(/href="\/lv-enhancements\.css(?:\?v=[^"]+)?"/, 'href="' + fingerprint('/lv-enhancements.css') + '"');
 html = html.replace(/<link rel="stylesheet" href="\/lv-notebook\.css(?:\?v=[^"]+)?">/g,'');
+html = html.replace(/<link rel="stylesheet" href="\/lv-editorial-preview\.css(?:\?v=[^"]+)?">/g,'');
 html = html.replace(/<\/head>/i,'<link rel="stylesheet" href="'+fingerprint('/lv-notebook.css')+'"></head>');
+html = html.replace(/<\/head>/i,'<link rel="stylesheet" href="'+fingerprint('/lv-editorial-preview.css')+'"></head>');
 html = html.replace('<script>window.LV_PREVIEW=true</script>', '');
 const controlled = [...scripts, '/lv-preview-controls.js'];
 for (const src of new Set(controlled)) {
@@ -43,6 +45,11 @@ html = html.replace(/<div class="magic-panel">[\s\S]*?<\/button><div aria-live="
 html = html.replace(/cycle\('magic','magic-note',\[[^\]]*\],'rainbow'\);/, '');
 html = html.replace(/<div aria-hidden="true" class="progress">(?:<span[^>]*><\/span>){6}<\/div>/, '');
 html = html.replace(/const bars=\[\.\.\.document.querySelectorAll\('\.progress span'\)\];[\s\S]*?addEventListener\('resize',draw\);draw\(\);/, '');
+
+// Relocate the existing Spotify mount after the journal and its paper divider.
+html = html.replace('<div class="lv-spotify" hidden="" id="lv-spotify"></div>', '');
+html = html.replace('--edge-from:#fff1db;--edge-to:#1c182f;--edge-ink:#e3cdb7', '--edge-from:#fff1db;--edge-to:#ffda62;--edge-ink:#e3cdb7');
+html = html.replace('<footer class="footer">', '<section class="lv-music" id="music" aria-labelledby="lv-music-title"><h2 class="lv-music-heading" id="lv-music-title">Life on <em>repeat.</em></h2><div class="lv-spotify" hidden="" id="lv-spotify"></div></section><div class="lv-music-edge" aria-hidden="true"><svg class="lv-music-wave" viewBox="0 0 400 110" preserveAspectRatio="none"><path fill="#164db0" d="M0 0H400V64C363 54 331 86 288 84S232 50 191 69 124 103 83 88 33 64 0 85Z"/><path fill="#7ba3ff" d="M0 0H400V46C360 33 330 69 290 65S230 28 192 50 122 93 84 72 32 42 0 66Z"/><path fill="#ffda62" d="M0 0H400V28C365 18 332 49 294 48S230 13 190 32 125 79 85 52 35 23 0 48Z"/></svg><span class="lv-music-glyph lv-music-note-one"><svg viewBox="0 0 64 64"><path d="M26 42V12L53 7v11L34 22v29c0 6-7 11-15 11S5 57 5 51s6-11 14-11c3 0 5 .7 7 2Z" fill="currentColor"/></svg></span><span class="lv-music-glyph lv-music-note-two"><svg viewBox="0 0 64 64"><path d="M19 42V13L57 5v42c0 6-7 11-14 11s-13-4-13-10 7-10 14-10l5 1V19l-22 5v26c0 6-7 11-14 11S0 57 0 51s7-10 14-10z" fill="currentColor"/></svg></span><span class="lv-music-glyph lv-music-note-three"><svg viewBox="0 0 64 64"><path d="M26 42V12L53 7v11L34 22v29c0 6-7 11-15 11S5 57 5 51s6-11 14-11c3 0 5 .7 7 2Z" fill="currentColor"/></svg></span><span class="lv-music-glyph lv-music-star-one"><svg viewBox="0 0 64 64"><path d="M32 2 40 23 62 32 40 40 32 62 24 40 2 32 24 23Z" fill="currentColor"/></svg></span><span class="lv-music-glyph lv-music-star-two"><svg viewBox="0 0 64 64"><path d="M32 2 40 23 62 32 40 40 32 62 24 40 2 32 24 23Z" fill="currentColor"/></svg></span><span class="lv-music-glyph lv-music-star-three"><svg viewBox="0 0 64 64"><path d="M32 2 40 23 62 32 40 40 32 62 24 40 2 32 24 23Z" fill="currentColor"/></svg></span></div><footer class="footer">');
 
 // Keep the existing footer actions and give them matching, text-style icons.
 // Keep public sharing pointing to the homepage, even when opened via a postcard deep link.

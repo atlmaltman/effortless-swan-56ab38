@@ -66,6 +66,11 @@ export function parseSpotify(raw: unknown): { type: Spotify["type"]; id: string 
   return { type: m[1].toLowerCase() as Spotify["type"], id: m[2] };
 }
 
+export function validateRecord(input: unknown): { message: string } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new ValidationError("Expected a record message");
+  return { message: cleanText((input as { message?: unknown }).message, 64) };
+}
+
 export function validateSpotify(input: any): Spotify {
   if (!input || typeof input !== "object") throw new ValidationError("Expected Spotify settings");
   return { ...parseSpotify(input.url), label: cleanText(input.label, 80) };

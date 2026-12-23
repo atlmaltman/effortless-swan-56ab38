@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="475" viewBox="0 0 540 475">
+ <defs>
+   <path id="spark" d="M0-110C16-13 36-9 110 0 36 9 16 13 0 110-16 13-36 9-110 0-36-9-16-13 0-110Z"/>
+   <path id="heart" d="M0 80C-55 40-127-3-101-52C-81-92-31-87 0-43C31-87 81-92 101-52C127-3 55 40 0 80Z"/>
+ </defs>
+ <!-- Large solid shapes composed with breathing room. Wrap only those crossing the tile. -->
+ <g fill="#bd83ce">
+   <use href="#spark" transform="translate(70 137) rotate(12) scale(1.23)"/>
+   <use href="#spark" transform="translate(610 137) rotate(12) scale(1.23)"/>
+ </g>
+ <g fill="#ffcb86">
+   <circle cx="476" cy="132" r="113"/>
+   <circle cx="-64" cy="132" r="113"/>
+ </g>
+ <g fill="#e68eb9">
+   <use href="#heart" transform="translate(275 368) rotate(-12) scale(1.20)"/>
+ </g>
+</svg>

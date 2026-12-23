@@ -1,0 +1,283 @@
+/* Original Lukeverse editorial art direction. Only social chapters and supporting cast. */
+.chapter {
+ --poster-ink:var(--fg);
+ --poster-paper:#fff4d8;
+ --poster-accent:#f5a4bc;
+}
+#socials{--poster-paper:#fff1d4;--poster-accent:#ad417c;--poster-fill:#ffc879}
+#facebook{--poster-paper:#f5f3de;--poster-accent:#245a9f;--poster-fill:#c1dfff}
+#snapchat{--poster-paper:#fff9dc;--poster-accent:#c55a23;--poster-fill:#f7b82a}
+#linkedin{--poster-paper:#c7ece8;--poster-accent:#c7ece8;--poster-fill:#447586}
+#portfolio{--poster-paper:#fff0a8;--poster-accent:#5838a0;--poster-fill:#bba1f0}
+.chapter .copy > .eyebrow{
+ width:max-content;max-width:100%;font-size:clamp(10px,1.05vw,12px);font-weight:850;letter-spacing:.14em;line-height:1.3;
+ border:1.5px solid currentColor;border-radius:999px;padding:7px 14px 6px;
+ opacity:1;background:color-mix(in srgb,var(--poster-paper) 55%,transparent)
+}
+#linkedin .copy > .eyebrow{background:rgba(255,255,255,.09)}
+.chapter .copy > h2 {
+ font-family:Arial,Helvetica,sans-serif;font-weight:950;letter-spacing:-.075em;
+ font-size:clamp(60px,7.6vw,112px);line-height:.88;margin:24px 0 26px;
+ text-wrap:balance; overflow-wrap:normal;
+}
+.chapter .copy > h2 em {
+ font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.085em;line-height:.94;
+ filter:none; color:var(--poster-accent);text-wrap:balance;
+}
+#linkedin .copy > h2 em{color:#bce8db}
+.chapter .copy > p{max-width:32ch;line-height:1.55}
+
+/* Existing cards, controls, paths and notebook rules are not changed. */
+#pets > h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;letter-spacing:-.062em;font-weight:500}
+
+@media(max-width:700px){
+ .chapter .copy > h2{font-size:clamp(53px,13.2vw,78px);line-height:.91;margin:17px 0 18px;text-wrap:balance}
+ .chapter .copy > .eyebrow{font-size:10px;padding:6px 10px}
+
+}
+@media(max-width:360px){.chapter .copy > h2{font-size:clamp(44px,13vw,51px)}}
+.chapter .copy > h2{letter-spacing:-.058em}
+.chapter .copy > h2 em{letter-spacing:-.07em}
+#socials{--poster-accent:#88335e}
+#socials .copy > .eyebrow{justify-self:start;align-self:start;width:fit-content;display:inline-flex}
+#socials .copy{isolation:isolate}
+#socials .copy:after{
+ content:"";pointer-events:none;position:absolute;right:5%;top:14%;
+ width:clamp(140px,20vw,280px);aspect-ratio:1;z-index:-1;
+ background:url('/lv-camera-illustration.svg') center / contain no-repeat;
+ transform:rotate(7deg);
+}
+@media(min-width:701px) {
+ #socials .copy > h2,#socials .copy > p{max-width:70%}
+}
+@media(max-width:700px){
+ #socials .copy:after{width:clamp(70px,20vw,122px);right:0;top:28%;opacity:.88}
+ #socials .copy > h2{max-width:77%}
+ #socials .copy > p{max-width:100%}
+}
+@media(max-width:360px){#socials .copy:after{width:66px}}
+/* The current Instagram chapter reorders children using display:contents. Anchor art
+   to the actual title rather than the zero-size wrapper or whole chapter. */
+#socials .copy:after{content:none!important}
+#socials .copy > .eyebrow{width:fit-content!important;max-width:100%;align-self:center!important;margin-right:auto!important}
+#socials .copy > h2{position:relative;isolation:isolate;max-width:none!important;padding-right:25%;box-sizing:border-box}
+#socials .copy > h2:after{content:"";position:absolute;right:1%;top:50%;width:min(25%,260px);aspect-ratio:1;transform:translateY(-50%) rotate(7deg);background:url('/lv-camera-illustration.svg') center / contain no-repeat;pointer-events:none;z-index:-1}
+@media(max-width:700px){#socials .copy > h2:after{width:min(24%,110px);right:0}#socials .copy > h2{padding-right:26%;font-size:clamp(45px,12.4vw,74px)}}
+/* Original, low-contrast paper patterns between and around the cards. */
+#socials #lv-postcards{
+ background-image:url('/lv-postal-wallpaper.svg'),radial-gradient(circle at 2px 2px,#77385415 1px,transparent 1.6px);
+ background-repeat:repeat,repeat;
+ background-size:188px 188px,14px 14px;
+ background-position:center top,center top;
+ border-radius:20px;
+}
+@media(max-width:700px){#socials #lv-postcards{background-size:130px 130px,10px 10px;border-radius:16px}}
+/* Text comes into view gently once. No pinning, scrubbing, or disappearing on return. */
+@media(prefers-reduced-motion:no-preference){
+ .lv-editorial-arrived{animation:lv-editorial-intro 440ms cubic-bezier(.2,.76,.28,1) both}
+ @keyframes lv-editorial-intro{from{translate:0 12px;opacity:.78}to{translate:0 0;opacity:1}}
+ #socials .lv-ink-postcard.lv-ink-watch:not(.lv-ink-arrived):not(:focus-within){opacity:.84;translate:0 9px}
+ @keyframes lv-mail-rise{from{opacity:.84;translate:0 9px}to{opacity:1;translate:0 0}}
+}
+#snapchat{isolation:isolate}
+#snapchat .lv-snap-wall{
+ position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+ display:flex;flex-direction:column;justify-content:flex-start;gap:0;
+ font-family:Arial,Helvetica,sans-serif;font-size:clamp(50px,8.7vw,126px);font-weight:950;
+ line-height:.84;letter-spacing:-.078em;color:#b26d0b;opacity:.23;
+ mask-image:linear-gradient(90deg,transparent 0,#0005 26%,#000 60%,#000 100%);
+}
+#snapchat .lv-snap-wall-row{white-space:nowrap;width:max-content;flex:none;transform:translateX(calc(var(--wall-shift,0px) - 1.1em));}
+#snapchat .lv-snap-wall-row:nth-child(even){transform:translateX(calc(-1 * var(--wall-shift,0px) - 3em))}
+#snapchat .lv-snap-wall-row:nth-child(3n){color:#c97918}
+#snapchat .lv-snap-wall-row span{display:inline-block;margin-right:.21em}
+@media(max-width:700px){
+ #snapchat .lv-snap-wall{font-size:clamp(44px,12.1vw,76px);opacity:.24;mask-image:linear-gradient(180deg,#0004 0,#0005 49%,#000 68%,#000 100%)}
+}
+@media(prefers-reduced-motion:reduce){#snapchat .lv-snap-wall-row{transform:translateX(-1em)}#snapchat .lv-snap-wall-row:nth-child(even){transform:translateX(-3em)}}
+/* Enlarged graphic artwork spans beyond the postcard grid into the margins. */
+#socials #lv-postcards{background-image:none}
+#socials #memories{isolation:isolate}
+#socials #memories:before{
+ content:"";position:absolute;inset:0 calc((100% - 100vw)/2) -10px;z-index:-1;pointer-events:none;
+ background:url('/lv-postal-wallpaper.svg') center top / clamp(325px,35vw,490px) auto repeat;
+ mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);
+}
+@media(max-width:700px){#socials #memories:before{background-size:clamp(260px,84vw,420px) auto}}
+/* The big print is a full-section backdrop, fading into the curved border below. */
+#socials #memories:before{content:none}
+#socials.chapter{isolation:isolate}
+#socials.chapter:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('/lv-postal-wallpaper.svg') center top / clamp(330px,36vw,530px) auto repeat;
+ mask-image:linear-gradient(to bottom,transparent 0,#0005 6%,#000 17%,#000 77%,#0008 89%,transparent 100%);
+}
+@media(max-width:700px){#socials.chapter:before{background-size:clamp(280px,84vw,410px) auto;mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 84%,transparent 100%)}}
+/* Oversized printed motifs, not small repeating wallpaper. */
+#socials.chapter:before{background-size:clamp(560px,57vw,860px) auto}
+#snapchat .lv-snap-wall{
+ mask-image:linear-gradient(90deg,transparent 0,#0005 26%,#000 60%,#000 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 86%,transparent 100%);
+ mask-composite:intersect
+}
+@media(max-width:700px){
+ #socials.chapter:before{background-size:clamp(420px,125vw,650px) auto}
+ #snapchat .lv-snap-wall{mask-image:linear-gradient(to bottom,transparent 0,#0004 6%,#0005 48%,#000 68%,#000 88%,transparent 100%);mask-composite:add}
+}
+/* Supersized like printed pop-art: each motif approaches the width of a phone display. */
+#socials.chapter:before{background-size:clamp(780px,78vw,1150px) auto;background-position:center 35px}
+@media(max-width:700px){#socials.chapter:before{background-size:clamp(600px,170vw,840px) auto;background-position:44% 25px}}
+/* Howdy is still Luke's real traced handwriting; scale the entire artwork and smile together. */
+.hero .hero-copy .greeting-stickers.howdy-greeting{width:min(100%,640px)}
+.hero .howdy-word>g:first-child{stroke-width:21.5}
+@media(max-width:760px) and (orientation:portrait){
+ .hero .hero-copy .greeting-stickers.howdy-greeting{width:min(calc(100% + 18px),500px);max-width:none;position:relative;left:50%;margin:7px 0 9px;transform:translateX(-50%)}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:480px) and (max-width:1040px){
+ .hero .hero-copy .greeting-stickers.howdy-greeting{width:min(100%,clamp(193px,62svh,335px))}
+}
+@media(orientation:landscape) and (max-height:375px) and (min-width:480px) and (max-width:1040px){
+ .hero .hero-copy .greeting-stickers.howdy-greeting{width:min(100%,180px)}
+}
+/* The print ends at the actual heart wave, not a gradient or straight rectangular seam. */
+main{--lv-postal-size:clamp(780px,78vw,1150px);--lv-postal-x:center;--lv-postal-y:35px}
+#socials.chapter:before{
+ mask-image:none!important;-webkit-mask-image:none!important;
+ background-size:var(--lv-postal-size) auto;background-position:var(--lv-postal-x) var(--lv-postal-y);
+}
+main>#socials+.luke-edge.edge-love.edge-over-portrait{
+ background-color:var(--edge-from);background-image:url('/lv-postal-wallpaper.svg');
+ background-repeat:repeat;background-size:var(--lv-postal-size) auto;
+ background-position:var(--lv-postal-x) calc(var(--lv-postal-y) - var(--lv-ig-pattern-offset,0px));
+}
+main>#socials+.luke-edge.edge-love.edge-over-portrait::before{display:none}
+@media(max-width:700px){main{--lv-postal-size:clamp(600px,170vw,840px);--lv-postal-x:44%;--lv-postal-y:25px}}
+/* Generous travel, with sufficient repeated type on both sides at every position. */
+#snapchat .lv-snap-wall-row{transform:translateX(calc(var(--wall-shift,0px) - var(--wall-travel,0px) - 1.1em))}
+#snapchat .lv-snap-wall-row:nth-child(even){transform:translateX(calc(-1 * var(--wall-shift,0px) - var(--wall-travel,0px) - 3em))}
+@media(prefers-reduced-motion:reduce){
+ #snapchat .lv-snap-wall-row{transform:translateX(-1em)}
+ #snapchat .lv-snap-wall-row:nth-child(even){transform:translateX(-3em)}
+}
+/* Clean social sections: no redundant mini-headings or divider rules. */
+.chapter .play-panel > .play-kicker,
+.chapter .play-panel > h3,
+.chapter .play-panel > .fact-instruction{display:none!important}
+.chapter .play-panel{border:0!important;border-top:0!important;padding-top:0;margin-top:20px}
+#socials>.play-panel{border:0!important;padding:clamp(14px,3vw,24px);margin-top:18px}
+/* The scroll-linked lettering has one solid, uniform ink from top to bottom. */
+#snapchat .lv-snap-wall{
+ mask:none!important;-webkit-mask:none!important;opacity:1!important;color:#f1df62;
+}
+#snapchat .lv-snap-wall-row:nth-child(3n){color:inherit}
+/* Keep headlines entirely clean. The oversized, spaced sparkles begin behind
+   the actual postcards and continue into the divider. */
+main{--lv-postal-size:clamp(680px,69vw,960px);--lv-postal-x:center;--lv-postal-y:0px}
+#socials.chapter:before{inset:var(--lv-ig-pattern-start,320px) 0 0;mask:none!important}
+@media(max-width:700px){main{--lv-postal-size:clamp(430px,127vw,610px);--lv-postal-x:46%;--lv-postal-y:0px}}
+/* Keep only the illustrated section boundaries; remove ordinary separators.
+   Notebook paper rules, card trim, address lines and link affordances remain. */
+.hero .hero-navigation,.chapter,.chapter .fact-layout,#blog .journal-empty,#blog .journal-share{border-top:0!important}
+#blog .journal-post{border-bottom:0!important}
+/* Make the solid graphics visible around the individual cards, and up into the
+   Instagram title, without altering the cards' sizes or the original sky. */
+#socials.chapter:before{inset:0;mask:none!important}
+main{--lv-postal-size:clamp(690px,72vw,990px);--lv-postal-x:center;--lv-postal-y:0px}
+#socials #lv-postcards{gap:clamp(26px,3vw,39px)}
+@media(max-width:700px){
+ main{--lv-postal-size:clamp(510px,145vw,680px);--lv-postal-x:47%;--lv-postal-y:0px}
+ #socials #lv-postcards{gap:28px}
+}
+/* Matching, substantially larger sun and moon. They stay in the existing
+   sky layer, behind the handwriting, decorative planets and portrait. */
+.lv-sky .lv-orb{width:clamp(125px,17vw,236px)}
+.lv-sky .lv-moon svg{transform:rotate(var(--lv-moon-spin,0deg));transform-origin:center}
+@media(max-width:760px){.lv-sky .lv-orb{width:clamp(108px,30vw,150px)}}
+@media(orientation:landscape) and (max-height:540px){.lv-sky .lv-orb{width:clamp(98px,23svh,145px)}}
+@media(prefers-reduced-motion:reduce){.lv-sky .lv-moon svg{transform:none}}
+/* The rows begin above the Snapchat section, so the first visible fragment is
+   continuous through the upper wave. The same typography extends below it. */
+#snapchat .lv-snap-wall{top:-3em;overflow:visible}
+.lv-snap-edge-copy{position:relative;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.lv-snap-edge-rows{
+ position:absolute;left:0;right:0;display:flex;flex-direction:column;gap:0;
+ font-family:Arial,Helvetica,sans-serif;font-weight:950;line-height:.84;letter-spacing:-.078em;color:#f1df62;
+}
+.lv-snap-edge-rows .lv-snap-wall-row{white-space:nowrap;width:max-content;flex:none;transform:translateX(calc(var(--wall-shift,0px) - var(--wall-travel,0px) - 1.1em))}
+.lv-snap-edge-rows .lv-snap-wall-row[data-parity="1"]{transform:translateX(calc(-1 * var(--wall-shift,0px) - var(--wall-travel,0px) - 3em))}
+.lv-snap-edge-rows .lv-snap-wall-row span{display:inline-block;margin-right:.21em}
+@media(prefers-reduced-motion:reduce){
+ .lv-snap-edge-rows .lv-snap-wall-row{transform:translateX(-1em)}
+ .lv-snap-edge-rows .lv-snap-wall-row[data-parity="1"]{transform:translateX(-3em)}
+}
+/* Zero-size baseline landmark to align the native SVG divider lettering. */
+#snapchat .lv-snap-baseline{display:inline-block;width:0;height:0;line-height:0;font-size:0;vertical-align:baseline;padding:0;margin:0;border:0;pointer-events:none}
+.lv-snap-native-edge-ink{pointer-events:none;user-select:none}
+/* iOS-safe painted boundaries: no HTML or SVG text can escape the colored pixels.
+   The original animated SVG draws the wave outline, ribbons and stickers on top. */
+.lv-snap-edge-painted{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+.luke-edge.lv-snap-canvas-active>.lv-snap-edge-painted{display:block}
+.luke-edge.lv-snap-canvas-active>svg{z-index:1}
+.luke-edge.lv-snap-canvas-active .lv-snap-canvas-yellow,.luke-edge.lv-snap-canvas-active .lv-snap-canvas-base{fill:transparent!important}
+main>.luke-edge.edge-chaos.lv-snap-canvas-active{background:var(--edge-to)}
+
+/* The music section sits between the journal and the footer. Its two artwork
+   layers share the same coordinate space on every screen size. */
+.lv-music{position:relative;isolation:isolate;background:#ffda62;color:#073b91;text-align:center;padding:clamp(42px,7vw,84px) 16px clamp(38px,6vw,72px);overflow:hidden}
+.lv-music-heading{font-size:clamp(40px,7.5vw,90px);font-weight:800;letter-spacing:-.065em;line-height:1.02;margin:0 auto 14px}
+.lv-music-heading em{font-family:Georgia,serif;font-weight:400;color:#102955}
+.lv-music .lv-spotify[data-record]{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(12px,3vw,32px);width:min(100%,1060px);margin:0 auto;text-align:center}
+.lv-music .lv-spotify[hidden]{display:none!important}
+.lv-vinyl-stage{position:relative;display:block;width:min(110vw,1020px);max-width:none;aspect-ratio:1;min-width:0;isolation:isolate}
+.lv-vinyl-deck{position:absolute;inset:0}
+.lv-vinyl-platter{position:absolute;left:48%;top:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:1;filter:drop-shadow(0 14px 20px #08071070)}
+.lv-vinyl-disc{width:100%;height:100%;display:block;object-fit:contain;transform-origin:center}
+.lv-vinyl-arm{position:absolute;left:61%;top:12%;width:39%;height:auto;z-index:2;pointer-events:none;filter:drop-shadow(3px 6px 5px #0008)}
+.lv-spotify-player{min-width:0;width:min(100%,480px);margin:0 auto}
+.lv-music .lv-spotify-links{display:flex;justify-content:center;margin:12px 0 0}
+.lv-music .lv-spotify-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;min-height:44px;border:1px solid #073b91;border-radius:99px;background:#073b91;color:#fff9ee;font:600 14px/1.2 Arial,sans-serif;text-decoration:none}
+.lv-music .lv-spotify-open:is(:hover,:focus-visible){background:#102955;border-color:#102955}
+
+@media(max-width:600px){.lv-music{padding-inline:8px}.lv-music .lv-spotify-player{width:calc(100% - 24px)}}
+
+
+.lv-music .lv-spotify-kicker,.lv-music .lv-spotify-placeholder{color:#102955}.lv-music .lv-spotify-placeholder{border-color:#073b9166;background:#fff2ae}.lv-music-edge{display:block;width:100%;height:clamp(38px,7vw,82px);background:#1c182f;line-height:0;margin:0}.lv-music-edge svg{display:block;width:100%;height:100%}
+
+/* A single rotating surface keeps custom text locked to the vinyl grooves. */
+.lv-vinyl-platter{container-type:inline-size}
+.lv-vinyl-rotating{position:relative;width:100%;height:100%;transform:rotate(var(--lv-record-spin,0deg));transform-origin:50% 50%}
+.lv-vinyl-custom-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:37%;aspect-ratio:1;border-radius:50%;background:#ffd456;color:#15110a;box-sizing:border-box;border:1px solid #d3a43d;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3%;padding:3.5cqw 4cqw;text-align:center;box-shadow:inset 0 0 0 2px #ffdf80;overflow:hidden;font-family:Arial,sans-serif}
+.lv-vinyl-label-brand,.lv-vinyl-label-rpm{font-size:clamp(8px,1.65cqw,19px);font-weight:800;letter-spacing:.05em;flex-shrink:0;line-height:1.15}
+.lv-vinyl-label-message{display:block;font-size:clamp(12px,4.0cqw,42px);font-weight:800;line-height:1.08;overflow-wrap:anywhere;max-width:100%}
+.lv-vinyl-custom-label[data-length=medium] .lv-vinyl-label-message{font-size:clamp(11px,3.1cqw,32px)}
+.lv-vinyl-custom-label[data-length=long] .lv-vinyl-label-message{font-size:clamp(10px,2.55cqw,26px);line-height:1.12}
+.lv-record-admin-preview{width:150px;aspect-ratio:1;background:#ffd456;color:#15110a;border-radius:50%;display:grid;place-items:center;padding:22px;margin:12px auto;box-sizing:border-box;text-align:center;overflow-wrap:anywhere;font-size:13px;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.lv-vinyl-rotating{transform:none}}
+
+/* Oversized editorial crop: the disc center deliberately sits near the left edge. The tonearm remains visible, stationary, and aligned with the grooves. */
+.lv-music .lv-vinyl-stage{width:190vw;max-width:none;justify-self:center;transform:translateX(-40vw);margin:0;aspect-ratio:1;height:auto}
+.lv-music .lv-spotify[data-record]{gap:clamp(8px,2vw,24px)}
+
+.lv-music .lv-vinyl-stage .lv-vinyl-deck{inset:0;width:100%;aspect-ratio:1;transform:none}
+@media(min-width:900px){.lv-music .lv-vinyl-stage{width:175vw;transform:translateX(-34vw)}}
+
+/* An original musical crescendo flows into the starry footer. */
+.lv-music-edge{position:relative;height:clamp(105px,13vw,182px);overflow:hidden;isolation:isolate}
+.lv-music-edge .lv-music-wave{position:absolute;inset:0}
+.lv-music-glyph{display:block;position:absolute;width:clamp(19px,4.7vw,54px);aspect-ratio:1;color:#164db0;z-index:2;filter:drop-shadow(0 2px 1px #1c182f18)}
+.lv-music-glyph svg{display:block;width:100%;height:100%}
+.lv-music-note-one{left:7%;top:20%;transform:rotate(-19deg)}
+.lv-music-note-two{left:42%;top:11%;transform:rotate(13deg)}
+.lv-music-note-three{right:9%;top:20%;transform:rotate(23deg)}
+.lv-music-star-one{left:27%;top:66%;color:#ffda62;width:clamp(12px,2.5vw,27px);transform:rotate(-12deg)}
+.lv-music-star-two{right:27%;top:53%;color:#ffe99d;width:clamp(14px,2.8vw,31px);transform:rotate(9deg)}
+.lv-music-star-three{left:55%;bottom:7%;color:#7ba3ff;width:clamp(10px,1.7vw,20px)}
+
+/* Landscape carries the same full-bleed silhouette with less vertical travel. */
+@media(orientation:landscape) and (max-height:600px){.lv-music{padding-block:28px 24px}.lv-music .lv-vinyl-stage{width:155vw;transform:translateX(-24.4vw)}.lv-music-heading{font-size:clamp(36px,6.5vw,58px)}.lv-music-edge{height:clamp(76px,11vh,112px)}}
+
+.lv-music-edge .lv-music-wave{transform-origin:50% 100%;transform:scaleY(var(--lv-music-wave-scale,1))}
+.lv-music-note-one{transform:translateY(var(--lv-music-note-lift,0px)) rotate(calc(-19deg + var(--lv-music-note-turn,0deg)))}
+.lv-music-note-two{transform:translateY(var(--lv-music-note-dip,0px)) rotate(calc(13deg - var(--lv-music-note-turn,0deg)))}
+.lv-music-note-three{transform:translateY(var(--lv-music-note-lift,0px)) rotate(calc(23deg + var(--lv-music-note-turn,0deg)))}
+.lv-music-star-one,.lv-music-star-two,.lv-music-star-three{scale:var(--lv-music-star-scale,1)}
+@media(prefers-reduced-motion:reduce){.lv-music-edge .lv-music-wave{transform:none}.lv-music-glyph{scale:1}}

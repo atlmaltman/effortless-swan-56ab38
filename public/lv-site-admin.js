@@ -109,6 +109,7 @@ function cropEditor(host,file,img,onSave,onSkip){
   draw();
 }
 const VIDEO_CHUNK=3*1024*1024,VIDEO_MAX=12*1024*1024;
+const stripeColor=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():fallback;
 const DESIGNS=[['classic','Original'],['scalloped','Vintage wavy'],['airmail','Retro airmail']];
 function designPicker(host,m){
   const label=el('label','','Postcard design');const select=el('select');
@@ -117,8 +118,14 @@ function designPicker(host,m){
   label.append(select);host.append(label);
   const mini=el('div','lv-design-swatch');const photo=el('img');photo.src=m.src;photo.alt='Postcard design preview';
   const text=el('span','lv-design-swatch-title',m.location||'Greetings from The Lukeverse');mini.append(photo,text);host.append(mini);
-  const update=()=>{mini.dataset.design=select.value};select.addEventListener('change',update);update();
-  return select;
+  const colors=el('div','lv-stripe-controls');host.append(colors);
+  const colorA=el('input');colorA.type='color';colorA.value=stripeColor(m.stripeA,'#a9444b');
+  const colorB=el('input');colorB.type='color';colorB.value=stripeColor(m.stripeB,'#365b79');
+  field(colors,'First stripe color',colorA);field(colors,'Second stripe color',colorB);
+  const reset=btn(colors,'Reset original stripes',()=>{colorA.value='#a9444b';colorB.value='#365b79';update()});
+  const update=()=>{mini.dataset.design=select.value;colors.hidden=select.value!=='airmail';mini.style.setProperty('--lv-stripe-a',colorA.value);mini.style.setProperty('--lv-stripe-b',colorB.value)};
+  [select,colorA,colorB].forEach(control=>control.addEventListener(control===select?'change':'input',update));update();
+  return {select,colorA,colorB};
 }
 function stampPicker(host,m){
   const stamps=window.LVPostcardStamps||{};const options=["peach","celestial","elmo","skylar","pets","christmas","birthday","pride","adventure"].filter(id=>stamps[id]).map(id=>[id,stamps[id]]);
@@ -242,7 +249,7 @@ function memoriesPanel(p){
       const local=el("input");local.type="checkbox";local.checked=!!m.localPostmark;field(f,"Use the memory location on the postmark",local);
       if(m.videoSrc)f.append(el('p','lv-hint','Video postcard · muted looping playback · saved cover frame')) ;
       const actions=el('div','lv-row');
-      btn(actions,'Save',()=>run('Saving…',async()=>{const r=await api('/memories/'+encodeURIComponent(m.id),{method:'PATCH',json:{caption:cap.value,location:loc.value,memoryDate:date.value||null,design:design.value,stamp:stamp.value,greeting:greeting.value,localPostmark:local.checked}});items[i]=r.memory;draw();status.textContent='Memory saved.'}),false);
+      btn(actions,'Save',()=>run('Saving…',async()=>{const r=await api('/memories/'+encodeURIComponent(m.id),{method:'PATCH',json:{caption:cap.value,location:loc.value,memoryDate:date.value||null,design:design.select.value,stripeA:stripeColor(design.colorA.value,'#a9444b'),stripeB:stripeColor(design.colorB.value,'#365b79'),stamp:stamp.value,greeting:greeting.value,localPostmark:local.checked}});items[i]=r.memory;draw();status.textContent='Memory saved.'}),false);
       btn(actions,'↑',()=>move(i,-1)).setAttribute('aria-label','Move earlier');
       btn(actions,'↓',()=>move(i,1)).setAttribute('aria-label','Move later');
       const del=btn(actions,'Delete',()=>{if(!confirm('Delete this memory and its photo or video?'))return;run('Deleting…',async()=>{await api('/memories/'+encodeURIComponent(m.id),{method:'DELETE'});items.splice(i,1);draw();status.textContent='Memory deleted.'})});del.className='ja-danger';
@@ -308,15 +315,23 @@ function factsPanel(p){
 
 /* ---------- Spotify ---------- */
 function spotifyPanel(p){
-  p.append(el('h3','','Spotify'),el('p','lv-hint','Paste a Spotify link to a track, album, playlist, artist, podcast or episode (Share → Copy link in Spotify). The player stays in the footer without autoplay. Spotify controls playback and clip length.'));
+  p.append(el('h3','','Spotify'),el('p','lv-hint','Paste a Spotify link to a track, album, playlist, artist, podcast or episode (Share → Copy link in Spotify). The player appears in the music section without autoplay. Spotify controls playback and clip length.'));
   const url=field(p,'Spotify link',input('',{max:500,placeholder:'https://open.spotify.com/playlist/…'}));
   const label=field(p,'Heading (optional)',input('',{max:80,placeholder:'On repeat'}));
   const status=el('p','lv-admin-status');status.setAttribute('role','status');const row=el('div','lv-row');const preview=el('div','lv-sp-preview');p.append(row,status,preview);
   const show=sp=>{preview.replaceChildren();if(sp&&window.LVExperience)preview.append(window.LVExperience.spotifyFrame(sp))};
   const go=async(msg,fn)=>{row.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent=msg;try{await fn();await refreshPublic()}catch(e){status.textContent=e.message}finally{row.querySelectorAll('button').forEach(b=>b.disabled=false)}};
-  btn(row,'Save Spotify player',()=>go('Saving…',async()=>{const r=await api('/settings/spotify',{method:'PUT',json:{url:url.value,label:label.value}});show(r.spotify);status.textContent='Saved. The player is live in the footer.'}),false);
+  btn(row,'Save Spotify player',()=>go('Saving…',async()=>{const r=await api('/settings/spotify',{method:'PUT',json:{url:url.value,label:label.value}});show(r.spotify);status.textContent='Saved. The player is live in the music section.'}),false);
   btn(row,'Remove player',()=>{if(!confirm('Remove the Spotify player from the site?'))return;go('Removing…',async()=>{await api('/settings/spotify',{method:'DELETE'});url.value='';label.value='';show(null);status.textContent='Spotify player removed.'})});
-  p._refresh=async()=>{try{const {spotify:sp}=await current();if(sp){url.value='https://open.spotify.com/'+sp.type+'/'+sp.id;label.value=sp.label||''}show(sp)}catch(e){status.textContent=e.message}};
+  p.append(el('h3','','Record label'),el('p','lv-hint','Write a short message for the yellow center of your spinning vinyl. Leave it blank to restore the original artwork. This is independent of your playlist.'));
+  const message=field(p,'Custom record message',area('',{max:64,rows:2}));
+  const labelPreview=el('div','lv-record-admin-preview'),labelStatus=el('p','lv-admin-status');labelStatus.setAttribute('role','status');
+  const labelRow=el('div','lv-row');p.append(labelPreview,labelRow,labelStatus);
+  const paintLabel=()=>{labelPreview.replaceChildren();const value=message.value.trim();if(!value){labelPreview.append(el('span','','Original Lukeverse Records artwork'));return}labelPreview.append(el('strong','',value));};
+  message.addEventListener('input',paintLabel);
+  const changeLabel=async(reset=false)=>{labelRow.querySelectorAll('button').forEach(b=>b.disabled=true);labelStatus.textContent='Saving…';try{const r=await api('/settings/record',reset?{method:'DELETE'}:{method:'PUT',json:{message:message.value}});message.value=r.record?.message||'';paintLabel();await refreshPublic();labelStatus.textContent=reset?'Original artwork restored.':'Record message saved.'}catch(e){labelStatus.textContent=e.message}finally{labelRow.querySelectorAll('button').forEach(b=>b.disabled=false)}};
+  btn(labelRow,'Save record message',()=>changeLabel(),false);btn(labelRow,'Restore original label',()=>changeLabel(true));
+  p._refresh=async()=>{try{const {spotify:sp,record}=await current();url.value=sp?'https://open.spotify.com/'+sp.type+'/'+sp.id:'';label.value=sp?.label||'';message.value=record?.message||'';paintLabel();show(sp)}catch(e){status.textContent=e.message}};
   p._refresh();
 }
 

@@ -10,7 +10,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 const formatDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?new Date(v+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}):'';
 
 /* ---------------- Editable content ---------------- */
-let content={memories:[],facts:null,spotify:null};
+let content={memories:[],facts:null,spotify:null,record:null};
 
 function applyFacts(f){
   const base=window.LV_FACTS_DEFAULT;if(!base)return;
@@ -126,6 +126,10 @@ function renderMemories(){
   list.forEach(m=>{
     const card=el('figure','lv-postcard lv-real-postcard');
     card.dataset.design=['classic','scalloped','airmail'].includes(m.design)?m.design:'classic';
+    // Only validated hex colors become CSS custom properties; old cards retain original stripes.
+    for(const [key,prop,fallback] of [['stripeA','--lv-stripe-a','#a9444b'],['stripeB','--lv-stripe-b','#365b79']]){
+      card.style.setProperty(prop,typeof m[key]==='string'&&/^#[0-9a-f]{6}$/i.test(m[key])?m[key].toLowerCase():fallback);
+    }
     const front=el('div','lv-pc-front'),back=el('div','lv-pc-back');
     back.hidden=true;
     const photo=el('div','lv-postcard-photo');
@@ -232,16 +236,28 @@ function spotifyFrame(sp){
   f.allow='clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   return f;
 }
+function vinylRecord(message=""){
+ const stage=el('div','lv-vinyl-stage');stage.setAttribute('aria-label','Lukeverse Records, The Soundtrack to My Life');
+ const deck=el('div','lv-vinyl-deck');
+ const platter=el('div','lv-vinyl-platter'),record=el('img','lv-vinyl-disc');
+ record.src='/lv-vinyl-photo.webp';record.alt='Blue vinyl record with a yellow Lukeverse Records label';record.decoding='async';record.loading='lazy';
+ const rotating=el("div","lv-vinyl-rotating");rotating.append(record);
+ if(message){const label=el("div","lv-vinyl-custom-label");label.append(el("span","lv-vinyl-label-brand","LUKEVERSE RECORDS"),el("strong","lv-vinyl-label-message",message),el("span","lv-vinyl-label-rpm","SIDE A · 33⅓ RPM"));label.dataset.length=message.length>42?"long":message.length>22?"medium":"short";rotating.append(label);record.alt="Blue vinyl record";}
+ platter.append(rotating);deck.append(platter);
+ const arm=el('img','lv-vinyl-arm');arm.src='/lv-tonearm-photo.webp';arm.alt='';arm.setAttribute('aria-hidden','true');arm.loading='lazy';deck.append(arm);stage.append(deck);
+ return stage;
+}
 let renderedSpotify='';
 function renderSpotify(){
   const box=$('lv-spotify');if(!box)return;
   const sp=content.spotify,valid=sp&&SP_TYPES.includes(sp.type)&&/^[A-Za-z0-9]{22}$/.test(sp.id||'');
-  const key=valid?[sp.type,sp.id,sp.label].join(':'):'none';
+  const message=typeof content.record?.message==='string'?content.record.message.slice(0,128).trim():'';
+  const key=JSON.stringify([valid?sp:null,message]);
   if(key===renderedSpotify)return;
   renderedSpotify=key;box.replaceChildren();
   if(!valid){
-    if(window.LV_PREVIEW){box.hidden=false;box.append(el('div','lv-spotify-kicker','On repeat'),el('div','lv-spotify-placeholder','Add a Spotify link in Journal admin to display it here.'))}
-    else box.hidden=true;
+    if(window.LV_PREVIEW||window.LV_RECORD_PREVIEW){box.hidden=false;box.dataset.record='true';const player=el('div','lv-spotify-player');player.append(el('div','lv-spotify-kicker','On repeat'),el('div','lv-spotify-placeholder','Spotify player stays here when your playlist is connected.'));box.append(vinylRecord(message),player)}
+    else{box.hidden=false;box.dataset.record='true';box.append(vinylRecord(message))}
     return;
   }
   const links=el('div','lv-spotify-links'),open=el('a','lv-spotify-open','Open in Spotify');
@@ -249,7 +265,8 @@ function renderSpotify(){
   open.href='https://open.spotify.com/'+sp.type+'/'+encodeURIComponent(sp.id);
   open.target='_blank';open.rel='noopener noreferrer';
   links.append(open);
-  box.hidden=false;box.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),spotifyFrame(sp),links);
+  const player=el('div','lv-spotify-player');player.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),spotifyFrame(sp),links);
+  box.hidden=false;box.dataset.record='true';box.append(vinylRecord(message),player);
 }
 
 let contentRequest=0;
@@ -279,7 +296,7 @@ async function requestContent(){
 }
 function validateContent(data){
   if(!data||!Array.isArray(data.memories))throw Error('Invalid site content');
-  return {memories:data.memories,facts:data.facts||null,spotify:data.spotify||null};
+  return {memories:data.memories,facts:data.facts||null,spotify:data.spotify||null,record:data.record||null};
 }
 async function loadContent(){
   const generation=++contentRequest;

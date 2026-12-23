@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import { verifyFirebaseToken, requireAdmin, ADMIN_UID, FIREBASE_PROJECT_ID } from "../lib/firebase-auth.ts";
-import { cleanText, cleanDate, parseSpotify, validateFacts, validateMemoryFields, sniffImage } from "../lib/content.ts";
+import { cleanText, cleanDate, parseSpotify, validateRecord, validateFacts, validateMemoryFields, sniffImage } from "../lib/content.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -91,4 +91,12 @@ test("video byte ranges and Safari media probe",()=>{
   assert.deepEqual(videoRange("bytes=-12",100),{start:88,end:99,partial:true});
   assert.deepEqual(videoRange("bytes=10-500",100),{start:10,end:99,partial:true});
   for(const bad of ["bytes=100-","bytes=12-1","bytes=0-1,4-5","bytes=-0","bytes=-","garbage"])assert.equal(videoRange(bad,100),null);
+});
+
+test("record message is separate, plain text and limited", () => {
+  assert.deepEqual(validateRecord({message:"  Music   is life!  "}), {message:"Music is life!"});
+  assert.deepEqual(validateRecord({message:""}), {message:""});
+  assert.throws(()=>validateRecord({message:"x".repeat(65)}));
+  assert.throws(()=>validateRecord({message:{html:"no"}}));
+  assert.throws(()=>validateRecord(null));
 });

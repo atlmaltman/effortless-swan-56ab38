@@ -8,11 +8,11 @@ import { db } from "../../db/index.js";
 import { memories, siteSettings } from "../../db/schema.js";
 import { AuthError, requireAdmin } from "../../lib/firebase-auth.js";
 import {
-  MAX_IMAGE_BYTES, MAX_MEMORIES, ValidationError, cleanText, sniffImage, validateFacts, validateMemoryFields, validateSpotify,
+  MAX_IMAGE_BYTES, MAX_MEMORIES, ValidationError, cleanText, sniffImage, validateFacts, validateMemoryFields, validateSpotify, validateRecord,
   MAX_VIDEO_BYTES, VIDEO_CHUNK_BYTES, isVideoType, sniffVideo, validUploadId, videoParts, videoRange,
 } from "../../lib/content.js";
 
-const SETTINGS: Record<string, (v: unknown) => unknown> = { facts: validateFacts, spotify: validateSpotify };
+const SETTINGS: Record<string, (v: unknown) => unknown> = { facts: validateFacts, spotify: validateSpotify, record: validateRecord };
 const photos = () => getStore("memories");
 const videos = () => getStore({name:"memory-videos",consistency:"strong"});
 const partKey = (id: string, i: number) => `${id}/part-${i}`;
@@ -28,7 +28,9 @@ type Row = typeof memories.$inferSelect;
 const DESIGN_PREFIX = "postcard-design:";
 const validDesign = (v: unknown) => typeof v === "string" && ["classic","scalloped","airmail"].includes(v) ? v : "classic";
 const validStamp = (v: unknown) => typeof v === "string" && ["peach","celestial","pets","elmo","skylar","christmas","birthday","pride","adventure"].includes(v) ? v : "peach";
-const appearance = (value: any) => ({design:validDesign(typeof value==="string"?value:value?.design),stamp:validStamp(value?.stamp),greeting:typeof value?.greeting==="string"?value.greeting:"",localPostmark:value?.localPostmark===true});
+const validStripeColor=(v:unknown):v is string=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
+const stripeColor=(v:unknown,fallback:string)=>validStripeColor(v)?v.toLowerCase():fallback;
+const appearance = (value: any) => ({design:validDesign(typeof value==="string"?value:value?.design),stamp:validStamp(value?.stamp),greeting:typeof value?.greeting==="string"?value.greeting:"",localPostmark:value?.localPostmark===true,stripeA:stripeColor(value?.stripeA,"#a9444b"),stripeB:stripeColor(value?.stripeB,"#365b79")});
 const publicMemory = (m: Row, value: unknown = null) => ({
   ...appearance(value),
   id: m.id,
@@ -43,7 +45,7 @@ const listMemories = () => db.select().from(memories).orderBy(asc(memories.sortO
 async function readContent() {
   const [rows, settings] = await Promise.all([listMemories(), db.select().from(siteSettings)]);
   const byKey = Object.fromEntries(settings.map((s) => [s.key, s.value]));
-  return { memories: rows.map(m=>publicMemory(m,byKey[DESIGN_PREFIX+m.id])), facts: byKey.facts ?? null, spotify: byKey.spotify ?? null };
+  return { memories: rows.map(m=>publicMemory(m,byKey[DESIGN_PREFIX+m.id])), facts: byKey.facts ?? null, spotify: byKey.spotify ?? null, record: byKey.record ?? null };
 }
 
 async function readBody(req: Request, limit = 64 * 1024) {
@@ -170,6 +172,7 @@ async function updateMemory(req: Request, id: string) {
   const body = await readBody(req), fields = validateMemoryFields(body);
   if (body.design !== undefined && validDesign(body.design)!==body.design) throw new ValidationError("Unknown postcard design");
   if (body.stamp !== undefined && validStamp(body.stamp)!==body.stamp) throw new ValidationError("Unknown postcard stamp");
+  for(const color of [body.stripeA,body.stripeB])if(color!==undefined&&!validStripeColor(color))throw new ValidationError("Invalid stripe color");
   const greeting=body.greeting===undefined?undefined:cleanText(body.greeting,55);
   if(body.localPostmark!==undefined&&typeof body.localPostmark!=="boolean")throw new ValidationError("Invalid postmark option");
   return await db.transaction(async tx=>{
@@ -182,7 +185,9 @@ async function updateMemory(req: Request, id: string) {
     if(body.stamp!==undefined)value.stamp=body.stamp;
     if(greeting!==undefined)value.greeting=greeting;
     if(body.localPostmark!==undefined)value.localPostmark=body.localPostmark;
-    if(body.design!==undefined||body.stamp!==undefined||greeting!==undefined||body.localPostmark!==undefined)await tx.insert(siteSettings).values({key,value}).onConflictDoUpdate({target:siteSettings.key,set:{value,updatedAt:new Date()}});
+    if(body.stripeA!==undefined)value.stripeA=body.stripeA.toLowerCase();
+    if(body.stripeB!==undefined)value.stripeB=body.stripeB.toLowerCase();
+    if(body.design!==undefined||body.stamp!==undefined||greeting!==undefined||body.localPostmark!==undefined||body.stripeA!==undefined||body.stripeB!==undefined)await tx.insert(siteSettings).values({key,value}).onConflictDoUpdate({target:siteSettings.key,set:{value,updatedAt:new Date()}});
     return json({memory:publicMemory(row,value)});
   });
 }

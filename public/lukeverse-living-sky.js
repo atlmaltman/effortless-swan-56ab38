@@ -96,8 +96,10 @@ function skyLayout(){
  if(v){sky.style.setProperty('--lv-visual-y',(v.top-box.top)+'px');sky.style.setProperty('--lv-visual-h',v.height+'px');}
  const mobile=w<=760;
  // Fit the arc into the top sky rather than moving across the portrait or navigation.
- const margin=mobile?Math.max(38,w*.16):Math.max(80,w*.13);
  const radius=sun.getBoundingClientRect().width/2;
+ // Larger matching celestial bodies may pass behind artwork, but their own discs
+ // remain within the sky's lateral edges, including landscape and narrow phones.
+ const margin=Math.min(w*.46,Math.max(radius+8,mobile?Math.max(38,w*.16):Math.max(80,w*.13)));
  const headerBottom=Math.max(0,top.getBoundingClientRect().bottom-box.top);
  const greetingTop=(hero.querySelector('.greeting-stickers')?.getBoundingClientRect().top??(box.top+142))-box.top;
  const gridTop=hero.querySelector('.hero-grid').getBoundingClientRect().top-box.top;
