@@ -81,5 +81,24 @@ html = html.replace(/<\/body>/i, tags + '</body>');
 const fbPortrait = /<img alt="Luke enjoying an outdoor adventure" class="portrait" src="[^"]+"\s*\/>/;
 html = html.replace(fbPortrait, '<img alt="Luke dancing in a sparkling black and silver outfit" class="portrait lv-facebook-dancing" src="/lv-facebook-dancing.webp"/>');
 html = html.replace(/<\/head>/i, '<style id="lv-facebook-dancing-style">#facebook.lv-has-lava-lamp .visual .portrait.lv-facebook-dancing{-webkit-mask-image:none;mask-image:none;object-fit:contain;object-position:center bottom}</style></head>');
+// Luke's photograph, cut out as a small decorative sunflower sticker.
+// Place only in existing photo-side gutters, away from interactive controls.
+for (const [name, marker] of [['hero','class="hero"'],['snapchat','id="snapchat"'],['portfolio','id="portfolio"']]) {
+  const start = html.indexOf(marker);
+  const end = html.indexOf('</section>', start);
+  if (start < 0 || end < 0) throw new Error('Missing sunflower section: ' + name);
+  const chapter = html.slice(start,end);
+  if (!chapter.includes('<div class="visual">')) throw new Error('Missing sticker lane: ' + name);
+  const sticker = '<img class="lv-sunflower-sticker lv-sunflower-' + name + '" alt="" aria-hidden="true" width="224" height="224" decoding="async" src="/lv-sunflower-sticker.webp">';
+  html = html.slice(0,start) + chapter.replace('<div class="visual">','<div class="visual">'+sticker) + html.slice(end);
+}
+html = html.replace(/<\/head>/i, `<style id="lv-sunflower-styles">
+.lv-sunflower-sticker{position:absolute!important;display:block;width:var(--decor-size,40px);height:var(--decor-size,40px);object-fit:contain;pointer-events:none;z-index:4;filter:drop-shadow(1.5px 0 0 #fff9e9) drop-shadow(-1.5px 0 0 #fff9e9) drop-shadow(0 1.5px 0 #fff9e9) drop-shadow(0 -1.5px 0 #fff9e9) drop-shadow(0 1px 1px #8b5c24aa);animation:lv-sunflower-float 4.8s ease-in-out infinite;transform:rotate(-9deg)}
+.lv-sunflower-hero{right:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:48%}
+.lv-sunflower-snapchat{left:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:49%;animation-delay:-1.6s}
+.lv-sunflower-portfolio{right:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:46%;animation-delay:-2.8s}
+@keyframes lv-sunflower-float{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.lv-sunflower-sticker{animation:none!important}}
+</style></head>`);
 fs.writeFileSync(file, addSplash(html, { preview: !isProduction }));
 console.log(`Injected ${scripts.length} scripts (${isProduction ? 'production' : 'preview'} build).`);
