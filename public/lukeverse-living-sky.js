@@ -85,13 +85,22 @@ html.lv-living .hero .visual{--sticker-lane:clamp(28px,5vw,48px)}
 document.head.append(style);
 const root=document.documentElement;root.classList.add('lv-living');
 const themeColor=document.querySelector('meta[name="theme-color"]');
-let skyChrome='#211a38';
+let skyChrome='#211a38',lastChrome='';
 function syncChrome(){
- const color=document.querySelector('dialog.lv-rainbow-reward[open]')?'#100b21':skyChrome;
- root.style.backgroundColor=color;
+ const universe=document.querySelector('dialog.lv-rainbow-reward[open]');
+ const footer=document.querySelector('.footer');
+ const footerVisible=footer&&footer.getBoundingClientRect().top<innerHeight;
+ const inHero=hero.getBoundingClientRect().bottom>0;
+ const color=universe?'#100b21':footerVisible||!inHero?'#1c182f':skyChrome;
+ if(lastChrome!==color){root.style.backgroundColor=color;lastChrome=color;}
  if(themeColor&&themeColor.content!==color)themeColor.content=color;
 }
 addEventListener('lv:universe-chrome',syncChrome);
+let chromeFrame=0;
+function queueChrome(){if(!chromeFrame)chromeFrame=requestAnimationFrame(()=>{chromeFrame=0;syncChrome()})}
+addEventListener('scroll',queueChrome,{passive:true});
+addEventListener('resize',queueChrome,{passive:true});
+addEventListener('pageshow',queueChrome);
 const sky=document.createElement('div');sky.className='lv-sky';sky.setAttribute('aria-hidden','true');
 sky.innerHTML='<div class="lv-stars"></div><div class="lv-golden"></div><div class="lv-clouds"><i></i><i></i><i></i></div><div class="lv-orb lv-sun"></div><div class="lv-orb lv-moon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lv-lunar-surface" cx="34%" cy="28%" r="76%"><stop stop-color="#f1eee5"/><stop offset=".55" stop-color="#c6c4be"/><stop offset=".86" stop-color="#a09fa3"/><stop offset="1" stop-color="#73747c"/></radialGradient><radialGradient id="lv-lunar-dark" cx="38%" cy="32%" r="75%"><stop stop-color="#555465"/><stop offset="1" stop-color="#282738"/></radialGradient><radialGradient id="lv-lunar-crater" cx="38%" cy="28%" r="75%"><stop stop-color="#77777d"/><stop offset=".66" stop-color="#9a9998"/><stop offset=".87" stop-color="#d7d4ca"/><stop offset="1" stop-color="#a4a3a2"/></radialGradient><clipPath id="lv-lunar-disc"><circle cx="50" cy="50" r="45"/></clipPath><clipPath id="lv-lunar-phase"><path id="lv-moon-lit"/></clipPath><filter id="lv-lunar-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="4" seed="17" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><g id="lv-lunar-detail" clip-path="url(#lv-lunar-disc)"><g fill="#777980" opacity=".63"><path d="M16 27Q22 17 32 20L43 26 47 36 39 45 28 43 21 37Z"/><path d="M44 15Q55 12 64 21L68 29 62 39 53 40 45 30Z"/><path d="M49 43L60 37 73 41 81 52 76 63 65 65 58 58 47 56Z"/><path d="M23 48Q34 42 41 51L40 63 30 68 19 59Z"/><path d="M65 69L74 64 84 71 77 82 65 83 59 76Z"/></g><g fill="url(#lv-lunar-crater)" opacity=".82"><circle cx="39" cy="72" r="7.4"/><circle cx="74" cy="29" r="5.8"/><circle cx="25" cy="32" r="3.1"/><circle cx="56" cy="65" r="4.6"/><circle cx="24" cy="76" r="4.3"/><circle cx="82" cy="57" r="3.1"/><circle cx="54" cy="19" r="2.2"/><circle cx="46" cy="84" r="2.5"/><circle cx="64" cy="49" r="2.8"/><circle cx="31" cy="55" r="2.1"/><circle cx="16" cy="47" r="2.6"/><circle cx="62" cy="85" r="2"/><circle cx="86" cy="43" r="2.2"/><circle cx="48" cy="34" r="2.1"/></g><g stroke="#e1ded4" stroke-width=".65" opacity=".32" fill="none"><path d="M39 72L22 88M39 72L53 94M39 72L65 76M39 72L29 49M39 72L12 66M39 72L63 54"/></g><rect x="5" y="5" width="90" height="90" filter="url(#lv-lunar-grain)" opacity=".20" style="mix-blend-mode:multiply"/></g></defs><circle cx="50" cy="50" r="45" fill="url(#lv-lunar-dark)" opacity=".83"/><use href="#lv-lunar-detail" opacity=".13"/><g clip-path="url(#lv-lunar-phase)"><circle cx="50" cy="50" r="45" fill="url(#lv-lunar-surface)"/><use href="#lv-lunar-detail"/></g></svg></div><i class="lv-shoot"></i><i class="lv-shoot"></i>';
 hero.prepend(sky);

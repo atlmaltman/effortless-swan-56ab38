@@ -1531,3 +1531,10 @@ main>#portfolio+.luke-edge.edge-paint{z-index:8!important}
 #pets .lv-pet-type-reserve,#pets .lv-pet-type-ink{grid-area:1/1;min-width:0;font:inherit!important;white-space:normal;overflow-wrap:break-word}
 #pets .lv-pet-type-reserve{visibility:hidden;pointer-events:none}
 #pets .lv-pet-type-ink{opacity:1!important;animation:none!important;visibility:visible!important}
+
+
+/* The divider and footer share the same midnight paint, overlapping by two
+   pixels to eliminate Safari's composited fractional edge seam. */
+.lv-music-edge{background:#1c182f}
+.lv-music-edge+.footer{position:relative;margin-top:-2px;background:#1c182f;border-top:0}
+.footer{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}

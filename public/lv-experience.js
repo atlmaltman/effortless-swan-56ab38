@@ -76,7 +76,7 @@ function stopVideoObservers(){
 }
 function syncPlayback(state,manual=false){
   const {video,front}=state;
-  const allowed=state.visible&&!document.hidden&&!front.hidden&&(!reduced.matches||state.manual)&&!state.paused;
+  const allowed=state.visible&&!root.classList.contains('lv-booting')&&!root.classList.contains('lv-boot-leaving')&&!document.hidden&&!front.hidden&&(!reduced.matches||state.manual)&&!state.paused;
   if(!allowed){video.autoplay=false;video.pause();return}
   // Set the native muted-inline autoplay attributes before assigning the
   // source. WebKit can start the clip itself once the visible card is ready.
@@ -96,8 +96,8 @@ function syncPlayback(state,manual=false){
 }
 function registerVideo(m,card,front,photo,img){
   const video=el('video','lv-postcard-video');
-  video.poster=m.src;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.autoplay=true;video.preload='metadata';
-  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('aria-label',memoryAlt(m));
+  video.poster=m.src;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.autoplay=false;video.preload='auto';
+  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');video.setAttribute('aria-label',memoryAlt(m));
   const button=el('button','lv-video-toggle','▶');button.type='button';button.setAttribute('aria-label','Play postcard video');
   const state={video,front,card,photo,button,src:m.videoSrc,visible:false,paused:false,manual:false,blocked:false,pending:null};
   video.addEventListener('playing',()=>{state.blocked=false;photo.classList.remove('lv-video-error');photo.classList.add('lv-video-playing');button.textContent='❚❚';button.setAttribute('aria-label','Pause postcard video')});
@@ -106,6 +106,8 @@ function registerVideo(m,card,front,photo,img){
   video.addEventListener('error',()=>{photo.classList.remove('lv-video-playing');photo.classList.add('lv-video-error');button.hidden=false});
   button.addEventListener('click',e=>{e.stopPropagation();state.paused=!video.paused;if(state.paused){video.autoplay=false;video.pause()}else{state.manual=true;state.visible=true;state.blocked=false;syncPlayback(state,true)}});
   photo.append(video,button);playback.set(card,state);
+  // Start fetching the actual video during the splash, without playing offscreen.
+  video.src=state.src;
   return state;
 }
 function watchVideos(){
@@ -116,6 +118,7 @@ function watchVideos(){
 }
 document.addEventListener('visibilitychange',()=>playback.forEach(state=>syncPlayback(state)));
 addEventListener('pageshow',()=>playback.forEach(state=>syncPlayback(state)));
+addEventListener('lv:boot-complete',()=>playback.forEach(state=>syncPlayback(state)));
 // A browser that requires a genuine activation can retry silently on the
 // next touch of the page, only for a currently visible unpaused postcard.
 document.addEventListener('pointerup',()=>{for(const state of playback.values())if(state.blocked&&state.visible&&!state.paused&&!state.front.hidden){state.blocked=false;syncPlayback(state,true)}},{passive:true});
@@ -250,10 +253,69 @@ function showLinkedMemory(){
 const SP_TYPES=['track','album','playlist','artist','episode','show'];
 function spotifyFrame(sp){
   const f=el('iframe');f.src='https://open.spotify.com/embed/'+sp.type+'/'+encodeURIComponent(sp.id)+'?utm_source=generator&theme=0';
-  f.height=sp.type==='track'||sp.type==='episode'?'152':'352';f.loading='lazy';
+  f.height=sp.type==='track'||sp.type==='episode'?'152':'352';f.loading='eager';f.addEventListener('load',()=>f.dataset.lvEmbedLoaded='true',{once:true});
   f.title='Spotify '+sp.type+(sp.label?': '+sp.label:'');
-  f.allow='clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   return f;
+}
+// Official Spotify iFrame API. Keep the normal player usable even if
+// Spotify's controller script or playback command is unavailable.
+let spotifyAPI,spotifyAPIRequest;
+function getSpotifyAPI(){
+ if(spotifyAPI)return Promise.resolve(spotifyAPI);
+ if(spotifyAPIRequest)return spotifyAPIRequest;
+ spotifyAPIRequest=new Promise(resolve=>{
+  const timer=setTimeout(()=>resolve(null),4500);
+  window.onSpotifyIframeApiReady=api=>{spotifyAPI=api;clearTimeout(timer);resolve(api)};
+  const script=document.createElement('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.async=true;
+  script.onerror=()=>{clearTimeout(timer);resolve(null)};document.head.append(script);
+ });
+ return spotifyAPIRequest;
+}
+let activeSpotifyController=null;
+function connectSpotifyKnob(player,frame,sp,knob){
+ player.dataset.lvControllerState='loading';
+ let controller=null,ready=false,playing=false,attempt=0,feedbackTimer=0;
+ const status=el('p','lv-spotify-status');status.setAttribute('role','status');status.hidden=true;player.append(status);
+ knob.setAttribute('aria-label','Turn it up! Play or pause Spotify');knob.setAttribute('aria-pressed','false');
+ function fallback(copy){status.textContent=copy;status.hidden=false;player.scrollIntoView({behavior:'smooth',block:'center'})}
+ function state(on){
+  playing=on;knob.setAttribute('aria-pressed',String(on));knob.setAttribute('aria-label',on?'Pause Spotify':'Turn it up! Play Spotify');
+  if(on){status.hidden=true;clearTimeout(feedbackTimer)}
+ }
+ knob.addEventListener('click',()=>{
+  if(!ready||!controller){fallback('Tap the play button in Spotify.');return}
+  const wasPlaying=playing,serial=++attempt;clearTimeout(feedbackTimer);status.hidden=true;
+  try{controller.togglePlay()}catch{fallback('Tap the play button in Spotify.');return}
+  feedbackTimer=setTimeout(()=>{if(serial===attempt&&playing===wasPlaying)fallback('Use the play or pause button in Spotify.')},2300);
+ });
+ getSpotifyAPI().then(api=>{
+  if(!player.isConnected)return;
+  if(!api){player.dataset.lvControllerState='fallback';return}
+  const wrapper=el('div','lv-spotify-controlled');wrapper.style.cssText='position:absolute;visibility:hidden;width:100%;pointer-events:none';
+  const mount=el('div');wrapper.append(mount);frame.before(wrapper);
+  let abandoned=false;
+  const timeout=setTimeout(()=>{if(!ready){abandoned=true;controller?.destroy?.();wrapper.remove();player.dataset.lvControllerState='fallback'}},4500);
+  try{
+   api.createController(mount,{uri:'spotify:'+sp.type+':'+sp.id,width:'100%',height:Number(frame.height)},ctrl=>{
+    if(abandoned||!player.isConnected){ctrl.destroy?.();return}
+    controller=ctrl;
+    ctrl.addListener('ready',()=>{
+     if(abandoned||!player.isConnected)return;
+     clearTimeout(timeout);ready=true;activeSpotifyController=ctrl;player.dataset.lvControllerState='ready';
+     wrapper.style.cssText='width:100%';frame.remove();
+     wrapper.dataset.lvEmbedLoaded='true';status.hidden=true;
+    });
+    ctrl.addListener('playback_started',()=>state(true));
+    ctrl.addListener('playback_update',e=>{
+     if(typeof e?.data?.isPaused==='boolean'){
+      const on=!e.data.isPaused&&!e.data.isBuffering;
+      if(on!==playing)clearTimeout(feedbackTimer);state(on);
+     }
+    });
+   });
+  }catch{clearTimeout(timeout);wrapper.remove();player.dataset.lvControllerState='fallback'}
+ });
 }
 function volumeKnob(){
  const button=el('button','lv-volume-knob');button.type='button';button.setAttribute('aria-label','Turn it up! Spin the decorative volume knob');
@@ -299,7 +361,7 @@ function renderSpotify(){
   const message=typeof content.record?.message==='string'?content.record.message.slice(0,128).trim():'';
   const key=JSON.stringify([valid?sp:null,message]);
   if(key===renderedSpotify)return;
-  renderedSpotify=key;box.replaceChildren();
+  renderedSpotify=key;activeSpotifyController?.destroy?.();activeSpotifyController=null;box.replaceChildren();
   if(!valid){
     if(window.LV_PREVIEW||window.LV_RECORD_PREVIEW){box.hidden=false;box.dataset.record='true';const player=el('div','lv-spotify-player');player.append(el('div','lv-spotify-kicker','On repeat'),el('div','lv-spotify-placeholder','Spotify player stays here when your playlist is connected.'));box.append(vinylRecord(message),player)}
     else{box.hidden=false;box.dataset.record='true';box.append(vinylRecord(message))}
@@ -310,8 +372,10 @@ function renderSpotify(){
   open.href='https://open.spotify.com/'+sp.type+'/'+encodeURIComponent(sp.id);
   open.target='_blank';open.rel='noopener noreferrer';
   links.append(open);
-  const player=el('div','lv-spotify-player');player.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),spotifyFrame(sp),links);
-  box.hidden=false;box.dataset.record='true';box.append(vinylRecord(message),player);
+  const player=el('div','lv-spotify-player'),frame=spotifyFrame(sp),record=vinylRecord(message);
+  player.append(el('div','lv-spotify-kicker',sp.label||'On repeat'),frame,links);
+  box.hidden=false;box.dataset.record='true';box.append(record,player);
+  connectSpotifyKnob(player,frame,sp,record.querySelector('.lv-volume-knob'));
 }
 
 let contentRequest=0;
