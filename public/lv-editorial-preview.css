@@ -403,3 +403,977 @@ html.js .chapter .copy,html.js .chapter:not(.seen) .copy{opacity:1!important;tra
   .lv-music .lv-volume-knob{right:clamp(10px,2vw,24px);top:calc(100% + 6px);width:var(--lv-land-knob);transform:none}
   .lv-music-edge{height:clamp(76px,11vh,112px)}
 }
+
+/* Groovy pet portraits: a sculpted resin-shaped frame with flowing lava
+   pigments, a pale oval window, and the real cutout portrait in front. */
+#pets.lv-pets-lava{--lv-pet-progress:.58;--lv-lava-x:0px;--lv-lava-y:0px;--lv-lava-turn:0deg}
+#pets.lv-pets-lava .petgrid{position:relative;z-index:2;gap:clamp(12px,4vw,42px);width:min(100%,830px);max-width:830px}
+#pets .lv-pet-framed{--lv-pet-height:clamp(245px,34vw,400px);position:relative;isolation:isolate;gap:9px;padding:7px 0 0;overflow:visible}
+#pets .lv-pet-framed[data-lava-pet="0"]{--lava-base:#ffcf8b;--lava-one:#e56b59;--lava-two:#ff9b33;--lava-three:#ffe289;--lava-four:#c75879;--lava-window:#ffefd8;--lava-ink:#9f5143}
+#pets .lv-pet-framed[data-lava-pet="1"]{--lava-base:#d6c0f0;--lava-one:#8a62cb;--lava-two:#68b3d5;--lava-three:#f7a7cd;--lava-four:#b99ff0;--lava-window:#eee1ff;--lava-ink:#76549f}
+#pets .lv-pet-lava-frame{position:absolute;top:calc(var(--lv-pet-height)*.15);left:50%;transform:translateX(-50%);width:min(100%,calc(var(--lv-pet-height)*.97));height:calc(var(--lv-pet-height)*.87);z-index:1;overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 5px #57384929)}
+#pets .lv-lava-shadow{fill:#805a473d}
+#pets .lv-lava-base{fill:var(--lava-base)}
+#pets .lv-lava-one{fill:var(--lava-one)}
+#pets .lv-lava-two{fill:var(--lava-two)}
+#pets .lv-lava-three{fill:var(--lava-three)}
+#pets .lv-lava-four{fill:var(--lava-four)}
+#pets .lv-lava-outline{fill:none;stroke:var(--lava-ink);stroke-width:3;stroke-linejoin:round}
+#pets .lv-lava-window{fill:var(--lava-window);stroke:#fff7df;stroke-width:8}
+#pets .lv-lava-inner-line{fill:none;stroke:var(--lava-ink);stroke-width:1.8}
+#pets .lv-lava-flow-a,#pets .lv-lava-flow-b{transform-box:view-box;transform-origin:150px 155px;backface-visibility:hidden}
+#pets .lv-lava-flow-a{transform:translate(var(--lv-lava-x),var(--lv-lava-y)) rotate(var(--lv-lava-turn))}
+#pets .lv-lava-flow-b{transform:translate(calc(-1 * var(--lv-lava-x)),calc(-.7 * var(--lv-lava-y))) rotate(calc(-1 * var(--lv-lava-turn)))}
+#pets [data-lava-pet="1"] .lv-lava-flow-a{transform:translate(calc(-1 * var(--lv-lava-x)),calc(-1 * var(--lv-lava-y))) rotate(calc(-1 * var(--lv-lava-turn)))}
+#pets .lv-pet-framed>img{position:relative;z-index:2;display:block;width:90%;height:var(--lv-pet-height);max-height:none;object-fit:contain;object-position:center bottom;-webkit-mask-image:linear-gradient(#000 0 95%,transparent 100%);mask-image:linear-gradient(#000 0 95%,transparent 100%);transform:none!important;opacity:1!important}
+/* The lower silhouette follows the oval opening; only the heads can peek out. */
+#pets .lv-pet-framed[data-lava-pet="0"]>img{clip-path:inset(0 0 12% 0 round 0 0 36% 36%);-webkit-mask-image:none;mask-image:none}
+#pets .lv-pet-framed[data-lava-pet="1"]>img{top:calc(-.12 * var(--lv-pet-height));clip-path:inset(0 0 2% 0 round 0 0 27% 27%);-webkit-mask-image:none;mask-image:none}
+#pets .lv-pet-framed .pet-hint{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:100%;padding:5px 11px;border-radius:99px;background:#fff9ec;border:1px solid #ba9278;min-height:40px}
+#pets.lv-pets-lava .pet figcaption{font-family:'LV Fraunces',Georgia,serif;color:#51362d;font-size:clamp(23px,4vw,39px);line-height:1.05;padding-top:8px;position:relative;z-index:3}
+#pets.lv-pets-lava .pet figcaption small{font:700 clamp(12px,2.4vw,15px)/1.35 Arial,sans-serif;letter-spacing:0;display:block;margin-top:6px;color:#684b3e}
+#pets .lv-pet-paw-trail{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#pets .lv-walking-paw{position:absolute;left:var(--paw-x);top:var(--paw-y);width:clamp(15px,2.7vw,26px);height:auto;fill:#a06d55;transform:translate(-50%,calc(-50% + (1 - var(--lv-pet-progress))*18px)) rotate(var(--paw-angle));opacity:clamp(.09,calc((var(--lv-pet-progress) - var(--paw-delay))*2.2),.54)}
+#pets .lv-walking-paw:nth-child(even){fill:#bc7b8c}
+@media(max-width:600px){
+ #pets .lv-pet-framed{--lv-pet-height:clamp(160px,46vw,275px)}
+ #pets .lv-pet-lava-frame{width:103%;height:calc(var(--lv-pet-height)*.89);top:calc(var(--lv-pet-height)*.13)}
+ #pets .lv-pet-framed>img{width:98%}
+ #pets.lv-pets-lava .petgrid{gap:14px}
+ #pets .lv-walking-paw:nth-child(n+9){display:none}
+}
+@media(orientation:landscape) and (max-height:640px){
+ #pets .lv-pet-framed{--lv-pet-height:clamp(195px,66svh,330px)}
+ #pets.lv-pets-lava .petgrid{width:min(100%,740px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #pets .lv-lava-flow-a,#pets .lv-lava-flow-b,#pets [data-lava-pet="1"] .lv-lava-flow-a{transform:none}
+ #pets .lv-walking-paw{opacity:.38;transform:translate(-50%,-50%) rotate(var(--paw-angle))}
+}
+
+/* The pets reply in a little collectible comic-style speech bubble. */
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]){
+ --pet-bubble-fill:#fff8e8;--pet-bubble-ink:#654b39;--pet-bubble-tail:50%;
+ position:relative;z-index:3;display:table;width:max-content;max-width:calc(100% - 34px);box-sizing:border-box;
+ min-height:0;margin:12px auto 30px;padding:12px 20px 13px 46px;
+ border:2px solid var(--pet-bubble-ink);border-radius:24px;background:var(--pet-bubble-fill);
+ box-shadow:0 4px 0 #8a5e4930;color:var(--pet-bubble-ink);
+ font:700 clamp(15px,3.8vw,21px)/1.25 'LV Fraunces',Georgia,serif;text-wrap:balance;text-align:center
+}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"])::before{
+ content:"";position:absolute;top:-9px;left:var(--pet-bubble-tail);width:14px;height:14px;
+ transform:translateX(-50%) rotate(45deg);background:var(--pet-bubble-fill);
+ border-top:2px solid var(--pet-bubble-ink);border-left:2px solid var(--pet-bubble-ink);border-radius:3px 0 0 0
+}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"])::after{
+ content:"♥";position:absolute;left:10px;top:50%;transform:translateY(-50%) rotate(-12deg);
+ width:28px;height:28px;display:grid;place-items:center;background:var(--pet-bubble-ink);
+ color:var(--pet-bubble-fill);border-radius:50%;font:700 19px/1 Georgia,serif
+}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"])[data-lava-pet="0"]{--pet-bubble-fill:#ffe6b7;--pet-bubble-ink:#8e453a;--pet-bubble-tail:24%}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"])[data-lava-pet="1"]{--pet-bubble-fill:#ecddff;--pet-bubble-ink:#69478f;--pet-bubble-tail:76%}
+#pets .lv-pet-bubble-sparks{position:absolute;inset:0;pointer-events:none}
+#pets .lv-pet-bubble-spark{position:absolute;width:17px;height:17px;fill:#ffca5a;stroke:var(--pet-bubble-ink);stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #7b554633)}
+#pets .lv-pet-bubble-spark-0{top:-13px;left:-13px;width:23px;height:23px;--spark-turn:-16deg;--spark-delay:0ms}
+#pets .lv-pet-bubble-spark-1{top:12px;left:-19px;width:10px;height:10px;--spark-turn:17deg;--spark-delay:65ms}
+#pets .lv-pet-bubble-spark-2{top:-11px;right:-13px;width:20px;height:20px;--spark-turn:12deg;--spark-delay:100ms}
+#pets .lv-pet-bubble-spark-3{bottom:-10px;right:-13px;width:13px;height:13px;--spark-turn:-9deg;--spark-delay:160ms}
+@media(prefers-reduced-motion:no-preference){
+ #pets .lv-pet-bubble-spark{animation:lv-pet-sparkle .7s cubic-bezier(.2,.8,.3,1) var(--spark-delay,0ms) both}
+}
+@keyframes lv-pet-sparkle{from{opacity:0;transform:scale(.15) rotate(-55deg)}45%{opacity:1;transform:scale(1.25) rotate(20deg)}to{opacity:1;transform:scale(1) rotate(var(--spark-turn,0deg))}}
+
+/* True foreground framing uses the same exact aperture as the artwork.
+   The real photo is drawn inside it, except for the intentional head break. */
+#pets .lv-pet-framed .lv-pet-lava-frame{
+ position:relative;top:auto;left:auto;transform:none;display:block;
+ width:min(100%,calc(var(--lv-pet-height)*.93));height:var(--lv-pet-height);
+ margin:0 auto;flex:none;z-index:2
+}
+#pets .lv-pet-framed>img.lv-pet-original-alt{
+ position:absolute;top:0;left:0;width:1px;height:1px;min-width:0;min-height:0;
+ overflow:hidden;clip-path:inset(50%);-webkit-mask-image:none;mask-image:none;
+ padding:0;pointer-events:none
+}
+#pets .lv-pet-portrait{pointer-events:none}
+#pets .lv-lava-front-rim{fill:none;stroke:var(--lava-ink);stroke-width:2}
+
+/* One oversized, realistic lava lamp alongside the Facebook portrait. */
+#facebook.lv-has-lava-lamp .visual{isolation:isolate}
+#facebook .lv-facebook-lamp{
+ position:absolute;z-index:4;left:0;bottom:2%;display:block;
+ width:clamp(115px,29%,225px);height:auto;max-height:94%;overflow:visible;
+ pointer-events:none;filter:drop-shadow(3px 8px 9px #253f6940);
+ --lv-wax-one-y:0px;--lv-wax-two-y:-90px;--lv-wax-three-y:-70px;--lv-wax-four-y:60px;--lv-wax-stretch:1
+}
+#facebook.lv-has-lava-lamp .visual .portrait{width:86%;max-width:86%;justify-self:end}
+#facebook .lv-lamp-wax-one,#facebook .lv-lamp-wax-two,#facebook .lv-lamp-wax-three,#facebook .lv-lamp-wax-four{transform-box:view-box}
+#facebook .lv-lamp-wax-one{transform-origin:120px 200px;transform:translateY(var(--lv-wax-one-y)) scaleY(var(--lv-wax-stretch))}
+#facebook .lv-lamp-wax-two{transform-origin:84px 320px;transform:translateY(var(--lv-wax-two-y)) scaleY(var(--lv-wax-stretch))}
+#facebook .lv-lamp-wax-three{transform-origin:145px 306px;transform:translateY(var(--lv-wax-three-y)) scaleY(calc(2 - var(--lv-wax-stretch)))}
+#facebook .lv-lamp-wax-four{transform-origin:126px 116px;transform:translateY(var(--lv-wax-four-y)) scaleY(calc(2 - var(--lv-wax-stretch)))}
+@media(max-width:600px) and (orientation:portrait){
+ #facebook .lv-facebook-lamp{width:clamp(97px,30vw,150px);left:0;bottom:1%}
+ #facebook.lv-has-lava-lamp .visual .portrait{width:84%;max-width:84%;justify-self:end}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:1180px), (orientation:landscape) and (min-width:480px) and (max-width:1400px) and (pointer:coarse){
+ #facebook .lv-facebook-lamp{left:0;width:clamp(79px,30%,158px);height:94%;max-height:94%}
+ #facebook.lv-has-lava-lamp .visual .portrait{width:87%;max-width:87%;justify-self:end}
+}
+
+/* Make it an architectural, full-height object in the Facebook chapter.
+   The section itself clips the art beneath the two existing wave borders;
+   the portrait and content remain above the lamp, not inside a new panel. */
+#facebook.lv-has-lava-lamp .lv-facebook-lamp{
+ position:absolute;z-index:0;left:0;right:auto;transform:translateX(-50%);
+ top:-42px;bottom:auto;height:calc(100% + 84px);width:auto;max-height:none;
+ opacity:.92;filter:drop-shadow(5px 8px 8px #254b7550);overflow:visible
+}
+#facebook.lv-has-lava-lamp>.inner{position:relative;z-index:1}
+#facebook.lv-has-lava-lamp .visual .portrait{width:100%;max-width:100%;justify-self:center}
+#facebook.lv-has-lava-lamp .copy{position:relative;z-index:3}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook.lv-has-lava-lamp .lv-facebook-lamp{
+  right:0;left:auto;transform:translateX(50%);top:-40px;bottom:auto;height:calc(100% + 80px);
+  width:auto;max-height:none;opacity:.76;filter:none;
+ }
+ #facebook.lv-has-lava-lamp .copy{z-index:3}
+ #facebook.lv-has-lava-lamp .copy>h2,#facebook.lv-has-lava-lamp .copy>p{text-shadow:0 1px 7px #e1efff,0 0 5px #e1efff}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:1180px), (orientation:landscape) and (min-width:480px) and (max-width:1400px) and (pointer:coarse){
+ #facebook.lv-has-lava-lamp .lv-facebook-lamp{left:auto;right:0;transform:translateX(50%);top:-36px;bottom:auto;height:calc(100% + 72px);width:auto;max-height:none;opacity:.86}
+ #facebook.lv-has-lava-lamp .copy>h2,#facebook.lv-has-lava-lamp .copy>p{text-shadow:0 1px 6px #e1efff}
+}
+
+/* The lamp now has a dedicated edge lane, just like the vinyl artwork.
+   A clipping wall keeps the chrome, glass and wax completely separate
+   from every photo, rainbow, heading and interactive control. */
+#facebook.lv-has-lava-lamp{--lv-lamp-lane:clamp(140px,21vw,300px);--lv-lamp-gap:clamp(14px,2vw,28px);padding-left:calc(var(--lv-lamp-lane) + var(--lv-lamp-gap));padding-right:clamp(24px,5vw,80px)}
+#facebook .lv-facebook-lamp-lane{position:absolute;left:0;right:auto;top:0;bottom:0;width:var(--lv-lamp-lane);overflow:hidden;pointer-events:none;z-index:0}
+#facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-facebook-lamp{position:absolute;left:0;right:auto;top:-42px;bottom:auto;height:calc(100% + 84px);width:auto;max-height:none;transform:translateX(-50%);opacity:1;filter:drop-shadow(5px 8px 8px #254b7550)}
+#facebook.lv-has-lava-lamp>.inner{width:100%;min-width:0;overflow:clip;position:relative;z-index:1}
+#facebook.lv-has-lava-lamp .copy{min-width:0}
+#facebook.lv-has-lava-lamp .copy>h2,#facebook.lv-has-lava-lamp .copy>p{text-shadow:none}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook.lv-has-lava-lamp{--lv-lamp-lane:clamp(100px,32vw,170px);--lv-lamp-gap:10px;padding-left:16px;padding-right:calc(var(--lv-lamp-lane) + var(--lv-lamp-gap));padding-top:56px}
+ #facebook .lv-facebook-lamp-lane{left:auto;right:0}
+ #facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-facebook-lamp{left:auto;right:0;transform:translateX(50%);top:-40px;height:calc(100% + 80px);opacity:1}
+ #facebook.lv-has-lava-lamp>.number{right:calc(var(--lv-lamp-lane) + 12px)}
+ #facebook.lv-has-lava-lamp .copy>.eyebrow{max-width:100%;white-space:normal;padding:6px 9px;font-size:9px;line-height:1.35}
+ #facebook.lv-has-lava-lamp .copy>h2{font-size:clamp(34px,10.5vw,52px);overflow-wrap:normal;text-wrap:balance;line-height:.96;margin:16px 0 13px}
+ #facebook.lv-has-lava-lamp .copy>p{max-width:none;font-size:16px;line-height:1.43}
+ #facebook.lv-has-lava-lamp .cta{box-sizing:border-box;width:max-content;max-width:100%;padding:8px 10px 8px 12px;gap:8px;font-size:13px;min-height:49px;white-space:normal}
+ #facebook.lv-has-lava-lamp .cta .little-universe{width:32px;height:32px;flex-basis:32px}
+ #facebook.lv-has-lava-lamp .copy>.play-panel{max-width:100%;margin-top:18px}
+ #facebook.lv-has-lava-lamp .story-buttons{gap:5px}
+ #facebook.lv-has-lava-lamp .story-btn .custom-art{width:min(100%,70px);height:60px}
+ #facebook.lv-has-lava-lamp .story-btn .art-caption{font-size:11px;white-space:normal}
+ #facebook.lv-has-lava-lamp .visual{height:clamp(230px,67vw,390px);width:100%;padding-inline:0;margin-top:8px}
+ #facebook.lv-has-lava-lamp .visual .rainbow-art{width:91%}
+ #facebook.lv-has-lava-lamp .visual .portrait{width:100%;max-width:100%}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:1180px), (orientation:landscape) and (min-width:480px) and (max-width:1400px) and (pointer:coarse){
+ #facebook.lv-has-lava-lamp{--lv-lamp-lane:clamp(110px,18vw,240px);--lv-lamp-gap:12px;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:calc(var(--lv-lamp-lane) + var(--lv-lamp-gap))}
+ #facebook .lv-facebook-lamp-lane{left:auto;right:0}
+ #facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-facebook-lamp{left:auto;right:0;transform:translateX(50%);top:-36px;height:calc(100% + 72px);opacity:1}
+ #facebook.lv-has-lava-lamp>.number{right:calc(var(--lv-lamp-lane) + 12px)}
+ #facebook.lv-has-lava-lamp .copy>h2{font-size:clamp(34px,5.8vw,70px)}
+ #facebook.lv-has-lava-lamp .copy>.cta{gap:8px;padding-inline:12px;max-width:100%;white-space:normal}
+ #facebook.lv-has-lava-lamp .visual .rainbow-art{width:95%}
+}
+
+/* Match the lovingly styled pet reply bubbles across the interactive chapters.
+   Initial prompts remain unboxed; a speech bubble appears only after a tap. */
+#socials{--lv-reply-bg:#fff0df;--lv-reply-ink:#88335e}
+#facebook{--lv-reply-bg:#eaf5ff;--lv-reply-ink:#123a71}
+#snapchat{--lv-reply-bg:#fff8cb;--lv-reply-ink:#974521}
+#linkedin{--lv-reply-bg:#d9f2ed;--lv-reply-ink:#153e55}
+#portfolio{--lv-reply-bg:#f2e7ff;--lv-reply-ink:#543791}
+.chapter .fact-output.reveal{
+ display:block;position:relative;box-sizing:border-box;width:fit-content;max-width:100%;
+ min-height:0;margin:10px 0 4px;padding:10px 13px;border:1.7px solid var(--lv-reply-ink);
+ border-radius:15px;background:var(--lv-reply-bg);color:var(--lv-reply-ink);
+ font:700 clamp(14px,2.4vw,17px)/1.35 'LV Fraunces',Georgia,serif;
+ box-shadow:0 3px 0 color-mix(in srgb,var(--lv-reply-ink) 22%,transparent);overflow:visible;text-wrap:pretty
+}
+.chapter .fact-output.reveal::before{
+ content:"";position:absolute;left:20px;top:-6px;width:9px;height:9px;background:var(--lv-reply-bg);border-top:1.7px solid var(--lv-reply-ink);border-left:1.7px solid var(--lv-reply-ink);transform:rotate(45deg);border-radius:2px 0 0 0
+}
+.chapter .fact-output.reveal::after{
+ content:"✦";position:absolute;right:-6px;top:-12px;font-size:19px;line-height:1;color:#ffcf63;-webkit-text-stroke:.65px var(--lv-reply-ink);pointer-events:none
+}
+@media(max-width:360px){.chapter .fact-output.reveal{font-size:13px;padding:8px 10px}}
+
+/* Reply bubbles reserve their typography and room before the first tap.
+   No fade, translation, forced layout restart or vanishing words. */
+.chapter .fact-output,.chapter .fact-output.reveal{
+ box-sizing:border-box;display:block;position:relative;width:100%;max-width:100%;min-height:3.75em;
+ padding:10px 13px;margin:10px 0 4px;border:1.7px solid transparent;border-radius:15px;
+ font:700 clamp(14px,2.4vw,17px)/1.35 'LV Fraunces',Georgia,serif;overflow:visible;overflow-wrap:anywhere;text-wrap:pretty
+}
+.chapter .fact-output:not(.reveal){background:transparent;color:inherit;box-shadow:none}
+.chapter .fact-output.reveal{border-color:var(--lv-reply-ink);background:var(--lv-reply-bg);color:var(--lv-reply-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--lv-reply-ink) 22%,transparent)}
+.chapter .fact-output.reveal,#pets :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal{animation:none!important;opacity:1;transform:none!important}
+#facebook :is(#story-fact, [data-lv-prompt-id="story-fact"]){min-height:5.5em}
+#snapchat .fact-output{min-height:4.25em}
+#linkedin :is(#trait-fact, [data-lv-prompt-id="trait-fact"]){min-height:4.1em}
+#socials #heart-fact{min-height:4.25em}
+#portfolio :is(#paint-fact, [data-lv-prompt-id="paint-fact"]){min-height:3.75em}
+.chapter .fact-layout .play-row,.chapter .fact-layout .fact-action{align-items:start}
+.chapter .art-control.fx .custom-art,.chapter .play-icon.fx .custom-art{animation:lv-steady-emoji-tap .28s ease-out both!important}
+@keyframes lv-steady-emoji-tap{0%,100%{transform:none}48%{transform:scale(1.06)}}
+#facebook.lv-has-lava-lamp>.inner{overflow:visible}
+#facebook.lv-has-lava-lamp>.inner>.visual{overflow:clip}
+#facebook .lv-facebook-lamp-lane .lv-photographic-lamp{filter:drop-shadow(3px 4px 7px #2d336a34)}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook :is(#story-fact, [data-lv-prompt-id="story-fact"]){min-height:6.3em}
+ #facebook .fact-output.reveal::after{right:0}
+}
+@media(max-width:360px){.chapter .fact-output,.chapter .fact-output.reveal{font-size:13px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.chapter .art-control.fx .custom-art,.chapter .play-icon.fx .custom-art{animation:none!important}}
+
+/* A genuine footage atlas fills the glass without video seek lag. */
+#facebook .lv-lava-film-window{overflow:hidden}
+#facebook .lv-facebook-lamp-lane .lv-real-lava-lamp{overflow:hidden}
+#facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-real-lava-lamp{
+ max-width:calc(var(--lv-lamp-lane) * 2);image-rendering:auto
+}
+
+/* The half-lamp is cropped horizontally only, never across its top or base.
+   Leave a small, deliberate breathing gap beneath both section dividers. */
+#facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-real-lava-lamp{
+ top:12px;bottom:auto;height:calc(100% - 24px);max-height:calc(100% - 24px)
+}
+
+/* The photo itself reaches the edge of its source bitmap. Keep the element
+   fitted to its intrinsic pixels so the side-feather mask reaches the real
+   cut edge, instead of fading only the transparent letterboxing. */
+#facebook.lv-has-lava-lamp .visual .portrait{
+ width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain;object-position:center bottom;align-self:end;justify-self:center;
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 97%,transparent 100%);
+ mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 97%,transparent 100%);
+ -webkit-mask-composite:source-over;mask-composite:add
+}
+
+/* Small, optional native haptics preference. No feedback while scrolling,
+   no audio, and no extra animation when a device lacks physical support. */
+.footer .lv-haptic-pref{display:flex;justify-content:center;align-items:center;gap:8px;width:max-content;max-width:100%;margin:10px auto 0;font:600 12px/1.3 Arial,sans-serif;color:#f5e9ff;cursor:pointer}
+.footer .lv-haptic-pref input{accent-color:#c6a7ff;margin:0;min-width:16px;min-height:16px;cursor:pointer}
+[data-haptic-trigger]{z-index:8}
+
+/* The gemstone changes color on the existing Gemini button and uses its
+   existing live response, rather than creating a duplicate mood game. */
+#snapchat #mood-spin .custom-art[hidden]{display:none!important}
+#snapchat #mood-spin{width:clamp(72px,12vw,110px);min-height:76px;--gem-color:#447dc1}
+.lv-mood-ring{position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:1.04;filter:drop-shadow(2px 4px 3px #54382050);transform:rotate(-13deg)}
+.lv-ring-band{position:absolute;left:14%;right:14%;top:37%;bottom:3%;border-radius:50%;background:linear-gradient(115deg,#7e7770,#faf4e2 18%,#a8a6a2 30%,#595353 49%,#f9f4e4 70%,#8d8881 86%,#c4bcb0);border:1px solid #777069;box-shadow:inset 3px 2px 2px #f9eddb,-1px 2px 2px #5c514f;mask-image:radial-gradient(ellipse at 50% 46%,transparent 0 45%,#000 48%);-webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 0 45%,#000 48%)}
+.lv-ring-bezel{position:absolute;inset:8% 16% 37%;border-radius:50%;background:linear-gradient(140deg,#f8eee0 0,#9d9386 18%,#f8f2df 29%,#645f59 44%,#fcf1db 65%,#ad9d83 84%,#eee2cb);border:1px solid #77736a;box-shadow:0 3px 4px #5b4b42aa}
+.lv-ring-gem{position:absolute;inset:12% 21% 43%;border-radius:50%;border:1px solid #353f51;background:radial-gradient(ellipse at 33% 27%,#effbffb3 0,transparent 22%),radial-gradient(ellipse at 60% 67%,var(--gem-color) 0%,var(--gem-color) 33%,#202b48 90%);box-shadow:inset -2px -4px 8px #15252f82,inset 1px 2px 3px #ffffff60;transition:background .2s}
+.lv-ring-glint{position:absolute;top:16%;left:28%;width:13%;height:7%;border-radius:50%;background:#fff9;transform:rotate(-21deg)}
+.lv-ring-pulse{animation:lv-ring-pulse .45s ease both}
+@keyframes lv-ring-pulse{0%,100%{transform:rotate(-13deg)}45%{transform:rotate(-6deg) scale(1.12)}}
+@media(max-width:680px){#snapchat #mood-spin{width:72px;min-height:72px}}
+@media(prefers-reduced-motion:reduce){.lv-mood-ring{animation:none!important;transition:none!important}}
+
+/* A typographic hierarchy with the retro face reserved for the words that
+   pop. Keep the clean opening phrase and the Howdy/journal lettering. */
+.chapter .copy>h2{line-height:.98;letter-spacing:-.055em}
+.chapter .copy>h2 em,#pets>h2 em,.footer h2 em{
+ font-family:'LV Fraunces',Georgia,serif;font-style:italic;font-weight:700;
+ font-size:.94em;letter-spacing:-.055em;line-height:1.03
+}
+#pets>h2{font-family:Arial,Helvetica,sans-serif;font-style:normal;font-weight:900;letter-spacing:-.065em;line-height:1.02}
+#pets>h2 em{color:#935036}
+.footer h2{line-height:1.03}
+.footer h2 em{color:#e5b6ff}
+#socials .lv-memories-head{display:grid;gap:7px;justify-items:start}
+#socials .lv-memories-head h3{font-family:'LV Fraunces',Georgia,serif;font-weight:700;font-style:italic;letter-spacing:-.055em;line-height:1.08;color:var(--poster-accent);text-wrap:balance}
+.chapter .fact-label,.chapter .art-caption,#pets .pet .pet-role{font-family:'LV Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.018em;line-height:1.26}
+.chapter .copy>p,#socials .lv-memories-head p,#pets>p,.hero .hero-grid>.copy>p,.footer>p{
+ font-family:Georgia,'Times New Roman',serif;line-height:1.52;letter-spacing:-.012em;text-wrap:pretty
+}
+#socials .lv-memories-head p{font-size:clamp(16px,2.2vw,20px)}
+.chapter .fact-output:not(.reveal){font-weight:700;font-style:italic;color:var(--poster-ink,inherit)}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook.lv-has-lava-lamp .copy>h2 em{font-size:.9em;letter-spacing:-.065em}
+ #facebook.lv-has-lava-lamp .copy>h2{line-height:1.01}
+ #socials .copy>h2 em{font-size:.91em}
+}
+/* Give every icon's wording the same intentional typographic treatment. */
+.chapter .fact-label{
+ font-size:clamp(16px,2.1vw,22px);font-style:normal;
+ color:var(--poster-accent);text-wrap:pretty
+}
+#snapchat .fact-label{color:#8f401b}
+#linkedin .fact-label,#linkedin .art-caption{color:#bce8db}
+.chapter .art-caption{font-size:clamp(13px,1.5vw,17px);text-wrap:balance}
+#facebook.lv-has-lava-lamp .story-btn .art-caption{font-size:clamp(12px,1.4vw,16px);line-height:1.24}
+#pets.lv-pets-lava .pet figcaption{font-style:italic;letter-spacing:-.045em;text-shadow:1px 1px 0 #fff4df}
+#pets.lv-pets-lava .pet:first-child figcaption{color:#9c462c}
+#pets.lv-pets-lava .pet:nth-child(2) figcaption{color:#644095}
+@media(max-width:360px){.chapter .fact-label{font-size:16px}.chapter .art-caption{font-size:12px}}
+
+/* Snapchat speech bubbles: one stable card shows the label and its
+   changing reply. Outer bubble never disappears or replays on a tap. */
+#snapchat .copy>p{
+ position:relative;box-sizing:border-box;background:#fff8cb;color:#302419;
+ border:1.7px solid #9b5b2b;border-radius:22px 20px 20px 10px;
+ padding:16px 20px;margin-bottom:22px;max-width:min(100%,40ch);box-shadow:2px 3px 0 #a6692855;isolation:isolate
+}
+#snapchat .copy>p::after{content:"";position:absolute;width:12px;height:12px;left:23px;bottom:-7px;background:#fff8cb;border-right:1.7px solid #9b5b2b;border-bottom:1.7px solid #9b5b2b;transform:rotate(45deg);border-radius:0 0 2px 0;pointer-events:none}
+#snapchat .fact-action .fact-copy{
+ position:relative;min-width:0;box-sizing:border-box;padding:11px 12px;
+ border:1.6px solid #9b5b2b;border-radius:13px;background:#fff8cb;color:#302419;
+ box-shadow:2px 3px 0 #a669283f;align-self:center
+}
+#snapchat .fact-action .fact-copy::before{content:"";position:absolute;left:-6px;top:24px;width:10px;height:10px;background:#fff8cb;border-left:1.6px solid #9b5b2b;border-bottom:1.6px solid #9b5b2b;transform:rotate(45deg);pointer-events:none}
+#snapchat .fact-action .fact-copy .fact-label{color:#8f401b;line-height:1.2}
+#snapchat .fact-action .fact-copy .fact-output,#snapchat .fact-action .fact-copy .fact-output.reveal{
+ border:0;background:none;box-shadow:none;border-radius:0;min-height:2.7em;width:100%;
+ padding:0;margin:5px 0 0;text-align:left;line-height:1.34;color:#33251c;overflow-wrap:break-word
+}
+#snapchat .fact-action .fact-copy .fact-output::before,#snapchat .fact-action .fact-copy .fact-output::after{content:none!important}
+#snapchat .fact-action .fact-copy .fact-output.reveal{color:#85401d;font-style:italic}
+#linkedin [data-trait] .art-caption{min-height:1.4em}
+@media(max-width:360px){#snapchat .fact-action .fact-copy{padding:9px 8px}#snapchat .copy>p{padding:13px 15px}}
+
+/* Enormous Saturn, subdued in the LinkedIn section's ocean-blue palette.
+   Decoration never catches pointer events or enters adjacent chapters. */
+#linkedin.lv-saturn-chapter{isolation:isolate;overflow:hidden}
+#linkedin .lv-linkedin-saturn{
+ position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;--lv-planet-spin:0deg;--lv-ring-spin:0deg;opacity:.27;
+}
+#linkedin .lv-linkedin-saturn svg{position:absolute;width:clamp(700px,119vw,1650px);height:auto;aspect-ratio:1;left:50%;top:50%;transform:translate(-45%,-49%)}
+#linkedin .lv-linkedin-saturn :is(.lv-saturn-back,.lv-saturn-front,.lv-saturn-planet){transform-box:view-box;transform-origin:50% 50%}
+#linkedin .lv-linkedin-saturn .lv-saturn-planet{transform:rotate(var(--lv-planet-spin))}
+#linkedin .lv-linkedin-saturn :is(.lv-saturn-back,.lv-saturn-front){transform:rotate(var(--lv-ring-spin))}
+#linkedin.lv-saturn-chapter>.inner{position:relative;z-index:2}
+#linkedin.lv-saturn-chapter>.number{z-index:3}
+@media(max-width:760px) and (orientation:portrait){#linkedin .lv-linkedin-saturn svg{width:clamp(610px,156vw,900px);left:44%;top:48%;transform:translate(-51%,-50%)}}
+@media(prefers-reduced-motion:reduce){#linkedin .lv-linkedin-saturn :is(.lv-saturn-back,.lv-saturn-front,.lv-saturn-planet){transform:none!important}}
+
+/* The Portfolio chapter becomes a big retro advertising print: a
+   megaphone, sound waves, ink swatches and screen-print registration marks. */
+#portfolio.lv-marketing-poster{isolation:isolate;overflow:hidden}
+#portfolio .lv-portfolio-floppy{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.36}
+#portfolio .lv-portfolio-floppy img{position:absolute;width:clamp(620px,117vw,1500px);height:auto;left:48%;top:50%;transform:translate(-52%,-50%);}
+#portfolio.lv-marketing-poster>.inner{position:relative;z-index:2}
+#portfolio.lv-marketing-poster>.number{z-index:3}
+@media(max-width:760px) and (orientation:portrait){#portfolio .lv-portfolio-floppy img{width:clamp(590px,155vw,780px);left:42%;top:46%;transform:translate(-50%,-50%)}}
+
+/* Each chapter's small copy sits on its own soft speech card, with the
+   existing palette and controls preserved. No change to the player/music. */
+:is(#socials,#linkedin,#portfolio) .copy>p{
+ position:relative;box-sizing:border-box;border:1.6px solid var(--lv-reply-ink);border-radius:22px 20px 20px 10px;
+ padding:16px 19px;margin-bottom:18px;background:var(--lv-reply-bg);color:var(--lv-reply-ink);
+ max-width:min(100%,45ch);box-shadow:2px 3px 0 color-mix(in srgb,var(--lv-reply-ink) 24%,transparent);isolation:isolate
+}
+#socials.chapter>.inner>.copy>p{max-width:min(100%,46ch)!important}
+:is(#socials,#linkedin,#portfolio) .copy>p::after{
+ content:"";position:absolute;left:24px;bottom:-7px;width:11px;height:11px;transform:rotate(45deg);
+ background:var(--lv-reply-bg);border-right:1.6px solid var(--lv-reply-ink);border-bottom:1.6px solid var(--lv-reply-ink);border-radius:0 0 2px 0;pointer-events:none
+}
+#socials .lv-memories-head p{width:max-content;max-width:100%;position:relative;padding:8px 12px;border-radius:12px 10px 14px 8px;border:1px solid #9e597e;background:#fff0df;color:#73334f;box-shadow:1px 2px 0 #9e597e45}
+#socials .fact-action .fact-copy{position:relative;box-sizing:border-box;min-width:0;padding:11px 13px;border-radius:15px;background:#fff0df;border:1.5px solid #9e597e;color:#73334f;box-shadow:2px 3px 0 #9e597e45}
+#socials .fact-action .fact-copy .fact-output,#socials .fact-action .fact-copy .fact-output.reveal{
+ background:none;border:0;box-shadow:none;padding:0;margin:7px 0 0;color:#73334f;min-height:2.7em
+}
+#socials .fact-action .fact-copy .fact-output::before,#socials .fact-action .fact-copy .fact-output::after{content:none!important}
+:is(#linkedin,#portfolio) .fact-output:not(.reveal){
+ background:var(--lv-reply-bg);border:1.6px solid var(--lv-reply-ink);color:var(--lv-reply-ink);
+ box-shadow:0 3px 0 color-mix(in srgb,var(--lv-reply-ink) 22%,transparent)
+}
+:is(#linkedin,#portfolio) .art-caption:not(:empty){
+ padding:5px 8px;background:var(--lv-reply-bg);color:var(--lv-reply-ink);border:1px solid var(--lv-reply-ink);border-radius:10px 8px 10px 7px;box-shadow:0 2px 0 color-mix(in srgb,var(--lv-reply-ink) 22%,transparent)
+}
+#pets>p{
+ position:relative;box-sizing:border-box;width:min(100%,430px);border-radius:19px 17px 18px 12px;background:#fff5df;border:1.5px solid #9b7350;color:#51362d;padding:14px 18px;box-shadow:2px 3px 0 #b38b5a55
+}
+@media(max-width:360px){:is(#socials,#linkedin,#portfolio) .copy>p{padding:12px 14px}}
+
+/* Instagram's actual heart row has a play-row class (not fact-action).
+   Make its changing fact and prompt one permanent speech bubble. */
+#socials .play-panel.fact-layout-01 .play-row .fact-copy{
+ position:relative;box-sizing:border-box;min-width:0;align-self:center;padding:12px 14px;
+ background:#fff0df;border:1.6px solid #a3597e;color:#73334f;border-radius:15px;box-shadow:2px 3px 0 #9e597e45
+}
+#socials .play-panel.fact-layout-01 .play-row .fact-copy::before{
+ content:"";position:absolute;left:-7px;top:23px;width:10px;height:10px;background:#fff0df;border-left:1.6px solid #a3597e;border-bottom:1.6px solid #a3597e;transform:rotate(45deg)
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-label{color:#88335e}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output,#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal{
+ border:0;background:transparent;box-shadow:none;min-height:2.7em;margin:6px 0 3px;padding:0;color:#73334f;line-height:1.35
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output::before,#socials .play-panel.fact-layout-01 .fact-copy .fact-output::after{content:none!important}
+#socials .play-panel.fact-layout-01 .play-count{display:block;margin:4px 0 0;color:#824b69}
+
+
+/* Floating cloud typography, kept within the original Facebook content
+   column. All actual text remains stable and inside the fluffy silhouette. */
+#facebook.lv-cloud-chapter{
+ --lv-cloud-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160' preserveAspectRatio='none'%3E%3Cpath d='M33 143C13 143 4 132 4 113Q0 98 5 83Q0 64 8 53Q6 32 29 27C32 8 61 5 80 18C95 2 127 2 146 16C163 1 197 4 214 18C233 5 258 9 270 28Q299 21 307 46Q320 53 315 76Q325 94 315 111Q319 135 292 140Q279 154 255 145Q232 160 211 148Q186 160 161 149Q139 160 113 148Q88 160 63 148Q43 155 33 143Z' fill='%23fff8e7' stroke='%23c0d9ec' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+#facebook.lv-cloud-chapter .copy>p,
+#facebook.lv-cloud-chapter .story-btn .art-caption,
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){
+ position:relative;box-sizing:border-box;isolation:isolate;z-index:1;max-width:100%;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#153f74;overflow:visible;
+}
+#facebook.lv-cloud-chapter :is(.copy>p,.story-btn .art-caption,:is(#story-fact, [data-lv-prompt-id="story-fact"]))::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--lv-cloud-shape) center / 100% 100% no-repeat;
+ filter:drop-shadow(0 3px 0 #6fa4d44d);
+}
+#facebook.lv-cloud-chapter .copy>p{padding:20px 15px 22px;text-align:center;line-height:1.4;max-width:100%}
+#facebook.lv-cloud-chapter .story-btn .art-caption{display:block;padding:12px 6px 13px;color:#153f74;text-align:center;width:100%}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){color:#153f74;text-align:center;font:700 italic clamp(15px,2.3vw,19px)/1.36 'LV Fraunces',Georgia,serif;padding:24px 19px 26px;min-height:5.5em;margin:6px 0 12px}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"])::after{content:none!important}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]).reveal::before{transform:none;border:0!important;width:auto;height:auto;inset:0;border-radius:0}
+#facebook.lv-cloud-chapter .lv-cloud-fact-shell{transform-origin:50% 55%;min-width:0;display:flow-root}
+#facebook.lv-cloud-chapter.lv-cloud-active .copy>p::before{
+ animation:lv-cloud-drift 4.8s ease-in-out infinite
+}
+#facebook.lv-cloud-chapter.lv-cloud-active .copy>p::before{animation-delay:.7s}
+#facebook.lv-cloud-chapter.lv-cloud-active .story-btn:not(.fx) .custom-art{animation:lv-cloud-emoji 3.6s ease-in-out infinite}
+#facebook.lv-cloud-chapter.lv-cloud-active .story-btn:nth-child(2):not(.fx) .custom-art{animation-delay:.5s}
+@keyframes lv-cloud-drift{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.014)}}
+@keyframes lv-cloud-emoji{0%,55%,100%{transform:rotate(0)}12%{transform:rotate(-6deg)}22%{transform:rotate(6deg)}34%{transform:rotate(-3deg)}43%{transform:rotate(2deg)}}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook.lv-cloud-chapter .copy>p{font-size:15px;padding:16px 12px 19px}
+ #facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){font-size:15px;padding:23px 13px}
+}
+@media(prefers-reduced-motion:reduce){
+ #facebook.lv-cloud-chapter.lv-cloud-active :is(.copy>p,.copy>h2)::before,#facebook.lv-cloud-chapter.lv-cloud-active .story-btn .custom-art{animation:none!important}
+}
+
+/* Instagram heart lives directly on the chapter artwork; the speech bubble
+   is the only panel. */
+#socials>.play-panel.fact-layout-01{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-inline:0}
+#socials .play-panel.fact-layout-01 .play-row{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){padding:30px 24px 28px}
+@media(max-width:760px) and (orientation:portrait){#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){padding:29px 23px 28px}}
+
+/* The Facebook headline is outside the cloud. Extra inner space keeps the
+   smaller writing clear of the scallops even at the narrowest widths. */
+#facebook.lv-cloud-chapter .copy>p{padding:25px 21px 27px;text-wrap:balance}
+#facebook.lv-cloud-chapter .story-btn .art-caption{padding:13px 10px 15px;white-space:normal;font-size:clamp(11px,1.3vw,16px);line-height:1.22}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){text-wrap:balance;padding:30px 26px 31px}
+@media(max-width:760px) and (orientation:portrait){
+ #facebook.lv-cloud-chapter .copy>p{padding:21px 19px 24px;font-size:15px}
+ #facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){padding:30px 23px 30px;font-size:15px}
+}
+
+/* Real cloud shapes carry the header copy and social navigation, rather
+   than replacing the clock-driven sky, Howdy lettering or page landmarks. */
+html.lv-living .hero.lv-hero-clouds{
+ --hero-cloud-ink:#293650;--hero-cloud-paper:#fff8e9;
+ --hero-cloud-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'%3E%3Cpath d='M33 136C13 136 4 126 4 106Q0 90 5 75Q0 58 8 49Q6 29 29 24C32 7 61 4 80 16C95 2 127 2 146 14C163 1 197 4 214 16C233 4 258 7 270 25Q299 18 307 43Q320 50 315 70Q325 86 315 103Q319 128 292 135Q279 147 255 138Q232 151 211 141Q186 151 161 142Q139 151 113 141Q88 151 63 140Q43 147 33 136Z' fill='%23fff8e9' stroke='%23f2dfca' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet i{position:absolute;display:block;width:clamp(94px,16vw,220px);height:clamp(48px,7vw,100px);background:var(--hero-cloud-art) center / contain no-repeat;opacity:.65;filter:drop-shadow(0 4px 0 #977c9650)}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(1){top:12%;left:-3%;animation-delay:-.9s}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(2){top:27%;right:-2%;width:clamp(118px,23vw,290px);animation-delay:-2.4s}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(3){top:69%;left:0%;animation-delay:-1.5s}
+.hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(4){top:64%;right:-4%;width:clamp(100px,17vw,210px);animation-delay:-3s}
+html[data-lv-night="true"] .hero.lv-hero-clouds .lv-hero-cloud-fleet i{opacity:.33}
+.hero.lv-hero-clouds .hero-grid{position:relative;z-index:2}
+.hero.lv-hero-clouds .hero-copy{position:relative;z-index:5;isolation:isolate}
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy,
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{
+ position:relative;isolation:isolate;box-sizing:border-box;text-align:center;color:var(--hero-cloud-ink);text-wrap:balance;
+ padding:20px 24px 22px;max-width:min(100%,45ch);margin:10px auto;
+}
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy::before,
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue::before,
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry::before,
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hero-cloud-art) center / 100% 100% no-repeat;filter:drop-shadow(0 3px 0 #907fb34b)
+}
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{padding:10px 17px 11px;min-height:56px;justify-content:center;max-width:min(100%,38ch);gap:4px;opacity:1}
+.hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue .lv-pencil-trigger{z-index:6;flex-shrink:0;min-width:44px;min-height:44px}
+.hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue span{color:var(--hero-cloud-ink)}
+html.lv-living .hero.lv-hero-clouds .hero-navigation{position:relative;z-index:3;overflow:visible;gap:8px 14px;padding-bottom:14px}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry{
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:8px;
+ color:var(--hero-cloud-ink);background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:11px 24px 13px;min-height:58px;max-width:100%;text-align:center;text-wrap:balance
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry::before{inset:-2px -4px}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick{max-width:100%;flex-wrap:wrap;gap:5px}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a{
+ position:relative;isolation:isolate;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+ border:0!important;background:transparent!important;color:var(--hero-cloud-ink);padding:9px 12px 11px;line-height:1.1
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a:hover,html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a:focus-visible{color:#5b3181;text-decoration:underline}
+.hero.lv-hero-clouds.lv-hero-cloud-active .lv-hero-cloud-fleet i{animation:lv-hero-cloud-drift 7s ease-in-out infinite alternate}
+.hero.lv-hero-clouds.lv-hero-cloud-active .hero-copy>p.howdy-intro-copy::before{animation:lv-cloud-drift 5.5s ease-in-out infinite;animation-delay:-1s}
+@keyframes lv-hero-cloud-drift{0%{transform:translate3d(-8px,0,0)}100%{transform:translate3d(13px,-5px,0)}}
+@media(max-width:760px) and (orientation:portrait){
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy{padding:20px 19px 23px;font-size:clamp(15px,4.4vw,20px)}
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{font-size:13px;padding-inline:12px}
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a{padding:8px 9px 10px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy{padding:12px 16px 15px;font-size:clamp(13px,2vw,17px);margin:3px auto}
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{padding:4px 11px 6px;min-height:48px;margin:3px auto}
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry{min-height:48px;padding:6px 15px 9px}
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .quick a{padding:5px 9px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero.lv-hero-clouds.lv-hero-cloud-active .lv-hero-cloud-fleet i,.hero.lv-hero-clouds.lv-hero-cloud-active .hero-copy>p.howdy-intro-copy::before{animation:none!important}
+}
+
+/* Pixelify Sans is a readable UI-style pixel font, self-hosted under the
+   SIL Open Font License. Main display lettering, music and journal stay put. */
+@font-face{font-family:'LV Pixel';src:url('/fonts/lv-pixelify.woff') format('woff');font-weight:400 700;font-style:normal;font-display:swap}
+.chapter .copy>p,#socials .lv-memories-head p,#pets>p,.hero .hero-copy>p,.footer>p{
+ font-family:'LV Pixel',ui-monospace,monospace;font-weight:500;font-style:normal;letter-spacing:0;line-height:1.35
+}
+.chapter .fact-label,.chapter .art-caption,.chapter .fact-output,.chapter .fact-output.reveal,
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output,#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal,
+#snapchat .fact-action .fact-copy .fact-output,#snapchat .fact-action .fact-copy .fact-output.reveal,
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]),#facebook.lv-cloud-chapter .story-btn .art-caption,
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]),.hero .hero-copy>p.lv-pencil-clue, #socials .play-count,
+.chapter .cta,.hero .hero-navigation .universe-entry,.hero .hero-navigation .quick a,
+body>.quick.lv-docked a,.footer a,.footer button{
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-style:normal!important;font-weight:600;letter-spacing:0;
+}
+.chapter .fact-label{font-size:clamp(17px,2.2vw,22px)}
+.chapter .fact-output,.chapter .fact-output.reveal,#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]),#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]){
+ font-size:clamp(16px,2.1vw,19px);line-height:1.35;font-weight:500
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output,#snapchat .fact-action .fact-copy .fact-output{font-size:clamp(16px,2.2vw,19px);font-weight:500}
+#socials .play-count{font-size:12px}
+#facebook.lv-cloud-chapter .copy>p{padding:24px 18px 26px;line-height:1.32;font-size:clamp(16px,2.2vw,20px);overflow-wrap:break-word;text-wrap:balance}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){padding:27px 20px 29px;text-wrap:balance}
+#facebook.lv-cloud-chapter .story-btn .art-caption{font-size:clamp(12px,1.7vw,16px);line-height:1.18;padding:12px 6px 14px}
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy{font-family:'LV Pixel',ui-monospace,monospace;font-weight:500;font-size:clamp(17px,2.4vw,23px);line-height:1.36;padding:23px 26px 25px;text-wrap:balance}
+html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{line-height:1.24;font-size:clamp(13px,1.8vw,17px);padding:10px 14px 12px}
+@media(max-width:760px) and (orientation:portrait){
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy{font-size:17px;padding:21px 22px 24px}
+ #facebook.lv-cloud-chapter .copy>p{font-size:16px;padding:22px 15px 24px}
+ #facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]){font-size:16px;padding:25px 17px 27px}
+}
+@media(max-width:360px){#facebook.lv-cloud-chapter .story-btn .art-caption{font-size:11px;padding:11px 5px 13px} .chapter .fact-label{font-size:16px}}
+@media(orientation:landscape) and (max-height:540px){
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.howdy-intro-copy{font-size:clamp(14px,2vw,17px);padding:15px 19px 17px}
+ html.lv-living .hero.lv-hero-clouds .hero-copy>p.lv-pencil-clue{font-size:13px;padding:5px 10px 7px}
+}
+
+/* Apply the pixel UI face to the rest of the original public copy, without
+   changing title lettering, photographic assets, stamps, or Spotify itself. */
+:where(.hero,.chapter,#pets,.footer,header.top,.lv-music,.lv-universe-card) :is(p,a,button,small,label,time,input,select,textarea,summary,li,span):not(:is(h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,.lv-pc-front-label *,.lv-stamp *,.lv-pc-postmark *,.lv-vinyl-custom-label *,.lv-music-heading *,.lv-spotify-kicker *)){
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-style:normal!important
+}
+:where(.hero,.chapter,#pets,.footer,header.top,.lv-music,.lv-universe-card) :is(.eyebrow,.number,.handle,.fact-label,.fact-instruction,.play-count,.lv-pc-edition,.lv-pc-meta,.lv-pc-address-line,.lv-postcard-empty,.lv-postcard-loading,.lv-pc-message,.journal-meta,.journal-category,.journal-intro,.journal-excerpt,.journal-body,.lv-journal-eraser,.lv-haptic-pref,.lv-spotify-open,.lv-universe-return,.lv-spotify-status){
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-style:normal!important
+}
+#socials .lv-pc-message p{font-family:'LV Pixel',ui-monospace,monospace!important;font-style:normal!important;line-height:1.35;margin:0}
+#pets.lv-pets-lava .pet figcaption small{font-family:'LV Pixel',ui-monospace,monospace!important;font-weight:600}
+#pets .pet-tap span,#pets .pet-role{font-family:'LV Pixel',ui-monospace,monospace!important;font-style:normal!important}
+.lv-music .lv-spotify-open{font-family:'LV Pixel',ui-monospace,monospace!important}
+body>.quick.lv-docked a{font-family:'LV Pixel',ui-monospace,monospace!important}
+.lv-universe-card :is(p,button,a,small,span):not(:is(h2 *,h3 *)){font-family:'LV Pixel',ui-monospace,monospace!important}
+
+/* Labels are not the reply. Every fact has its own temporary comic bubble,
+   and its prompt remains in the same reserved place before and after. */
+#socials .play-panel.fact-layout-01 .play-row .fact-copy,
+#snapchat .fact-action .fact-copy{
+ background:none!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+#socials .play-panel.fact-layout-01 .play-row .fact-copy::before,
+#snapchat .fact-action .fact-copy::before{content:none!important}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output,
+#snapchat .fact-action .fact-copy .fact-output{
+ position:relative;box-sizing:border-box;width:100%;padding:10px 12px!important;margin:8px 0 5px!important;min-height:3.6em;
+ border:1.6px solid transparent!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-size:clamp(16px,2.2vw,19px);font-weight:500;line-height:1.34;text-align:left
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal,
+#snapchat .fact-action .fact-copy .fact-output.reveal{
+ background:var(--lv-reply-bg)!important;color:var(--lv-reply-ink)!important;border-color:var(--lv-reply-ink)!important;
+ box-shadow:0 3px 0 color-mix(in srgb,var(--lv-reply-ink) 22%,transparent)!important
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal::before,
+#snapchat .fact-action .fact-copy .fact-output.reveal::before{
+ content:""!important;position:absolute;left:-6px;top:18px;width:10px;height:10px;background:var(--lv-reply-bg);
+ border-left:1.6px solid var(--lv-reply-ink);border-bottom:1.6px solid var(--lv-reply-ink);border-right:0;border-top:0;
+ transform:rotate(45deg);border-radius:0 0 0 2px
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal::after,
+#snapchat .fact-action .fact-copy .fact-output.reveal::after{
+ content:"✦"!important;position:absolute;right:-5px;top:-10px;font:18px/1 Arial,sans-serif;color:#ffcf63;pointer-events:none
+}
+#linkedin .fact-output:not(.reveal),#portfolio .fact-output:not(.reveal){
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important;
+}
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]).reveal::after{
+ content:""!important;position:absolute;top:3px;left:16px;width:13px;height:13px;border-radius:50%;
+ background:#fff8e7;border:1px solid #c0d9ec;box-shadow:-10px -8px 0 -3px #fff8e7;pointer-events:none
+}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#51362d}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal)::before,#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal)::after{content:none!important}
+
+/* Temporary dialogue overlays do not change the chapter's layout. Its
+   original prompt reserves exactly its own height, while the fact can
+   extend down over nearby content for five seconds. */
+.lv-fact-holder{position:relative;display:flow-root;min-width:0;overflow:visible}
+.lv-fact-holder.lv-fact-overlay-active{z-index:35;overflow:visible}
+.lv-fact-holder.lv-fact-overlay-active>:is(.fact-output,:is(#pet-feedback, [data-lv-prompt-id="pet-feedback"])){
+ position:absolute!important;top:0;left:0;right:0;z-index:35!important;min-width:0;
+ max-width:100%;pointer-events:none;transform-origin:50% 20%;
+}
+#pets .lv-fact-holder.lv-fact-overlay-active>:is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]){margin-inline:auto;max-width:calc(100% - 24px)}
+#facebook .lv-fact-holder.lv-fact-overlay-active>:is(#story-fact, [data-lv-prompt-id="story-fact"]){width:100%}
+#socials .fact-copy,#snapchat .fact-copy{overflow:visible}
+.chapter .play-panel:has(.lv-fact-overlay-active){position:relative;z-index:4}
+#pets .lv-fact-holder.lv-fact-overlay-active{z-index:40}
+
+/* A proper puffy floating navigation cloud. The shape is the background,
+   never the hit target: normal links, keyboard focus and docking persist. */
+html body>.quick.lv-docked{
+ --dock-cloud-fill:#fff8e9;--dock-cloud-ink:#26334d;--dock-cloud-line:#b8bbbe;--dock-cloud-hover:#e7dbfb;
+ --dock-cloud-silhouette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 90' preserveAspectRatio='none'%3E%3Cpath d='M24 83Q4 83 4 65Q0 48 5 36Q6 17 24 18Q38 3 61 12Q78 0 104 11Q124 0 149 11Q174 0 197 11Q217 1 241 12Q260 3 279 17Q307 12 314 32Q325 48 315 68Q314 84 288 82Q269 92 244 82Q222 92 199 83Q174 92 149 83Q125 92 102 83Q78 92 56 82Q39 88 24 83Z' fill='black'/%3E%3C/svg%3E");
+ background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border:0!important;box-shadow:none!important;overflow:visible!important;isolation:isolate;
+ padding:12px 12px 13px!important;gap:5px!important;color:var(--dock-cloud-ink);
+}
+html[data-lv-night="true"] body>.quick.lv-docked{
+ --dock-cloud-fill:#262b46;--dock-cloud-ink:#fff8e9;--dock-cloud-line:#777b99;--dock-cloud-hover:#414967
+}
+html body>.quick.lv-docked::before{
+ content:"";position:absolute;inset:-3px -2px -3px;z-index:-1;pointer-events:none;background:var(--dock-cloud-fill);
+ mask-image:var(--dock-cloud-silhouette);mask-repeat:no-repeat;mask-size:100% 100%;
+ -webkit-mask-image:var(--dock-cloud-silhouette);-webkit-mask-repeat:no-repeat;-webkit-mask-size:100% 100%;
+}
+html body>.quick.lv-docked a{
+ position:relative;z-index:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid var(--dock-cloud-line)!important;color:var(--dock-cloud-ink)!important;
+ background:transparent!important;border-radius:999px;font-family:'LV Pixel',ui-monospace,monospace!important;
+}
+html body>.quick.lv-docked a:hover,html body>.quick.lv-docked a:focus-visible,html body>.quick.lv-docked a[aria-current="true"]{background:var(--dock-cloud-hover)!important;color:var(--dock-cloud-ink)!important}
+.lv-dock-weather{display:none;position:absolute;pointer-events:none;left:12%;right:12%;top:calc(100% - 1px);height:28px;overflow:hidden;z-index:-2}
+.quick.lv-docked:not(.lv-scroll-away) .lv-dock-weather{display:block}
+.lv-dock-weather i{position:absolute;left:var(--drop-x);top:-3px;opacity:0;animation-delay:var(--drop-delay);pointer-events:none}
+.quick.lv-docked[data-lv-weather="rain"] .lv-dock-weather i{
+ width:3px;height:10px;border-radius:4px;background:#67aee4;transform:rotate(10deg);
+ animation:lv-cloud-rain 14s linear infinite;animation-delay:var(--drop-delay)
+}
+.quick.lv-docked[data-lv-weather="snow"] .lv-dock-weather i{
+ width:7px;height:7px;border-radius:50%;background:#fffdf7;border:1px solid #a4c3e2;
+ animation:lv-cloud-snow 16s ease-in-out infinite;animation-delay:var(--drop-delay)
+}
+@keyframes lv-cloud-rain{0%,3%{opacity:0;translate:0 0}4%{opacity:.95}12%{opacity:0;translate:-5px 28px}13%,100%{opacity:0}}
+@keyframes lv-cloud-snow{0%,4%{opacity:0;translate:0 0}5%{opacity:.95}14%{opacity:0;translate:7px 26px}15%,100%{opacity:0}}
+@media(max-width:760px){html body>.quick.lv-docked{gap:3px!important;padding:9px 8px 11px!important}html body>.quick.lv-docked a{padding:6px 8px;font-size:11px;min-height:38px}}
+@media(max-width:350px){html body>.quick.lv-docked a{padding-inline:5px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.lv-dock-weather{display:none!important}.lv-dock-weather i{animation:none!important}}
+/* Keep the cloud dock a single tidy row on ordinary phones; the very
+   narrowest viewport can wrap rather than cut off a navigation label. */
+@media(max-width:760px){html body>.quick.lv-docked{gap:2px!important;padding:9px 7px 11px!important}html body>.quick.lv-docked a{padding:6px 5px;font-size:10px;min-height:38px}}
+@media(max-width:350px){html body>.quick.lv-docked a{padding-inline:3px;font-size:10px}}
+
+/* The very same cloud-button nav is physically moved by the dock controller.
+   Its styling is identical in the hero and while floating; no second tray. */
+html{
+ --lv-menu-cloud-fill:#fff8e9;--lv-menu-cloud-ink:#293650;--lv-menu-cloud-hover:#efe2ff;
+ --lv-menu-cloud-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 55' preserveAspectRatio='none'%3E%3Cpath d='M14 49Q1 49 3 34Q-2 20 11 17Q12 4 27 8Q39 0 50 8Q62 0 73 8Q88 4 89 17Q102 20 97 34Q99 49 86 49Q74 57 63 49Q50 56 37 49Q26 57 14 49Z' fill='black'/%3E%3C/svg%3E");
+}
+html[data-lv-night="true"]{--lv-menu-cloud-fill:#282e49;--lv-menu-cloud-ink:#fff8e9;--lv-menu-cloud-hover:#454c6c}
+html.lv-living .hero.lv-hero-clouds .hero-navigation{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-inline:8px;
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry{
+ background:var(--lv-menu-cloud-fill)!important;color:var(--lv-menu-cloud-ink)!important;
+ border:1.8px solid #b7a5d0!important;border-radius:17px 18px 17px 12px;padding:12px 20px 14px;
+ box-shadow:0 3px 0 #9d88c160!important
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry::before{
+ content:"";position:absolute;z-index:-1;inset:auto auto -7px 28px;width:11px;height:11px;
+ background:var(--lv-menu-cloud-fill);border-right:1.8px solid #b7a5d0;border-bottom:1.8px solid #b7a5d0;
+ transform:rotate(45deg);border-radius:0 0 2px 0;filter:none;
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu,
+html body>.quick.lv-docked.lv-cloud-menu{
+ display:flex;align-items:center;justify-content:center;flex-wrap:nowrap!important;gap:3px!important;
+ width:max-content;max-width:calc(100vw - 14px);min-width:0;box-sizing:border-box;
+ background:none!important;border:0!important;box-shadow:none!important;
+}
+html body>.quick.lv-docked.lv-cloud-menu::before{content:none!important}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a,
+html body>.quick.lv-docked.lv-cloud-menu a{
+ position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;
+ box-sizing:border-box;white-space:nowrap;min-width:0;min-height:40px;padding:8px 10px;
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-size:12px;font-weight:600;line-height:1.08;
+ color:var(--lv-menu-cloud-ink)!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a::before,
+html body>.quick.lv-docked.lv-cloud-menu a::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;filter:none;
+ background:var(--lv-menu-cloud-fill);mask:var(--lv-menu-cloud-mask) center/100% 100% no-repeat;
+ -webkit-mask:var(--lv-menu-cloud-mask) center/100% 100% no-repeat;
+}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a:is(:hover,:focus-visible)::before,
+html body>.quick.lv-docked.lv-cloud-menu a:is(:hover,:focus-visible)::before,
+html body>.quick.lv-docked.lv-cloud-menu a[aria-current="true"]::before{background:var(--lv-menu-cloud-hover)}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a:focus-visible,
+html body>.quick.lv-docked.lv-cloud-menu a:focus-visible{outline:2px dashed var(--lv-menu-cloud-ink);outline-offset:1px}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .lv-nav-home{width:100%;display:grid;justify-items:center}
+html body>.quick.lv-docked.lv-cloud-menu{padding:7px 5px 9px!important}
+@media(max-width:760px){
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu,html body>.quick.lv-docked.lv-cloud-menu{gap:2px!important;max-width:calc(100vw - 10px)}
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a,html body>.quick.lv-docked.lv-cloud-menu a{font-size:clamp(8.5px,2.57vw,11px);padding:6px 5px;min-height:40px}
+ html.lv-living .hero.lv-hero-clouds .hero-navigation{padding-inline:4px}
+}
+@media(max-width:350px){
+ html.lv-living .hero.lv-hero-clouds .hero-navigation .quick.lv-cloud-menu a,html body>.quick.lv-docked.lv-cloud-menu a{font-size:8.5px;padding-inline:3px}
+ html body>.quick.lv-docked.lv-cloud-menu{padding-inline:3px!important}
+}
+
+/* The heart has its own permanent speech card, without a glass outer
+   panel. The short-lived fact is still a separate floating reply. */
+#socials .play-panel.fact-layout-01 .play-row .fact-copy{
+ position:relative;box-sizing:border-box;min-width:0;align-self:center;padding:12px 14px!important;
+ background:#fff0df!important;border:1.6px solid #a3597e!important;border-radius:15px!important;
+ color:#73334f;box-shadow:2px 3px 0 #9e597e45!important;
+}
+#socials .play-panel.fact-layout-01 .play-row .fact-copy::before{
+ content:""!important;position:absolute;left:-7px;top:23px;width:10px;height:10px;background:#fff0df;
+ border-left:1.6px solid #a3597e;border-bottom:1.6px solid #a3597e;transform:rotate(45deg)
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output:not(.reveal){margin:5px 0 3px!important;padding:4px 0!important}
+
+/* One consistent retro speech-bubble silhouette for every temporary fact,
+   themed with each chapter's colors. Clouds are for the ordinary wording
+   and navigation only, never the revealed facts. */
+.chapter .fact-output.reveal,
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal,
+#snapchat .fact-action .fact-copy .fact-output.reveal,
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]).reveal,
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal{
+ --reply-bubble-ink:var(--lv-reply-ink,#654b39);
+ --reply-bubble-fill:var(--lv-reply-bg,#fff3db);
+ background:var(--reply-bubble-fill)!important;color:var(--reply-bubble-ink)!important;
+ border:1.8px solid var(--reply-bubble-ink)!important;border-radius:15px 14px 15px 10px!important;
+ box-shadow:0 3px 0 color-mix(in srgb,var(--reply-bubble-ink) 24%,transparent)!important;
+ font-family:'LV Pixel',ui-monospace,monospace!important;font-weight:600;font-style:normal!important;
+ padding:12px 13px!important;line-height:1.35;text-wrap:pretty;text-align:left;
+}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal{--reply-bubble-fill:var(--pet-bubble-fill);--reply-bubble-ink:var(--pet-bubble-ink)}
+.chapter .fact-output.reveal::before,
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal::before,
+#snapchat .fact-action .fact-copy .fact-output.reveal::before,
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]).reveal::before,
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal::before{
+ content:""!important;position:absolute;z-index:1;top:-6px;left:20px;right:auto;bottom:auto;width:10px;height:10px;
+ border-top:1.8px solid var(--reply-bubble-ink)!important;border-left:1.8px solid var(--reply-bubble-ink)!important;
+ border-right:0!important;border-bottom:0!important;border-radius:2px 0 0 0;
+ background:var(--reply-bubble-fill)!important;transform:rotate(45deg);filter:none;pointer-events:none;box-shadow:none;
+}
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal::before,
+#snapchat .fact-action .fact-copy .fact-output.reveal::before{left:-6px;top:20px;transform:rotate(-45deg)}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal::before{left:var(--pet-bubble-tail,50%)}
+.chapter .fact-output.reveal::after,
+#socials .play-panel.fact-layout-01 .fact-copy .fact-output.reveal::after,
+#snapchat .fact-action .fact-copy .fact-output.reveal::after,
+#facebook.lv-cloud-chapter :is(#story-fact, [data-lv-prompt-id="story-fact"]).reveal::after,
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]).reveal::after{
+ content:"✦"!important;position:absolute;z-index:2;right:-6px;left:auto;top:-10px;bottom:auto;width:auto;height:auto;
+ display:block;background:none!important;border:0!important;border-radius:0!important;
+ color:#ffcf63;font:18px/1 Arial,sans-serif;-webkit-text-stroke:.65px var(--reply-bubble-ink);transform:none;box-shadow:none;pointer-events:none
+}
+
+/* Fixed Saturn, with a single small orbiting satellite. */
+#linkedin .lv-linkedin-saturn .lv-saturn-planet,
+#linkedin .lv-linkedin-saturn :is(.lv-saturn-back,.lv-saturn-front){transform:none!important}
+#linkedin .lv-linkedin-saturn{--lv-moon-spin:0deg}
+/* The SVG moon follows a fitted ellipse; its artwork and planet stay fixed. */
+
+/* The photo-real floppy disk replaces the advertising graphic. */
+#portfolio .lv-portfolio-floppy{opacity:calc(.38 * var(--lv-floppy-fade,1))}
+#portfolio .lv-portfolio-floppy img{width:clamp(450px,87vw,1060px);left:52%;top:48%;transform:translate(-50%,-50%) translate3d(var(--lv-floppy-x,0%),var(--lv-floppy-y,0%),0) rotate(var(--lv-floppy-angle,-12deg))}
+@media(max-width:760px) and (orientation:portrait){#portfolio .lv-portfolio-floppy img{width:106%;min-width:310px;left:50%;top:47%;transform:translate(-50%,-50%) translate3d(var(--lv-floppy-x,0%),var(--lv-floppy-y,0%),0) rotate(var(--lv-floppy-angle,-12deg))}}
+
+/* The little footer credit uses the same arcade typography as the rest of
+   the site's secondary text. Saturn remains fixed at its larger scale. */
+.footer .tiny{font-family:'LV Pixel',ui-monospace,monospace!important;font-size:clamp(12px,1.6vw,15px);font-weight:500;line-height:1.35;letter-spacing:.025em;text-wrap:balance}
+#linkedin .lv-linkedin-saturn .lv-saturn-planet,#linkedin .lv-linkedin-saturn :is(.lv-saturn-back,.lv-saturn-front){transform:scale(1.12)!important}
+
+/* The permanent hints have the same retro outline as the fact bubbles,
+   but no speech tail. Rounded corners and chapter-specific pastel colors. */
+#snapchat .fact-action .fact-copy .fact-label{
+ width:fit-content;max-width:100%;box-sizing:border-box;padding:6px 10px;
+ background:#fff5c5;border:1.5px solid #a36131;border-radius:13px 12px 13px 10px;
+ box-shadow:0 2px 0 #a361312c;
+}
+#snapchat .fact-action .fact-copy .fact-output:not(.reveal){
+ width:fit-content;max-width:100%;background:#fff8cb!important;color:#33251c!important;
+ border:1.6px solid #974521!important;border-radius:14px 13px 14px 10px!important;
+ box-shadow:0 3px 0 #97452135!important;
+}
+#linkedin :is(#trait-fact, [data-lv-prompt-id="trait-fact"]):not(.reveal),#portfolio :is(#paint-fact, [data-lv-prompt-id="paint-fact"]):not(.reveal){
+ position:relative;width:fit-content;max-width:100%;box-sizing:border-box;
+ border:1.7px solid var(--lv-permanent-card-ink)!important;border-radius:15px 14px 15px 10px!important;
+ padding:10px 15px!important;box-shadow:0 3px 0 color-mix(in srgb,var(--lv-permanent-card-ink) 28%,transparent)!important;
+}
+#linkedin :is(#trait-fact, [data-lv-prompt-id="trait-fact"]):not(.reveal){
+ --lv-permanent-card-ink:#1d536a;background:#d6f0e9!important;color:#123a53!important;
+}
+#linkedin :is(#trait-fact, [data-lv-prompt-id="trait-fact"]):not(.reveal)::after{
+ content:"✦"!important;display:inline;position:static;margin-left:.5em;font:1em/1 Arial,sans-serif;color:#1b5368;
+}
+#portfolio :is(#paint-fact, [data-lv-prompt-id="paint-fact"]):not(.reveal){
+ --lv-permanent-card-ink:#7650a0;background:#f4e2f5!important;color:#422563!important;
+}
+#pets .pet-role{
+ display:inline-block;max-width:100%;box-sizing:border-box;
+ padding:5px 9px;border-radius:12px 11px 12px 9px;border:1.4px solid #a25c3e;
+ background:#fff0dc;color:#713821;box-shadow:0 2px 0 #a25c3e30;
+}
+#pets .pet:nth-child(2) .pet-role{background:#f0e2fa;color:#583b79;border-color:#8b63a8;box-shadow:0 2px 0 #8b63a830}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal){
+ width:fit-content;max-width:calc(100% - 24px);margin-inline:auto;
+ padding:10px 15px!important;background:#fff6df!important;
+ border:1.7px solid #a6815c!important;border-radius:15px 14px 15px 10px!important;
+ box-shadow:0 3px 0 #a6815c35!important;
+}
+#snapchat .fact-action .fact-copy .fact-output:not(.reveal)::before,
+#linkedin :is(#trait-fact, [data-lv-prompt-id="trait-fact"]):not(.reveal)::before,#portfolio :is(#paint-fact, [data-lv-prompt-id="paint-fact"]):not(.reveal)::before,
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal)::before{content:none!important}
+#pets.lv-pets-lava :is(#pet-feedback, [data-lv-prompt-id="pet-feedback"]):not(.reveal)::after{
+ content:""!important;display:inline-block!important;width:1em;height:1em;position:static;
+ margin-left:.45em;vertical-align:-.12em;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ab795b'%3E%3Cellipse cx='8' cy='17' rx='4' ry='6' transform='rotate(-24 8 17)'/%3E%3Cellipse cx='15' cy='8' rx='4' ry='6'/%3E%3Cellipse cx='25' cy='8' rx='4' ry='6'/%3E%3Cellipse cx='32' cy='17' rx='4' ry='6' transform='rotate(24 32 17)'/%3E%3Cpath d='M9 30Q9 25 15 21Q20 16 25 21Q31 25 31 30Q31 37 20 32Q9 37 9 30Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important;
+ border:0!important;transform:none;box-shadow:none;
+}
+
+/* The Instagram prompt and fact are two separate speech bubbles occupying
+   the same reserved slot. Only the visible bubble animates. */
+#socials .play-panel.fact-layout-01 .play-row .fact-copy.lv-heart-swap{
+ background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
+}
+#socials .play-panel.fact-layout-01 .play-row .fact-copy.lv-heart-swap::before{content:none!important}
+#socials .lv-heart-prompt-card{
+ position:relative;box-sizing:border-box;min-width:0;padding:12px 14px;
+ background:#fff0df;border:1.6px solid #a3597e;border-radius:15px;color:#73334f;
+ box-shadow:2px 3px 0 #9e597e45;transform-origin:12% 35%;
+}
+#socials .lv-heart-prompt-card::before{
+ content:"";position:absolute;left:-7px;top:23px;width:10px;height:10px;background:#fff0df;
+ border-left:1.6px solid #a3597e;border-bottom:1.6px solid #a3597e;transform:rotate(45deg);
+}
+#socials .lv-heart-prompt-text{
+ font-family:'LV Pixel',ui-monospace,monospace;font-size:clamp(16px,2.2vw,19px);
+ font-weight:500;line-height:1.34;min-height:2.7em;margin:5px 0 3px;padding:4px 0;
+ overflow-wrap:anywhere;text-align:left;
+}
+#socials .lv-heart-prompt-card.lv-heart-prompt-hidden{opacity:0;pointer-events:none}
+#socials .lv-heart-reply-holder{position:absolute;top:0;left:0;right:0;height:0!important;overflow:visible}
+#socials .lv-heart-reply-holder:not(.lv-fact-overlay-active)>#heart-fact{visibility:hidden;pointer-events:none}
+#socials .lv-heart-reply-holder.lv-fact-overlay-active>#heart-fact{margin:0!important}
+
+/* A genuine-looking liquid gemstone: irregular translucent wax shapes
+   flow behind the engraved Gemini emblem and curved glass highlights.
+   No filters or layout animation on the moving wax; offscreen motion pauses. */
+#snapchat #mood-spin{--gem-wax:#b3e3ff;--gem-wax2:#3e9ce7}
+.lv-ring-gem{
+ overflow:hidden;isolation:isolate;background:var(--gem-color);transition:background-color .72s ease;
+}
+.lv-gem-lava{position:absolute;inset:-13%;display:block;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 42% 54%,transparent 0 30%,#16234270 88%);z-index:0}
+.lv-gem-blob{position:absolute;display:block;width:72%;height:64%;background:var(--gem-wax);border-radius:42% 58% 66% 34%/56% 41% 59% 44%;opacity:.75;transition:background-color .75s ease;animation:lv-gem-wax-flow 5s ease-in-out infinite alternate;animation-play-state:paused;transform-origin:center}
+.lv-gem-blob-0{left:-15%;top:42%;box-shadow:inset -3px -3px 6px #26384b30}
+.lv-gem-blob-1{right:-9%;top:-20%;width:66%;height:75%;background:var(--gem-wax2);animation-name:lv-gem-wax-return;animation-duration:6s;opacity:.9}
+.lv-gem-blob-2{left:43%;top:42%;width:48%;height:44%;background:var(--gem-wax2);animation-name:lv-gem-wax-drift;animation-duration:4s;opacity:.68}
+.lv-gem-visible .lv-gem-blob{animation-play-state:running}
+.lv-gem-emblem{position:absolute;inset:15% 26%;z-index:2;color:#fff4d9;filter:drop-shadow(0 1px 1px #17213ddc);display:grid;place-items:center}
+.lv-gem-emblem svg{width:100%;height:100%;overflow:visible}
+.lv-gem-glass{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse at 27% 19%,#effbffb3 0%,#effbff32 15%,transparent 34%),linear-gradient(143deg,#fff3 0,transparent 30%,transparent 63%,#15213d44 100%);box-shadow:inset -2px -3px 6px #101c42a0,inset 1px 2px 3px #ffffff60}
+.lv-gem-morph .lv-gem-lava{animation:lv-gem-mix 1.16s cubic-bezier(.22,.8,.35,1) both}
+@keyframes lv-gem-wax-flow{from{transform:translate(0,5%) rotate(-15deg) scale(.95);border-radius:42% 58% 66% 34%/56% 41% 59% 44%}to{transform:translate(32%,-60%) rotate(38deg) scale(1.12,.83);border-radius:70% 30% 44% 56%/36% 62% 38% 64%}}
+@keyframes lv-gem-wax-return{from{transform:translate(0,0) rotate(12deg);border-radius:55% 45% 28% 72%/53% 62% 38% 47%}to{transform:translate(-55%,45%) rotate(-32deg) scale(.82,1.12);border-radius:35% 65% 62% 38%/45% 30% 70% 55%}}
+@keyframes lv-gem-wax-drift{from{transform:translate(-10%,30%) scale(.8)}to{transform:translate(-45%,-42%) rotate(60deg) scale(1.15,.8);border-radius:67% 33% 68% 32%}}
+@keyframes lv-gem-mix{0%{transform:rotate(0) scale(1)}45%{transform:rotate(105deg) scale(1.22)}100%{transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.lv-gem-blob,.lv-gem-morph .lv-gem-lava{animation:none!important;transition:none!important}.lv-ring-gem{transition:none!important}}
+
+
+/* A ghost of the old instruction pops away while its real fact appears.
+   It is decorative only; the original remains the live region. */
+#snapchat .fact-label.lv-heart-prompt-hidden{opacity:0;pointer-events:none}
+.lv-fact-holder.lv-fact-overlay-active>.lv-prompt-ghost{
+ position:absolute!important;top:0;left:0;right:0;z-index:36!important;pointer-events:none;
+}
+
+/* Section counters are no longer part of the visual design. */
+.chapter > .number{display:none!important}
+
+/* Instagram username belongs inside the profile button, under its label. */
+#socials .lv-instagram-handle-cta{max-width:100%;box-sizing:border-box;white-space:normal}
+#socials .lv-instagram-cta-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left;line-height:1.18}
+#socials .lv-instagram-cta-copy .handle{margin:0;font:500 clamp(11px,2.6vw,14px)/1.15 'LV Pixel',ui-monospace,monospace!important;opacity:.86;letter-spacing:0;overflow-wrap:anywhere;color:inherit}
+#socials .lv-instagram-handle-cta .little-universe{flex-shrink:0}
+
+/* A centered footer lockup: Luke's actual gold pencil star fits neatly
+   inside the purple arc, and the farewell uses the groovy headline face. */
+.footer{text-align:center}
+.footer .lv-footer-rainbow-lockup{position:relative;width:min(220px,55vw);margin:0 auto 18px}
+.footer .lv-footer-rainbow-lockup .footer-rainbow{width:100%;margin:0;height:auto;display:block}
+.footer .lv-footer-rainbow-lockup .lv-footer-star-center{
+ position:absolute;left:50%;top:76%;width:17.5%;height:auto;aspect-ratio:92/90;
+ transform:translate(-50%,-50%) rotate(9deg);margin:0;pointer-events:none;
+}
+.footer .lv-pencil-farewell{
+ font-family:'LV Fraunces',Georgia,serif!important;font-weight:900;font-style:italic;
+ font-size:clamp(36px,7vw,76px);line-height:1.1;letter-spacing:-.055em;
+ text-align:center;text-wrap:balance;margin:0 auto 14px;max-width:100%;
+}
+.footer>p:not(#feedback){
+ font-family:'LV Fraunces',Georgia,serif!important;font-size:clamp(16px,2.6vw,23px);
+ font-weight:600;font-style:italic;line-height:1.35;text-align:center;text-wrap:balance;
+ margin-inline:auto;max-width:35ch;
+}
+
+/* Typewriter characters use the exact same type and wrapping as the complete
+   reply. Opacity changes only, never width or the surrounding layout. */
+.fact-output .lv-typed-character,#pet-feedback .lv-typed-character{
+ display:inline;font:inherit!important;line-height:inherit!important;letter-spacing:inherit!important;
+ color:inherit!important;background:none!important;border:0!important;padding:0!important;margin:0!important;
+}
+
+/* The old-school game dialogue offers the next unseen fact, not an endless
+   repeating loop. Its one true button is enabled on the otherwise inert
+   overlay and leaves the already typed sentence readable. */
+.fact-output.reveal .lv-fact-continue,#pet-feedback.reveal .lv-fact-continue{
+ display:inline-block;position:relative;pointer-events:auto;cursor:pointer;vertical-align:baseline;white-space:nowrap;
+ width:auto;max-width:100%;box-sizing:border-box;margin:0;padding:0;
+ background:none!important;color:inherit!important;appearance:none;-webkit-appearance:none;
+ font:inherit!important;font-weight:600!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left;touch-action:manipulation;
+ animation:none;
+}
+.lv-fact-continue:focus-visible{outline:2px dashed var(--reply-bubble-ink,#654b39);outline-offset:3px}
+@keyframes lv-fact-continue-in{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.lv-fact-continue{animation:none!important}}
+
+@media(prefers-reduced-motion:no-preference){
+ .fact-output.reveal .lv-fact-continue.lv-continue-ready,#pet-feedback.reveal .lv-fact-continue.lv-continue-ready{
+  animation:lv-fact-continue-blink 1.65s ease-in-out infinite;
+ }
+ .lv-fact-continue:focus-visible,.lv-fact-continue:hover{animation-play-state:paused;opacity:1}
+}
+@keyframes lv-fact-continue-blink{0%,100%{opacity:1}50%{opacity:.48}}
+
+.lv-fact-continue:disabled{pointer-events:none;opacity:1!important}
+
+
+/* Only a fully typed fact with another unread fact can respond to a tap
+   over its entire surface. Ordinary single facts remain inert overlays. */
+.lv-fact-holder.lv-fact-overlay-active.lv-fact-can-continue>:is(.fact-output,#pet-feedback){
+ pointer-events:auto!important;cursor:pointer;touch-action:pan-y;
+}
+
+/* Keep the photo scroll animation on the compositor only. */
+#portfolio .lv-portfolio-floppy img{backface-visibility:hidden;will-change:transform}
+@media(prefers-reduced-motion:reduce){#portfolio .lv-portfolio-floppy{opacity:.38}#portfolio .lv-portfolio-floppy img{transform:translate(-50%,-50%) rotate(-12deg);will-change:auto}}

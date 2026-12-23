@@ -390,3 +390,91 @@
  #blog .journal-post>.lv-journal-photo[data-cover-size="large"]:is([data-cover-style="taped"],[data-cover-style="plain"]) .journal-cover{max-height:235px}
  #blog .journal-post:has(>.lv-journal-photo[data-cover-size="large"])>.journal-content{width:100%}
 }
+
+/* Pen on paper: rule spacing follows each text line rather than crossing
+   descenders or creating a second, misaligned horizontal grid. */
+#blog .journal-inner{
+ background:linear-gradient(90deg,transparent 0,transparent clamp(13px,3.1vw,35px),var(--notebook-margin) clamp(13px,3.1vw,35px),var(--notebook-margin) calc(clamp(13px,3.1vw,35px) + 1px),transparent calc(clamp(13px,3.1vw,35px) + 1px)),var(--notebook-paper);
+}
+#blog .journal-head h2,#blog .journal-intro,#blog .journal-post h3,#blog .journal-excerpt,#blog .journal-body>p,.lv-journal-page :is(h1,.excerpt,.story>p){
+ --ink-step:32px;--ink-rule-gap:4px;
+ line-height:var(--ink-step);
+ background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--ink-step) - var(--ink-rule-gap) - 1px),var(--notebook-rule) calc(var(--ink-step) - var(--ink-rule-gap) - 1px) calc(var(--ink-step) - var(--ink-rule-gap)),transparent calc(var(--ink-step) - var(--ink-rule-gap)) var(--ink-step));
+ background-position:0 0;background-size:100% var(--ink-step);
+}
+#blog .journal-head h2{--ink-step:clamp(45px,6vw,66px);--ink-rule-gap:5px}
+#blog .journal-post h3{--ink-step:clamp(34px,4.5vw,48px);--ink-rule-gap:5px}
+#blog .journal-intro,#blog .journal-excerpt{--ink-step:32px;max-width:none}
+.lv-journal-page h1{--ink-step:clamp(52px,8vw,83px);--ink-rule-gap:7px}
+.lv-journal-page .excerpt{--ink-step:36px}
+.lv-journal-page .story>p{--ink-rule-gap:5px}
+#blog .journal-post{border-bottom:0}
+#blog .journal-empty{border:0}
+
+/* Slightly crooked double pen strokes, never heavy filled UI pills.
+   The actual links, buttons, focus states, and tap targets are unchanged. */
+#blog .journal-share :is(button,a),#blog .journal-admin-edit,#blog .lv-journal-reading-actions .lv-recipe-article,#blog .journal-search :is(input,select),
+.lv-journal-page .actions :is(button,a),.lv-journal-page :is(.jr-jump,.jr-print,.jr-carousel-btn){
+ --pen:#79505e;box-sizing:border-box;position:relative;
+ background:transparent!important;color:var(--pen)!important;
+ border:1.6px solid var(--pen)!important;border-radius:12px 8px 13px 9px / 9px 13px 8px 11px!important;
+ box-shadow:1px 1px 0 #79505e70,-.6px .4px 0 #79505e40!important;
+ text-decoration:none!important;font:600 20px/1.12 "Lukeverse Notebook",cursive!important;
+ min-height:44px;white-space:normal;overflow-wrap:normal;word-break:normal;
+}
+#blog .journal-share .journal-share-primary,.lv-journal-page .actions button:first-child{--pen:#304466}
+#blog .journal-search :is(input,select){--pen:#665c57;font:inherit!important;background:#fffdf6!important}
+#blog .journal-search input::placeholder{color:#81766c}
+#blog .journal-share :is(button,a):active,#blog .journal-admin-edit:active,#blog .lv-journal-reading-actions .lv-recipe-article:active,.lv-journal-page .actions :is(button,a):active,.lv-journal-page :is(.jr-jump,.jr-print):active{background:#f2e9d7!important}
+#blog .lv-read-article,#blog .journal-body a,.lv-journal-page .story a,.lv-journal-page .jr-related a strong{
+ color:#8e5169;text-decoration-line:underline!important;text-decoration-style:wavy!important;text-decoration-thickness:1px;text-underline-offset:5px;
+ border-bottom:0!important;
+}
+#blog .journal-share :is(a,button):focus-visible,#blog .journal-admin-edit:focus-visible,.lv-journal-page .actions :is(button,a):focus-visible{outline:2px dashed #304466;outline-offset:4px}
+.lv-journal-page .jr-related a{border:0}
+.lv-journal-page .actions{padding:16px 16px 8px;background:#fffdf6;border-radius:3px 5px 4px 8px;box-shadow:2px 3px 0 #e1d3b8}
+@media(max-width:680px){
+ #blog .journal-head h2{--ink-step:47px}
+ #blog .journal-post h3{--ink-step:34px}
+ #blog .journal-share :is(button,a),#blog .journal-admin-edit,#blog .lv-journal-reading-actions .lv-recipe-article{font-size:18px!important;padding:7px 10px}
+}
+/* Small original pen doodles in the same warm navy, berry and purple
+   handwriting palette. Reserved room means they never cover story text. */
+#blog .journal-post .journal-content::after,.lv-journal-page .story::after{
+ content:"";display:block;pointer-events:none;width:100%;height:52px;margin:8px 0 0;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='48' viewBox='0 0 150 48'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 27 C14 22 16 15 16 9 C20 19 22 22 29 25 C21 26 18 31 16 38 C15 32 13 29 8 27Z M34 14 l4 -7 2 8 7 3 -8 2 -4 7 -1 -8 -7 -3Z' stroke='%23734e9b' stroke-width='1.8'/%3E%3Cpath d='M67 15 C61 8 51 11 53 20 C55 27 64 32 69 37 C74 29 86 24 85 16 C83 8 72 10 67 15Z M92 9 l5 5 M91 4 l1 3 M94 23 l5 -2' stroke='%23a65473' stroke-width='1.8'/%3E%3Cpath d='M114 35 C105 22 113 8 126 7 C136 7 144 19 139 29 C135 39 122 42 114 35Z M106 33 C99 31 110 20 122 15 C137 9 149 9 147 14 C144 22 112 38 106 33Z' stroke='%23304466' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat right center / 150px 48px;
+ opacity:.9;
+}
+#blog .journal-post:nth-child(even) .journal-content::after{background-position:left center}
+.lv-journal-page .story::after{margin-top:26px;height:58px;background-size:165px auto}
+@media print{
+ #blog .journal-head h2,#blog .journal-intro,#blog .journal-post h3,#blog .journal-excerpt,#blog .journal-body>p,.lv-journal-page :is(h1,.excerpt,.story>p){background-image:none}
+ #blog .journal-post .journal-content::after,.lv-journal-page .story::after{display:none}
+}
+@media(max-width:680px){
+ #blog .journal-post:has(>.lv-journal-photo:not([data-cover-size="large"]):not([data-cover-size="small"])){grid-template-columns:minmax(0,clamp(90px,30vw,146px)) minmax(0,1fr)}
+ #blog .journal-post .journal-content::after{background-size:min(150px,100%) auto}
+}
+
+/* Loose little pen sketches on different parts of the sheet, not a row of
+   matching stickers. XOXO uses the same handwritten face as the entries. */
+#blog .journal-inner,.lv-journal-page main>article{
+ --doodle-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44'%3E%3Cpath d='M23 11C14 -1 2 7 6 18C9 29 20 34 24 39C28 31 45 20 43 11C40 1 29 3 23 11Z' fill='none' stroke='%23a65473' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+ --doodle-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 46'%3E%3Cg fill='none' stroke='%23734e9b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 2L23 18L39 20L24 25L21 41L16 26L2 22L15 18Z M44 5l3 6 7 2 -7 2 -3 7 -2 -7 -7 -2 7 -2z'/%3E%3C/g%3E%3C/svg%3E");
+ --doodle-orbit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 57 45'%3E%3Cg fill='none' stroke='%23304466' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 35C9 22 17 7 30 8C41 8 48 20 43 30C38 40 27 42 20 35Z M8 35C1 32 14 20 27 15C43 9 54 9 52 15C49 24 13 41 8 35Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+#blog .journal-post .journal-content::after,.lv-journal-page .story::after{
+ content:"xoxo";height:55px;padding:0 12% 0 0;box-sizing:border-box;text-align:right;color:#a65473;font:600 27px/1.4 "Lukeverse Notebook",cursive;
+ background:var(--doodle-star) no-repeat left 10% bottom 5% / 43px auto;transform:rotate(-2deg);opacity:.85
+}
+#blog .journal-post:nth-child(even) .journal-content::after{content:"xoxo ♡";text-align:left;padding-left:2%;background:var(--doodle-orbit) no-repeat right 8% bottom / 46px auto;transform:rotate(1.5deg)}
+#blog .journal-post>.lv-journal-photo:not([data-cover-size="large"]){margin-bottom:56px}
+#blog .journal-post>.lv-journal-photo:not([data-cover-size="large"])::after{
+ content:"";display:block;position:absolute;left:10%;bottom:-46px;width:49px;height:40px;
+ background:var(--doodle-heart) no-repeat center/contain;transform:rotate(-14deg);pointer-events:none;opacity:.88
+}
+#blog .journal-post:nth-child(even)>.lv-journal-photo:not([data-cover-size="large"])::after{background-image:var(--doodle-star);left:auto;right:9%;transform:rotate(11deg)}
+.lv-journal-page .story::after{height:70px;padding-right:25%;background:var(--doodle-orbit) no-repeat left 4% top / 46px auto,var(--doodle-heart) no-repeat right 2% bottom / 34px auto}
+.lv-journal-page .lv-journal-photo::after{content:"";display:block;position:absolute;top:15%;left:-21px;width:38px;height:36px;background:var(--doodle-star) no-repeat center/contain;pointer-events:none}
+@media(max-width:365px){#blog .journal-post .journal-content::after{padding-right:0;font-size:24px;background-size:30px auto}}
+@media print{#blog .journal-post>.lv-journal-photo::after,.lv-journal-page .lv-journal-photo::after{display:none}}

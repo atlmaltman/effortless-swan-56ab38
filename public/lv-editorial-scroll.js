@@ -156,3 +156,105 @@
  },{rootMargin:'90px 0px 90px 0px',threshold:0});
  for(const z of zones){z.classList.add('lv-motion-idle');io.observe(z)}
 })();
+
+/* Elmo and Skylar: an inexpensive scroll-scrubbed lava frame and paw trail.
+   Only a handful of SVG transforms change, and only near this section. */
+(()=>{
+ const section=document.getElementById('pets'),buttons=section?.querySelectorAll('.pet-tap');if(!section||!buttons?.length)return;
+ const outline='M150 12 C182 12 199 27 226 30 C265 34 285 57 287 93 C290 129 276 145 284 181 C294 223 272 266 233 282 C204 296 181 286 150 296 C119 286 96 296 67 282 C28 266 6 223 16 181 C24 145 10 129 13 93 C15 57 35 34 74 30 C101 27 118 12 150 12Z';
+ const center='M150 54 C209 54 247 99 247 163 C247 225 211 257 150 257 C89 257 53 225 53 163 C53 99 91 54 150 54Z';
+ buttons.forEach((button,i)=>{
+  const clip='lv-pet-lava-'+i,portraitClip=clip+'-portrait',photo=button.querySelector(':scope > img'),art=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  art.setAttribute('class','lv-pet-lava-frame');art.setAttribute('viewBox','0 -40 300 350');art.setAttribute('aria-hidden','true');art.setAttribute('focusable','false');
+  art.innerHTML='<defs><clipPath id="'+clip+'"><path d="'+outline+'"/></clipPath></defs><path class="lv-lava-shadow" d="'+outline+'" transform="translate(1 6)"/><g clip-path="url(#'+clip+')"><path class="lv-lava-base" d="'+outline+'"/><g class="lv-lava-flow-a"><path class="lv-lava-one" d="M-76 55 C-32 -8 56 -15 82 36 C104 79 63 105 84 143 C105 183 180 155 198 216 C217 278 129 340 55 316 C-18 292 -7 233 15 210 C44 178 11 156 -21 132 C-52 111 -102 105 -76 55Z"/><path class="lv-lava-two" d="M173 -63 C249 -77 332 -14 326 55 C319 108 265 104 239 138 C219 168 251 200 284 211 C332 227 348 285 317 330 L248 351 C186 324 214 263 174 229 C131 191 116 148 150 106 C184 63 149 36 117 16 C84 -7 116 -52 173 -63Z"/></g><g class="lv-lava-flow-b"><path class="lv-lava-three" d="M24 44 C66 16 105 29 111 65 C116 95 89 113 62 109 C22 103 -13 70 24 44Z M242 176 C258 150 301 157 313 188 C326 223 298 251 269 241 C242 232 223 207 242 176Z"/><path class="lv-lava-four" d="M110 193 C148 163 189 185 193 229 C197 265 167 284 129 269 C93 255 83 216 110 193Z M240 39 C260 9 299 13 316 39 C330 62 314 80 287 79 C261 77 225 65 240 39Z"/></g></g><path d="'+outline+'" class="lv-lava-outline"/><path d="'+center+'" class="lv-lava-window"/><path d="'+center+'" class="lv-lava-inner-line"/>';
+  // The opening is the precise inner oval plus a narrow breakout at the
+  // top for the head. The bitmap cannot cover the lower or side frame.
+  const ns='http://www.w3.org/2000/svg',mask=document.createElementNS(ns,'clipPath');mask.id=portraitClip;
+  const aperture=document.createElementNS(ns,'path');aperture.setAttribute('d',center);mask.append(aperture);
+  const head=document.createElementNS(ns,'path');head.setAttribute('d','M0 -40 H300 V8 C260 16 247 44 237 72 L221 103 H79 L63 72 C53 44 40 16 0 8Z');mask.append(head);art.querySelector('defs').append(mask);
+  if(photo){
+   const portrait=document.createElementNS(ns,'image');portrait.setAttribute('href',photo.getAttribute('src'));portrait.setAttribute('x',i===0?'35':'-1');portrait.setAttribute('y','-18');portrait.setAttribute('width',i===0?'230':'302');portrait.setAttribute('height','275');portrait.setAttribute('preserveAspectRatio','xMidYMin meet');portrait.setAttribute('clip-path','url(#'+portraitClip+')');portrait.setAttribute('class','lv-pet-portrait');art.append(portrait);
+   const front=document.createElementNS(ns,'path');front.setAttribute('d','M247 163 C247 225 211 257 150 257 C89 257 53 225 53 163');front.setAttribute('class','lv-lava-front-rim');art.append(front);
+   photo.classList.add('lv-pet-original-alt');
+  }
+  button.classList.add('lv-pet-framed');button.dataset.lavaPet=String(i);button.prepend(art);
+  button.addEventListener('click',()=>{const feedback=section.querySelector('#pet-feedback');if(!feedback)return;feedback.dataset.lavaPet=String(i);
+   const sparks=document.createElement('span');sparks.className='lv-pet-bubble-sparks';sparks.setAttribute('aria-hidden','true');
+   sparks.innerHTML=Array.from({length:4},(_,j)=>'<svg class="lv-pet-bubble-spark lv-pet-bubble-spark-'+j+'" viewBox="0 0 28 28" focusable="false"><path d="M14 1 C15.5 9.5 18.5 12.5 27 14 C18.5 15.5 15.5 18.5 14 27 C12.5 18.5 9.5 15.5 1 14 C9.5 12.5 12.5 9.5 14 1Z"/></svg>').join('');
+   feedback.querySelector('.lv-pet-bubble-sparks')?.remove();feedback.append(sparks);
+  });
+ });
+ const trail=document.createElement('div');trail.className='lv-pet-paw-trail';trail.setAttribute('aria-hidden','true');
+ const tracks=[[6,22,-28],[9,34,-9],[4,46,-30],[12,59,-13],[89,20,22],[94,32,34],[88,44,12],[94,57,34],[50,69,-12],[48,79,14],[53,89,-8]];
+ tracks.forEach(([x,y,a],i)=>{
+  const paw=document.createElementNS('http://www.w3.org/2000/svg','svg');paw.setAttribute('viewBox','0 0 28 28');paw.setAttribute('class','lv-walking-paw');paw.setAttribute('focusable','false');
+  paw.style.setProperty('--paw-x',x+'%');paw.style.setProperty('--paw-y',y+'%');paw.style.setProperty('--paw-angle',a+'deg');paw.style.setProperty('--paw-delay',(.05+i*.039).toFixed(3));
+  paw.innerHTML='<ellipse cx="6" cy="9" rx="3.1" ry="4.2" transform="rotate(-25 6 9)"/><ellipse cx="11.5" cy="5.5" rx="3.2" ry="4.3" transform="rotate(-7 11.5 5.5)"/><ellipse cx="17" cy="6" rx="3.2" ry="4.3" transform="rotate(12 17 6)"/><ellipse cx="22.3" cy="10" rx="3.1" ry="4.2" transform="rotate(29 22.3 10)"/><path d="M5 20 C5 16 10 12 14 12 C18 12 23 17 23 20 C23 26 17 23 14 23 C11 23 5 26 5 20Z"/>';
+  trail.append(paw);
+ });
+ section.prepend(trail);section.classList.add('lv-pets-lava');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');let frame=0,last='';
+ function paint(){frame=0;const r=section.getBoundingClientRect(),p=reduced.matches?.58:Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));
+  const next=p.toFixed(3);if(next===last)return;last=next;
+  section.style.setProperty('--lv-pet-progress',next);
+  section.style.setProperty('--lv-lava-x',(Math.sin(p*Math.PI*2)*29).toFixed(2)+'px');
+  section.style.setProperty('--lv-lava-y',((p-.5)*140).toFixed(2)+'px');
+  section.style.setProperty('--lv-lava-turn',((p-.5)*44).toFixed(2)+'deg');
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(paint)}
+ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('pageshow',queue);reduced.addEventListener?.('change',queue);queue();
+})();
+
+/* Real stock lava footage, color-graded into 60 crisp frames.
+   A gentle autonomous flow accelerates with scrolling. Only visible lamps
+   animate; reduced motion presents a still. No video controls/audio. */
+(()=>{
+ const section=document.getElementById('facebook');if(!section)return;
+ const ns='http://www.w3.org/2000/svg',lamp=document.createElementNS(ns,'svg');
+ lamp.setAttribute('viewBox','0 0 432 1515');lamp.setAttribute('preserveAspectRatio','none');lamp.setAttribute('class','lv-facebook-lamp lv-photographic-lamp lv-real-lava-lamp');
+ lamp.setAttribute('role','img');lamp.setAttribute('aria-label','Iridescent glass lava lamp with flowing real wax that speeds up while scrolling');lamp.setAttribute('focusable','false');
+ const glass='M126 252 Q216 258 306 252 C325 361 365 575 388 775 Q403 897 361 965 Q216 978 71 965 Q27 888 49 775 C68 560 97 355 126 252Z';
+ lamp.innerHTML=`
+  <defs>
+   <clipPath id="lv-photo-lamp-glass"><path d="${glass}"/></clipPath>
+   <linearGradient id="lv-lamp-reflection-left" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".38" stop-color="#fff" stop-opacity=".32"/><stop offset=".67" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="lv-lamp-reflection-right" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".19"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <image href="/lv-facebook-lava-photo.webp" x="0" y="0" width="432" height="1515" preserveAspectRatio="xMidYMid meet"/>
+  <g clip-path="url(#lv-photo-lamp-glass)">
+   <svg class="lv-lava-film-window" x="38" y="245" width="358" height="732" viewBox="0 0 288 576" preserveAspectRatio="none" overflow="hidden">
+     <image href="/lv-lava-real-poster.webp" x="0" y="0" width="288" height="576" preserveAspectRatio="none"/>
+     <image class="lv-lava-film-atlas" href="/lv-lava-real-frames-1.webp" x="0" y="0" width="1440" height="3456" preserveAspectRatio="none"/>
+     <image class="lv-lava-film-atlas" href="/lv-lava-real-frames-2.webp" x="0" y="0" width="1440" height="3456" preserveAspectRatio="none" opacity="0"/>
+   </svg>
+   <path d="M151 278C142 355 127 498 115 625C103 740 98 783 104 814C110 831 119 823 126 787C139 709 156 451 169 279Z" fill="url(#lv-lamp-reflection-left)"/>
+   <path d="M267 279C284 411 298 564 306 705C312 777 324 831 333 815C342 800 333 725 326 655L291 279Z" fill="url(#lv-lamp-reflection-right)"/>
+  </g>
+ `;
+ const lane=document.createElement('div');lane.className='lv-facebook-lamp-lane';lane.append(lamp);section.prepend(lane);section.classList.add('lv-has-lava-lamp');
+ const atlases=[...lamp.querySelectorAll('.lv-lava-film-atlas')], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let frame=0,last=-1,phase=29,boost=0,lastTime=0,visible=false,lastY=window.scrollY;
+ function render(i){if(i===last)return;last=i;lamp.dataset.lavaFrame=String(i);
+  const sheet=Math.floor(i/30),j=i%30;const atlas=atlases[sheet];
+  atlas.setAttribute('x',String(-(j%5)*288));atlas.setAttribute('y',String(-Math.floor(j/5)*576));
+  atlases.forEach((a,n)=>{const opacity=String(n===sheet?1:0);if(a.getAttribute('opacity')!==opacity)a.setAttribute('opacity',opacity)});
+ }
+ function active(){return visible&&!document.hidden&&!reduced.matches}
+ function queue(){if(!frame&&active())frame=requestAnimationFrame(paint)}
+ function stop(){if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;boost=0}
+ function paint(now){frame=0;if(!active()){lastTime=0;return;}
+  const dt=lastTime?Math.min(.08,(now-lastTime)/1000):0;lastTime=now;
+  // Ease the change of direction at both ends of the actual footage.
+  // Normal playback is slow, with a temporary acceleration while scrolling.
+  boost*=Math.exp(-dt*4.6);
+  const rate=10+24*boost;phase=(phase+dt*rate)%118;
+  const index=Math.round(59*(.5-.5*Math.cos(phase*Math.PI/59)));
+  lamp.dataset.lavaRate=String(Math.round(rate));render(index);queue();
+ }
+ function onScroll(){const y=window.scrollY,delta=Math.abs(y-lastY);lastY=y;if(!active()||delta<1)return;boost=Math.min(1,Math.max(boost,.18+delta/85));queue()}
+ function refresh(){if(reduced.matches){stop();render(29);lamp.dataset.lavaRate='0';return}if(active())queue();else stop()}
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(entries=>{visible=entries.some(x=>x.isIntersecting);refresh()},{threshold:0}).observe(lane);
+ }else{const check=()=>{const r=lane.getBoundingClientRect();visible=r.bottom>0&&r.top<innerHeight;refresh()};addEventListener('scroll',check,{passive:true});addEventListener('resize',check,{passive:true});check()}
+ addEventListener('scroll',onScroll,{passive:true});addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',refresh);reduced.addEventListener?.('change',refresh);render(29);refresh();
+})();

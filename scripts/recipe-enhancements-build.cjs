@@ -9,7 +9,7 @@ if (!/<\/body>/i.test(html)) throw new Error('Missing HTML body');
 // Netlify sets CONTEXT to production / deploy-preview / branch-deploy / dev.
 // The time-travel preview controls are only ever shipped outside production.
 const isProduction = process.env.CONTEXT === 'production';
-const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js', '/lv-journal-pages.js', '/lv-editorial-scroll.js'];
+const scripts = ['/lv-clock.js', '/recipe-enhancements.js', '/lukeverse-living-sky.js', '/lv-experience.js', '/lv-site-admin.js', '/lv-howdy.js', '/lv-journal-pages.js', '/lv-editorial-scroll.js', '/lv-tap-feedback.js', '/lv-retro-toys.js'];
 if (!isProduction) scripts.push('/lv-preview-controls.js');
 for (const src of [...scripts, '/lv-enhancements.css', '/lv-notebook.css', '/lv-editorial-preview.css']) {
   if (!fs.existsSync('public' + src)) throw new Error('Missing required asset: ' + src);
@@ -70,6 +70,9 @@ html = html.replace("const url=location.href.split('#')[0];if(navigator.share)",
 const arrow = (path) => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
 html = html.replace('<a href="#top">Back to the top ↑</a><button id="share" type="button">Share this page ↗</button>',
   '<div class="lv-footer-actions"><a href="#top">Back to the top'+arrow('M12 19V5m-6 6 6-6 6 6')+'</a><button id="share" type="button">Share this page'+arrow('M7 17 17 7M7 7h10v10')+'</button></div>');
+
+// Each personality charm reveals its own word, never another charm’s fact.
+html = html.replace("reveal('trait-fact',traits.size===3?facts().traits.join('. ')+'. That’s me.':b.dataset.trait+' — '+traits.size+' of 3 words revealed.')", "reveal('trait-fact',b.dataset.trait)");
 
 let tags = isProduction ? '' : '<script>window.LV_PREVIEW=true</script>';
 for (const src of scripts) tags += '<script defer src="' + fingerprint(src) + '"></script>';
