@@ -77,5 +77,9 @@ html = html.replace("reveal('trait-fact',traits.size===3?facts().traits.join('. 
 let tags = isProduction ? '' : '<script>window.LV_PREVIEW=true</script>';
 for (const src of scripts) tags += '<script defer src="' + fingerprint(src) + '"></script>';
 html = html.replace(/<\/body>/i, tags + '</body>');
+// Replace only the Facebook portrait; preserve the existing scroll and rainbow animation.
+const fbPortrait = /<img alt="Luke enjoying an outdoor adventure" class="portrait" src="[^"]+"\s*\/>/;
+html = html.replace(fbPortrait, '<img alt="Luke dancing in a sparkling black and silver outfit" class="portrait lv-facebook-dancing" src="/lv-facebook-dancing.webp"/>');
+html = html.replace(/<\/head>/i, '<style id="lv-facebook-dancing-style">#facebook.lv-has-lava-lamp .visual .portrait.lv-facebook-dancing{-webkit-mask-image:none;mask-image:none;object-fit:contain;object-position:center bottom}</style></head>');
 fs.writeFileSync(file, addSplash(html, { preview: !isProduction }));
 console.log(`Injected ${scripts.length} scripts (${isProduction ? 'production' : 'preview'} build).`);
