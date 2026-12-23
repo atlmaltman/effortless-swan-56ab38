@@ -302,3 +302,15 @@ main>.luke-edge.edge-chaos.lv-snap-canvas-active{background:var(--edge-to)}
 .lv-music .lv-spotify-player .lv-spotify-kicker{font-family:'LV Fraunces',Georgia,serif;font-weight:700;font-style:italic;letter-spacing:-.04em;font-size:clamp(24px,4.8vw,36px);line-height:1.12;text-wrap:balance}
 @media(max-width:600px){.lv-music .lv-spotify-player{width:calc(100% - 8px);padding:14px 12px 18px}.lv-music .lv-spotify-player .lv-spotify-kicker{font-size:clamp(23px,7vw,30px);margin:4px 4px 14px}}
 @media(orientation:landscape) and (max-height:600px){.lv-music-heading{font-size:clamp(36px,6.5vw,58px)}}
+
+/* The mural is two small repeated textures instead of a giant DOM tree.
+   The planes are clipped at the chapter, and boundary canvases reuse them. */
+#snapchat .lv-snap-texture-wall{top:0;bottom:0;left:0;right:0;overflow:hidden;contain:paint;display:block;pointer-events:none}
+#snapchat .lv-snap-texture-plane{position:absolute;top:0;bottom:0;pointer-events:none;background-repeat:repeat;backface-visibility:hidden;transform:translate3d(0,0,0)}
+#snapchat .lv-snap-near .lv-snap-texture-plane{will-change:transform}
+@media(prefers-reduced-motion:reduce){#snapchat .lv-snap-near .lv-snap-texture-plane{will-change:auto}}
+
+/* Keep foreground text legible during fast scroll and on return. Portraits,
+   rainbows, stamps, dividers and the background mural retain their motion. */
+html.js .chapter .copy,html.js .chapter:not(.seen) .copy{opacity:1!important;transform:none!important;transition:none!important}
+.chapter .copy > h2,.chapter .copy > p,#memories .lv-memories-head,#pets > h2{animation:none!important}

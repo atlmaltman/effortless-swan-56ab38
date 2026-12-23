@@ -22,6 +22,14 @@ html = html.replace(/(<meta content=")[^"]*(" (?:property="og:image(?::secure_ur
   (_,a,b)=>a+postcardCover+b);
 html = html.replace(/<meta [^>]*property="og:image:(?:type|width|height)"[^>]*>\s*/g,'');
 html = html.replace(/(<meta content=")[^"]*(" property="og:image:alt"\/?>)/,(_,a,b)=>a+'A photo from Memories I’ve Made'+b);
+// Optimize scroll loops without changing their visual mappings.
+html = html.replace("   photos.forEach((img,i)=>{\n     const b=bounds(img), pet=i>=6;", "   const measured=photos.map(bounds);\n   photos.forEach((img,i)=>{\n     const b=measured[i], pet=i>=6;");
+html = html.replace("     img.style.setProperty('--photo-rise',rise.toFixed(2)+'px');\n     img.style.setProperty('--photo-opacity',(0.03+0.97*ease).toFixed(4));", "     const nextRise=rise.toFixed(2)+'px',nextOpacity=(0.03+0.97*ease).toFixed(4);\n     if(img.style.getPropertyValue('--photo-rise')!==nextRise)img.style.setProperty('--photo-rise',nextRise);\n     if(img.style.getPropertyValue('--photo-opacity')!==nextOpacity)img.style.setProperty('--photo-opacity',nextOpacity);");
+html = html.replace("   root.classList.add('photo-motion');", "   if(!root.classList.contains('photo-motion'))root.classList.add('photo-motion');");
+html = html.replace("  edges.forEach(({el,marks})=>{const r=el.getBoundingClientRect();const isCreative=el.classList.contains('edge-paint');", "  const rects=edges.map(({el})=>el.getBoundingClientRect());\n  edges.forEach((item,index)=>{const {el,marks}=item,r=rects[index];const isCreative=el.classList.contains('edge-paint');");
+html = html.replace("   const travel=reduced.matches?0:Math.sin(p*Math.PI*2)*(wideEdges.matches?3:5);", "   const signature=[p.toFixed(4),wideEdges.matches,reduced.matches].join(':');if(item.lastPhase===signature)return;item.lastPhase=signature;\n   const travel=reduced.matches?0:Math.sin(p*Math.PI*2)*(wideEdges.matches?3:5);");
+html = html.replace("const y=138-34*ease,crest=12-86*ease,tilt=13*(1-2*ease);", "const signature=[p.toFixed(4),border.width,border.height].join(':');if(stage.dataset.lvGalacticPhase===signature)return;stage.dataset.lvGalacticPhase=signature;const y=138-34*ease,crest=12-86*ease,tilt=13*(1-2*ease);");
+
 // Fingerprint assets so a new HTML build never reuses older postcard CSS or JS.
 const fingerprint = (src) => src + '?v=' +
   createHash('sha256').update(fs.readFileSync('public' + src)).digest('hex').slice(0, 12);

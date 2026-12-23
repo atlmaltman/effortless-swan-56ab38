@@ -1,98 +1,81 @@
-/* One-shot, light movement of headings and copy only. Regular document scroll stays untouched. */
-(()=>{"use strict";
- if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const nodes=document.querySelectorAll(".chapter .copy > h2,.chapter .copy > p,#memories .lv-memories-head,#pets > h2");
- const observer=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-     if(!entry.isIntersecting)continue;
-     observer.unobserve(entry.target);
-     // Content already visible on initial load or focused is not moved.
-     if(entry.target.contains(document.activeElement))continue;
-     entry.target.classList.add("lv-editorial-arrived");
-   }
- },{threshold:.16,rootMargin:"0px 0px -6% 0px"});
- for(const node of nodes)observer.observe(node);
-})();
-/* Scroll-linked typography mural, including the yellow areas of the genuine
-   SVG wave above and the genuine SVG zigzag below. All rows use one scroll phase. */
+/* Two pre-rendered, repeating text textures share the exact same pixels in
+   the body and both clipped boundaries. Only two transforms move on scroll;
+   no per-word DOM measurements, text drawing, or hundreds of composited rows. */
 (()=>{
  const section=document.getElementById('snapchat');if(!section)return;
- const phrase='LOVE YOURSELF',wall=document.createElement('div');wall.className='lv-snap-wall';wall.setAttribute('aria-hidden','true');
- function makeRow(){
-  const row=document.createElement('div');row.className='lv-snap-wall-row';
-  for(let j=0;j<5;j++){const word=document.createElement('span');word.textContent=phrase;row.append(word);
-   if(j===0){const marker=document.createElement('i');marker.className='lv-snap-baseline';marker.setAttribute('aria-hidden','true');word.append(marker)}
-  }
-  return row;
- }
- for(let i=0;i<48;i++)wall.append(makeRow());
- section.prepend(wall);
- const edgeCopies=[];
- // Draw fill AND words onto the same canvas path. The pixels outside yellow
- // remain transparent, so WebKit cannot composite an escaping text layer.
- // The original SVG remains on top to draw the existing traces and stickers.
+ const phrase='LOVE YOURSELF',wall=document.createElement('div');wall.className='lv-snap-wall lv-snap-texture-wall';wall.setAttribute('aria-hidden','true');
+ const planes=[0,1].map(()=>{const el=document.createElement('div');el.className='lv-snap-texture-plane';wall.append(el);return el});section.prepend(wall);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');const edges=[];
  if(typeof Path2D==='function'){
   [section.previousElementSibling,section.nextElementSibling].forEach((edge,ei)=>{
    if(!edge?.classList.contains('luke-edge'))return;
    const variants=[...edge.querySelectorAll(':scope > svg')].map(svg=>{
-    const group=svg.querySelector('.edge-shift'),yellow=group?.querySelector('path');
-    if(!yellow)return null;
+    const yellow=svg.querySelector('.edge-shift path');if(!yellow)return null;
     yellow.classList.add('lv-snap-canvas-yellow');
     if(ei===1)[...svg.children].filter(e=>e.tagName.toLowerCase()==='path'&&e.getAttribute('fill')==='var(--edge-to)').forEach(e=>e.classList.add('lv-snap-canvas-base'));
     return {svg,yellow,path:new Path2D(yellow.getAttribute('d'))};
-   }).filter(Boolean);
-   if(!variants.length)return;
-   const canvas=document.createElement('canvas');canvas.className='lv-snap-edge-painted';canvas.setAttribute('aria-hidden','true');
-   const ctx=canvas.getContext('2d');if(!ctx)return;
-   edge.prepend(canvas);edgeCopies.push({edge,canvas,ctx,variants,ei});
+   }).filter(Boolean);if(!variants.length)return;
+   const canvas=document.createElement('canvas');canvas.className='lv-snap-edge-painted';canvas.setAttribute('aria-hidden','true');const ctx=canvas.getContext('2d');if(!ctx)return;
+   edge.prepend(canvas);edges.push({edge,canvas,ctx,variants,ei,last:''});
   });
  }
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');let frame=0;
+ let frame=0,tiles=[],tileW=0,tileH=0,size=0,pad=0,travel=0,key='',lastShift=null,lastWindowWidth=0,lastPixelRatio=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const mod=(x,n)=>((x%n)+n)%n;
+ function prepare(){
+  if(key&&tiles.length&&innerWidth===lastWindowWidth&&devicePixelRatio===lastPixelRatio)return true;
+  const style=getComputedStyle(wall),nextSize=parseFloat(style.fontSize)||50,ratio=Math.min(2,devicePixelRatio||1);
+  const width=section.clientWidth,signature=[nextSize,width,ratio,style.color,style.fontFamily,style.fontWeight].join('|');
+  if(signature===key&&tiles.length)return true;
+  const sample=document.createElement('canvas').getContext('2d');if(!sample)return false;
+  size=nextSize;travel=Math.min(540,width*.92);pad=Math.ceil(travel+size*3+24);const rowH=Math.max(1,Math.round(size*.84));
+  const font=style.fontWeight+' '+size+'px '+style.fontFamily;
+  sample.font=font;if('letterSpacing'in sample)sample.letterSpacing=style.letterSpacing;
+  tileW=Math.ceil(sample.measureText(phrase).width+size*.21);tileH=rowH*2;
+  if(tileW<1)return false;
+  tiles=[0,1].map(i=>{
+   const tile=document.createElement('canvas');tile.width=Math.round(tileW*ratio);tile.height=Math.round(tileH*ratio);const ctx=tile.getContext('2d');if(!ctx)return null;
+   ctx.setTransform(tile.width/tileW,0,0,tile.height/tileH,0,0);ctx.font=font;ctx.fillStyle=style.color;ctx.textBaseline='alphabetic';if('letterSpacing'in ctx)ctx.letterSpacing=style.letterSpacing;
+   ctx.fillText(phrase,0,i*rowH+size*.75);return tile;
+  });
+  if(tiles.some(t=>!t)){tiles=[];return false}
+  for(let i=0;i<2;i++){
+   const el=planes[i];el.style.left=-pad+'px';el.style.right=-pad+'px';
+   el.style.backgroundImage='url("'+tiles[i].toDataURL('image/png')+'")';el.style.backgroundSize=tileW+'px '+tileH+'px';el.style.backgroundPosition=(-size*(i?3:1.1))+'px '+(-size*3)+'px';
+  }
+  for(const item of edges){item.last='';item.fill=getComputedStyle(item.edge).getPropertyValue(item.ei===0?'--edge-to':'--edge-from').trim()||'#fff36b'}
+  key=signature;lastWindowWidth=innerWidth;lastPixelRatio=devicePixelRatio;lastShift=null;return true;
+ }
  function paint(){
-  frame=0;const r=section.getBoundingClientRect();
-  const phase=Math.max(-1,Math.min(1,(innerHeight*.5-(r.top+r.height*.5))/Math.max(innerHeight,r.height)));
-  const travel=Math.min(540,innerWidth*.92),shift=reduced.matches?0:phase*travel;
-  wall.style.setProperty('--wall-travel',travel.toFixed(1)+'px');
-  wall.style.setProperty('--wall-shift',shift.toFixed(1)+'px');
-  const wallRect=wall.getBoundingClientRect(),rowH=wall.firstElementChild.getBoundingClientRect().height;
-  if(!rowH)return;
-  const style=getComputedStyle(wall),size=style.fontSize;
-  for(const item of edgeCopies){
-   const er=item.edge.getBoundingClientRect(),active=item.variants.find(v=>v.svg.getBoundingClientRect().width>0);
-   if(!active||!er.width||!er.height)continue;
-   if(er.bottom<-250||er.top>innerHeight+250)continue;
-   const {canvas,ctx}=item,ratio=Math.min(3,window.devicePixelRatio||1);
-   const width=Math.max(1,Math.round(er.width*ratio)),height=Math.max(1,Math.round(er.height*ratio));
+  frame=0;const r=section.getBoundingClientRect(),vh=innerHeight;
+  // Don't rasterize or write moving layers when the chapter is offscreen.
+  const near=r.bottom>-300&&r.top<vh+300;wall.classList.toggle('lv-snap-near',near);if(!near)return;
+  if(!prepare())return;
+  const phase=clamp((vh*.5-(r.top+r.height*.5))/Math.max(vh,r.height),-1,1);
+  const shift=reduced.matches?0:Math.round(phase*travel*2)/2;
+  if(shift!==lastShift){planes[0].style.transform='translate3d('+shift+'px,0,0)';planes[1].style.transform='translate3d('+(-shift)+'px,0,0)';lastShift=shift}
+  for(const item of edges){
+   const er=item.edge.getBoundingClientRect();if(!er.width||!er.height||er.bottom<-100||er.top>vh+100)continue;
+   const active=item.variants.find(v=>v.svg.getBoundingClientRect().width>0);if(!active)continue;
+   const {canvas,ctx}=item,ratio=Math.min(2,devicePixelRatio||1),width=Math.max(1,Math.round(er.width*ratio)),height=Math.max(1,Math.round(er.height*ratio));
    try{
-    // Use the actual painted yellow path's screen transform, including wave motion
-    // and the responsive SVG viewBox. The canvas yellow fill and text use the exact same clip.
     const ctm=active.yellow.getScreenCTM();if(!ctm)continue;
+    const dx=ctm.e-er.left,dy=ctm.f-er.top,relativeTop=r.top-er.top;
+    const stamp=[shift,width,height,ctm.a,ctm.b,ctm.c,ctm.d,dx,dy,relativeTop].map(x=>Math.round(x*100)/100).join('|');if(stamp===item.last)continue;
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.save();
-    ctx.setTransform(ctm.a*ratio,ctm.b*ratio,ctm.c*ratio,ctm.d*ratio,(ctm.e-er.left)*ratio,(ctm.f-er.top)*ratio);
-    ctx.clip(active.path);
-    ctx.fillStyle=getComputedStyle(item.edge).getPropertyValue(item.ei===0?'--edge-to':'--edge-from').trim()||'#fff36b';
-    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillRect(0,0,er.width,er.height);
-    ctx.font=style.fontWeight+' '+size+' '+style.fontFamily;
-    ctx.fillStyle=style.color;ctx.textBaseline='alphabetic';ctx.textAlign='left';
-    if('letterSpacing' in ctx)ctx.letterSpacing=style.letterSpacing;
-    const measured=ctx.measureText(phrase).width;
-    const first=Math.max(0,Math.floor((er.top-wallRect.top)/rowH)-1);
-    for(let j=first;j<Math.min(wall.children.length,first+7);j++){
-     const spans=[...wall.children[j].querySelectorAll('span')],baseline=spans[0].querySelector('.lv-snap-baseline').getBoundingClientRect().top-er.top;
-     for(const span of spans){
-      const wr=span.getBoundingClientRect();if(wr.right<er.left||wr.left>er.right)continue;
-      ctx.save();ctx.translate(wr.left-er.left,baseline);if(measured>0)ctx.scale(wr.width/measured,1);ctx.fillText(phrase,0,0);ctx.restore();
-     }
+    const sx=width/er.width,sy=height/er.height;ctx.setTransform(ctm.a*sx,ctm.b*sy,ctm.c*sx,ctm.d*sy,dx*sx,dy*sy);ctx.clip(active.path);
+    ctx.setTransform(sx,0,0,sy,0,0);ctx.fillStyle=item.fill;ctx.fillRect(0,0,er.width,er.height);
+    const y0=mod(relativeTop-size*3,tileH)-tileH;
+    for(let i=0;i<2;i++){const origin=r.left-er.left-pad-size*(i?3:1.1)+(i?-shift:shift);const x0=mod(origin,tileW)-tileW;
+     for(let y=y0;y<er.height;y+=tileH)for(let x=x0;x<er.width;x+=tileW)ctx.drawImage(tiles[i],x,y,tileW,tileH);
     }
-    ctx.restore();
-    // Fail safely: retain the original plain SVG if drawing is unavailable.
-    item.edge.classList.add('lv-snap-canvas-active');
-   }catch(e){item.edge.classList.remove('lv-snap-canvas-active');try{ctx.restore()}catch{}}
+    ctx.restore();item.edge.classList.add('lv-snap-canvas-active');item.last=stamp;
+   }catch(e){item.edge.classList.remove('lv-snap-canvas-active');item.last='';try{ctx.restore()}catch{}}
   }
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
- if('ResizeObserver' in window){const ro=new ResizeObserver(queue);ro.observe(section);for(const e of [section.previousElementSibling,section.nextElementSibling])if(e)ro.observe(e)}
+ if('ResizeObserver'in window){let previousWidth=0;const ro=new ResizeObserver(entries=>{for(const entry of entries){if(entry.target===section&&Math.abs(entry.contentRect.width-previousWidth)>.5){previousWidth=entry.contentRect.width;key=''}}queue()});ro.observe(section);for(const item of edges)ro.observe(item.edge)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('pageshow',queue);reduced.addEventListener?.('change',queue);queue();
 })();
 /* Continue the postal print seamlessly across the overlapping divider; its SVG clips the blue side. */
@@ -118,7 +101,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let frame=0;
  function paint(){frame=0;const moon=hero.querySelector('.lv-moon');if(!moon)return;const r=hero.getBoundingClientRect();
   const progress=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.78)));
-  moon.style.setProperty('--lv-moon-spin',reduced.matches?'0deg':(progress*360).toFixed(1)+'deg');
+  const next=reduced.matches?'0deg':(progress*360).toFixed(1)+'deg';if(moon.style.getPropertyValue('--lv-moon-spin')!==next)moon.style.setProperty('--lv-moon-spin',next);
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('pageshow',queue);reduced.addEventListener?.('change',queue);queue();
@@ -128,7 +111,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let frame=0;
  function paint(){frame=0;const stage=document.querySelector('.lv-vinyl-stage');if(!stage)return;
   const r=stage.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));
-  stage.style.setProperty('--lv-record-spin',reduced.matches?'0deg':(p*540).toFixed(1)+'deg');
+  const next=reduced.matches?'0deg':(p*540).toFixed(1)+'deg';if(stage.style.getPropertyValue('--lv-record-spin')!==next)stage.style.setProperty('--lv-record-spin',next);
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('lv:content',queue);reduced.addEventListener?.('change',queue);queue();
@@ -143,8 +126,9 @@
  function paint(){frame=0;const r=edge.getBoundingClientRect();
   const p=Math.max(0,Math.min(1,(innerHeight-r.top)/Math.max(1,innerHeight*.78)));
   const motion=reduced.matches?0:Math.sin(p*Math.PI);
+  const signature=motion.toFixed(3);if(edge.dataset.lvMotionPhase===signature)return;edge.dataset.lvMotionPhase=signature;
   edge.style.setProperty('--lv-music-wave-scale',(1+.19*motion).toFixed(3));
-  edge.style.setProperty('--lv-music-note-lift',(-19*motion).toFixed(1)+'px');
+  edge.style.setProperty('--lv-music-note-lift',(-12*motion).toFixed(1)+'px');
   edge.style.setProperty('--lv-music-note-dip',(8*motion).toFixed(1)+'px');
   edge.style.setProperty('--lv-music-note-turn',(19*motion).toFixed(1)+'deg');
   edge.style.setProperty('--lv-music-star-scale',(1+.38*motion).toFixed(3));

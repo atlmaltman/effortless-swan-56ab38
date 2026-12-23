@@ -183,9 +183,9 @@ function shootingStar(force){const el=shooters.find(x=>!x.classList.contains('lv
 window.LVSky={solar,update,shootingStar};addEventListener('lv:clock',update);
 update();if('ResizeObserver' in window){const skyResize=new ResizeObserver(update);skyResize.observe(hero);}else{addEventListener('resize',update,{passive:true});}setInterval(update,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
 const home=document.createElement('div');home.className='lv-nav-home';nav.before(home);home.append(nav);
-let docked=false,frame=0,lastY=window.scrollY,navHidden=false;
+let docked=false,frame=0,lastY=Math.max(0,window.scrollY),navHidden=false,lastHeight=0;
 const mobileDock=matchMedia('(max-width:760px)');
-function showDock(){navHidden=false;nav.classList.remove('lv-scroll-away')}
+function showDock(){if(navHidden){navHidden=false;nav.classList.remove('lv-scroll-away')}}
 nav.addEventListener('focusin',showDock);
 nav.addEventListener('click',showDock);
 function dock(){
@@ -195,10 +195,10 @@ function dock(){
   else{home.append(nav);nav.classList.remove('lv-docked');home.style.height='';}
   docked=should;if(focus)focus.focus({preventScroll:true});
  }
- root.style.setProperty('--lv-height',(docked?nav.getBoundingClientRect().height:Math.max(nav.getBoundingClientRect().height,40))+'px');
- const y=window.scrollY,delta=y-lastY;
+ const height=Math.max(40,nav.getBoundingClientRect().height);if(Math.abs(height-lastHeight)>.5){lastHeight=height;root.style.setProperty('--lv-height',height+'px')}
+ const y=Math.max(0,Math.min(window.scrollY,document.documentElement.scrollHeight-innerHeight)),delta=y-lastY;
  if(!docked||!mobileDock.matches||y<100||nav.contains(document.activeElement)){showDock();lastY=y;}
- else if(Math.abs(delta)>10){navHidden=delta>0;nav.classList.toggle('lv-scroll-away',navHidden);lastY=y;}
+ else if(Math.abs(delta)>18){const hidden=delta>0;if(hidden!==navHidden){navHidden=hidden;nav.classList.toggle('lv-scroll-away',navHidden)}lastY=y;}
 }
 function queue(){if(!frame)frame=requestAnimationFrame(dock);}
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',()=>{if(docked)home.style.height=(nav.getBoundingClientRect().height+10)+'px';queue();},{passive:true});addEventListener('pageshow',queue);
