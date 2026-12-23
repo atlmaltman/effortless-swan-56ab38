@@ -1539,3 +1539,19 @@ main>#portfolio+.luke-edge.edge-paint{z-index:8!important}
 .lv-music-edge{background:#1c182f}
 .lv-music-edge+.footer{position:relative;margin-top:-2px;background:#1c182f;border-top:0}
 .footer{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+
+/* Colored cutout edges, coordinated with each world. The shadows hug the
+   image alpha instead of creating a rectangular frame. No motion changes. */
+.hero{--lv-portrait-ink:#f4b74a}
+#socials{--lv-portrait-ink:#cf568e}
+#facebook{--lv-portrait-ink:#397ed2}
+#snapchat{--lv-portrait-ink:#d28a20}
+#linkedin{--lv-portrait-ink:#83d9cd}
+#portfolio{--lv-portrait-ink:#9865d3}
+.hero .visual img.portrait,.chapter .visual img.portrait{
+ filter:drop-shadow(2px 0 0 var(--lv-portrait-ink))
+        drop-shadow(-2px 0 0 var(--lv-portrait-ink))
+        drop-shadow(0 2px 0 var(--lv-portrait-ink))
+        drop-shadow(0 -2px 0 var(--lv-portrait-ink));
+}
+#socials .lv-memory-cover img{outline:2px solid var(--lv-portrait-ink);outline-offset:0}
