@@ -18,6 +18,7 @@ const drag=make('button','lv-journal-pull','Pull page up to turn');drag.type='bu
 const notebook=list.closest('.journal-inner');
 const desk=make('div','lv-journal-desk');desk.append(drag,nav);(notebook||list).after(desk);
 const ribbon=make('span','lv-journal-ribbon','Featured');ribbon.hidden=true;notebook?.append(ribbon);
+const edgeGrip=make('div','lv-journal-edge-grip');edgeGrip.hidden=true;edgeGrip.setAttribute('aria-hidden','true');notebook?.append(edgeGrip);
 const corner=make('span','lv-journal-corner-lift');corner.setAttribute('aria-hidden','true');corner.hidden=true;notebook?.append(corner);
 if(notebook&&'IntersectionObserver'in window){new IntersectionObserver(entries=>notebook.classList.toggle('lv-corner-visible',entries.some(e=>e.isIntersecting)),{threshold:.12}).observe(notebook)}else notebook?.classList.add('lv-corner-visible');
 function preparePreview(post){
@@ -43,7 +44,7 @@ let pages=[],index=0,turning=false,generation=0,frame=0,overlay=null;
 const currentPosts=()=>[...list.children].filter(e=>e.classList.contains('journal-post'));
 function controls(){
   const multiple=pages.length>1;
-  nav.hidden=pages.length===0;drag.hidden=!multiple;corner.hidden=!multiple||turning;
+  nav.hidden=pages.length===0;drag.hidden=!multiple;corner.hidden=!multiple||turning;edgeGrip.hidden=!multiple||turning;
   prev.disabled=turning||index===0;
   next.disabled=turning||index===pages.length-1;
   drag.disabled=turning;
@@ -85,7 +86,7 @@ function geometry(p,n,w,h){
 function snapshot(w,paperH,pageIndex){
   const copy=notebook.cloneNode(true);
   copy.querySelectorAll('.journal-list > .journal-post').forEach((e,i)=>{if(i!==pageIndex)e.remove();else{e.hidden=false;e.setAttribute('aria-hidden','true')}});
-  copy.querySelectorAll('.lv-notebook-leaf,.lv-journal-corner-lift').forEach(e=>e.remove());
+  copy.querySelectorAll('.lv-notebook-leaf,.lv-journal-corner-lift,.lv-journal-edge-grip').forEach(e=>e.remove());
   const badge=copy.querySelector('.lv-journal-ribbon');if(badge)badge.hidden=!pages[pageIndex]?.classList.contains('journal-featured');
   copy.classList.add('lv-moving-paper');copy.removeAttribute('id');
   copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
@@ -108,25 +109,28 @@ function leaf(source,w,paperH,tear){
     const clone=source.cloneNode(true);
     const ink=make('div','lv-notebook-strip-ink');ink.append(clone);
     Object.assign(ink.style,{width:w+'px',height:h+'px'});
-    strip.append(ink);layer.append(strip);strips.push({strip,ink});
+    const back=make('div','lv-notebook-strip-back');
+    const paper=make('div','lv-notebook-back-paper');Object.assign(paper.style,{width:w+'px',height:paperH+'px',boxSizing:'border-box'});
+    back.append(paper);Object.assign(back.style,{width:w+'px',height:h+'px'});
+    strip.append(ink,back);layer.append(strip);strips.push({strip,ink,back});
   }
   function paint(progress){
     const p=clamp(progress,0,1),pts=geometry(p,n,w,h);layer.dataset.turnProgress=p.toFixed(3);
     // The end of the backward arc slips underneath the fixed spiral and behind the backing.
     layer.style.opacity=String(p>.89?clamp((1-p)/.11,0,1):1);
     layer.style.filter='drop-shadow(0 '+(Math.sin(p*Math.PI)*14).toFixed(1)+'px '+(Math.sin(p*Math.PI)*15).toFixed(1)+'px rgba(75,51,35,'+(Math.sin(p*Math.PI)*.24).toFixed(3)+'))';
-    strips.forEach(({strip,ink},i)=>{
+    strips.forEach(({strip,ink,back},i)=>{
       const a=pts[i],b=pts[i+1],sh=Math.abs(b.y-a.y),sw=(a.w+b.w)/2,face=b.a<=Math.PI*.5;
       Object.assign(strip.style,{display:sh<.15?'none':'block',left:((w-sw)/2)+'px',top:Math.min(a.y,b.y)+'px',width:sw+'px',height:(sh+.65)+'px',zIndex:String(Math.round((a.z+b.z)*10))});
       const sx=sw/w,sy=Math.max(.001,sh/segment);
-      // Keep the same printed artwork on the curling surface. On the reverse
-      // the ink shows through the thin paper, following the upside-down bend.
-      ink.style.visibility='visible';
-      ink.style.transform=(face?'':'translateY('+sh+'px) ')+'scale('+sx+','+(face?sy:-sy)+') translateY('+(-i*segment)+'px)';
+      // Opaque lined paper on the reverse, never mirrored ink or photos.
+      ink.style.visibility=face?'visible':'hidden';back.style.visibility=face?'hidden':'visible';
+      const surface=face?ink:back;
+      surface.style.transform=(face?'':'translateY('+sh+'px) ')+'scale('+sx+','+(face?sy:-sy)+') translateY('+(-i*segment)+'px)';
       strip.dataset.side=face?'front':'reverse';
       const bent=Math.sin(b.a),light=bent*.23;
       const highlight=Math.exp(-Math.pow((b.a-1.2)/.35,2))*.13;
-      ink.style.filter='brightness('+(1-light+highlight)+')'+(face?'':' saturate(.72)');
+      surface.style.filter='brightness('+(1-light+highlight)+')';
     });
   }
   return {layer,paint};
@@ -180,6 +184,19 @@ drag.addEventListener('pointerup',e=>{
 });
 drag.addEventListener('pointercancel',()=>{grip=null});
 drag.onclick=()=>{if(!suppress)step(index===pages.length-1?-1:1)};
+let paperGrip=null;
+edgeGrip.addEventListener('pointerdown',e=>{
+ if(turning||!e.isPrimary||e.button!==0)return;
+ paperGrip={id:e.pointerId,x:e.clientX,y:e.clientY};edgeGrip.setPointerCapture(e.pointerId);notebook.classList.add('lv-paper-grabbed');e.preventDefault();
+});
+function releasePaper(e,commit){
+ if(paperGrip?.id!==e.pointerId)return;
+ const dx=e.clientX-paperGrip.x,dy=e.clientY-paperGrip.y;paperGrip=null;notebook.classList.remove('lv-paper-grabbed');
+ if(commit&&(Math.abs(dy)>28||Math.abs(dx)>46))step(Math.abs(dy)>=Math.abs(dx)?(dy<0?1:-1):(dx<0?1:-1));
+}
+edgeGrip.addEventListener('pointerup',e=>releasePaper(e,true));
+edgeGrip.addEventListener('pointercancel',e=>releasePaper(e,false));
+edgeGrip.addEventListener('lostpointercapture',e=>releasePaper(e,false));
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.closest?.('input,textarea,select,button,a,.jr-gallery'))return;const r=list.getBoundingClientRect();if(r.bottom<110||r.top>innerHeight)return;e.preventDefault();step(e.key==='ArrowLeft'?-1:1)});
 nav.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)}});
 let gesture=null;

@@ -1512,3 +1512,22 @@ main>#portfolio+.luke-edge.edge-paint{z-index:8!important}
  #socials #memories .lv-memories-head{min-width:0;max-width:100%}
  #socials #memories .lv-memories-head p{box-sizing:border-box;width:fit-content;max-width:100%;min-width:0;white-space:normal;overflow-wrap:break-word}
 }
+
+
+/* Keep pet wording and sparkles inside the section at every screen width. */
+#pets .lv-fact-holder{min-height:92px}
+@media(max-width:370px){#pets .lv-fact-holder{min-height:112px}}
+#pets .lv-fact-holder.lv-fact-overlay-active>#pet-feedback{
+ overflow-wrap:break-word;white-space:normal;max-width:calc(100% - 36px);
+}
+#pets .lv-fact-holder.lv-fact-overlay-active>#pet-feedback.reveal{width:max-content}
+.lv-vinyl-rotating{transform:rotate(calc(var(--lv-record-spin,0deg) + var(--lv-record-scrub,0deg)))}
+.lv-vinyl-platter{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lv-vinyl-platter.lv-record-grabbed{cursor:grabbing}
+.lv-vinyl-platter:focus-visible{outline:3px dashed #fff4d2;outline-offset:5px}
+@media(prefers-reduced-motion:reduce){.lv-vinyl-rotating{transform:rotate(var(--lv-record-scrub,0deg))}}
+
+#pets .lv-pet-type-lines{display:inline-grid;max-width:100%;vertical-align:top}
+#pets .lv-pet-type-reserve,#pets .lv-pet-type-ink{grid-area:1/1;min-width:0;font:inherit!important;white-space:normal;overflow-wrap:break-word}
+#pets .lv-pet-type-reserve{visibility:hidden;pointer-events:none}
+#pets .lv-pet-type-ink{opacity:1!important;animation:none!important;visibility:visible!important}

@@ -917,3 +917,13 @@ html[data-lv-night="true"] .hero .howdy-greeting,html[data-lv-phase="dusk"] .her
 #journal-admin .lv-trim-controls{display:grid;gap:7px;margin:10px 0}
 #journal-admin .lv-trim-controls input[type=range]{width:100%}
 #journal-admin .lv-design-swatch{overflow:hidden}
+
+
+/* Full viewport coverage, with no fractional-pixel gaps between rainbow bands. */
+dialog.lv-rainbow-reward{
+ inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;
+ max-width:none;max-height:none;margin:0;overscroll-behavior:contain;
+}
+.lv-universe-curtain{grid-template-rows:minmax(0,1fr);align-items:stretch}
+.lv-universe-band{width:calc(100% + 1px);height:calc(100% + 1px)}
+.lv-universe-card{box-sizing:border-box;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}

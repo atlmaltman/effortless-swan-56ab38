@@ -255,6 +255,28 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
   // grows or reflows as the wording types. Preserve the pet sparkle SVGs.
   function typeFact(expected,done,continueButton,delay=0){
    if(reduced.matches){done();return}
+   if(id==='pet-feedback'){
+    const textNode=[...output.childNodes].find(n=>n.nodeType===3&&n.textContent);
+    if(!textNode){done();return}
+    const full=textNode.textContent,chars=Array.from(full);
+    const lines=document.createElement('span');lines.className='lv-pet-type-lines';
+    const reserve=document.createElement('span');reserve.className='lv-pet-type-reserve';reserve.textContent=full;reserve.setAttribute('aria-hidden','true');
+    const ink=document.createElement('span');ink.className='lv-pet-type-ink';lines.append(reserve,ink);textNode.replaceWith(lines);observer.takeRecords();
+    const began=performance.now()+delay+55;
+    const finish=()=>{
+     if(expected!==version)return;
+     lines.replaceWith(document.createTextNode(full));observer.takeRecords();typingTimer=0;done();
+    };
+    function paint(){
+     if(expected!==version)return;
+     const count=reduced.matches?chars.length:Math.min(chars.length,Math.max(0,1+Math.floor((performance.now()-began)/32)));
+     if(count===chars.length){finish();return}
+     ink.textContent=chars.slice(0,count).join('');
+     typingTimer=setTimeout(paint,Math.max(1,began+count*32-performance.now()));
+    }
+    typingTimer=setTimeout(paint,delay+55);
+    return;
+   }
    const letters=[];
    const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
    for(const node of [...output.childNodes,...(continueButton?[...continueButton.childNodes]:[])]){
@@ -270,12 +292,21 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
    // These are internal mutations, not a new visitor tap.
    observer.takeRecords();
    if(!letters.length){done();return}
+   // Catch up by elapsed time instead of chaining a timer per glyph.
    let index=0;
+   const begin=performance.now()+55+delay;
    function nextLetter(){
     if(expected!==version)return;
-    if(reduced.matches){for(;index<letters.length;index++){letters[index].style.setProperty('opacity','1','important');letters[index].style.setProperty('animation','none','important')}done();return}
-    const letter=letters[index++];letter.style.setProperty('opacity','1','important');letter.style.setProperty('animation','none','important');
-    if(index===letters.length){for(const l of letters){l.style.setProperty('opacity','1','important');l.style.setProperty('animation','none','important')}typingTimer=0;done()}else typingTimer=setTimeout(nextLetter,32);
+    const due=reduced.matches?letters.length:Math.min(letters.length,Math.max(0,1+Math.floor((performance.now()-begin)/32)));
+    for(;index<due;index++){
+     letters[index].style.setProperty('opacity','1','important');
+     letters[index].style.setProperty('animation','none','important');
+    }
+    if(index===letters.length){
+     // Commit ordinary readable text, preserving the Continue button and sparkles.
+     for(const letter of letters)letter.replaceWith(document.createTextNode(letter.textContent));
+     output.normalize();observer.takeRecords();typingTimer=0;done();
+    }else typingTimer=setTimeout(nextLetter,Math.max(1,begin+index*32-performance.now()));
    }
    typingTimer=setTimeout(nextLetter,55+delay);
   }
@@ -308,8 +339,11 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
     timer=setTimeout(()=>{if(expected===version)continueFeedback()},5000);
    }else timer=setTimeout(()=>{if(expected===version)dismissFact(expected)},5000);
   }
-  const observer=new MutationObserver(()=>{
+  const observer=new MutationObserver(records=>{
    if(!output.classList.contains('reveal'))return;
+   // Only a genuine reply (a new direct text node) restarts the reading
+   // lifecycle. Decorative sparkles or class changes must not cancel typing.
+   if(!records.some(r=>r.type==='childList'&&[...r.addedNodes].some(n=>n.nodeType===3)))return;
    const expected=++version;clearTimeout(timer);clearTimeout(typingTimer);cancel();holder.classList.remove('lv-fact-can-continue');
    visitedMessages.add(output.textContent);
    const opening=!holder.classList.contains('lv-fact-overlay-active');

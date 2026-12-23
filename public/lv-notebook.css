@@ -478,3 +478,17 @@
 .lv-journal-page .lv-journal-photo::after{content:"";display:block;position:absolute;top:15%;left:-21px;width:38px;height:36px;background:var(--doodle-star) no-repeat center/contain;pointer-events:none}
 @media(max-width:365px){#blog .journal-post .journal-content::after{padding-right:0;font-size:24px;background-size:30px auto}}
 @media print{#blog .journal-post>.lv-journal-photo::after,.lv-journal-page .lv-journal-photo::after{display:none}}
+
+
+/* Drag the real torn lower edge without affecting article controls. */
+#blog .journal-inner{overflow:visible}
+#blog .lv-journal-edge-grip{
+ position:absolute;z-index:12;bottom:calc(-1 * var(--tear-extension));left:0;right:0;height:38px;
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+#blog .lv-journal-edge-grip[hidden]{display:none}
+#blog .lv-paper-grabbed .lv-journal-edge-grip{cursor:grabbing}
+#blog .lv-paper-grabbed .lv-journal-corner-lift,
+#blog .journal-inner:has(.lv-journal-edge-grip:hover) .lv-journal-corner-lift{
+ opacity:1;transform:scale(.8) skew(-5deg);animation:none!important;
+}

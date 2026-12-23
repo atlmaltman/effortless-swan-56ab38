@@ -271,6 +271,24 @@ function vinylRecord(message=""){
  const rotating=el("div","lv-vinyl-rotating");rotating.append(record);
  if(message){const label=el("div","lv-vinyl-custom-label");label.append(el("span","lv-vinyl-label-brand","LUKEVERSE RECORDS"),el("strong","lv-vinyl-label-message",message),el("span","lv-vinyl-label-rpm","SIDE A · 33⅓ RPM"));label.dataset.length=message.length>42?"long":message.length>22?"medium":"short";rotating.append(label);record.alt="Blue vinyl record";}
  platter.append(rotating);deck.append(platter);
+ // Drag the actual circular platter. Spotify stays independent.
+ platter.tabIndex=0;platter.setAttribute('role','button');platter.setAttribute('aria-label','Scrub the record by dragging or using the arrow keys');
+ record.draggable=false;
+ let grip=null,offset=0;
+ const angle=e=>{const r=platter.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ function spin(delta){offset=(offset+delta)%360;stage.style.setProperty('--lv-record-scrub',offset.toFixed(2)+'deg')}
+ platter.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  grip={id:e.pointerId,angle:angle(e)};platter.setPointerCapture(e.pointerId);platter.classList.add('lv-record-grabbed');
+  if(e.pointerType==='mouse')e.preventDefault();
+ });
+ platter.addEventListener('pointermove',e=>{
+  if(grip?.id!==e.pointerId)return;
+  const next=angle(e),delta=((next-grip.angle+540)%360)-180;grip.angle=next;spin(delta);
+ });
+ const release=e=>{if(grip?.id===e.pointerId){grip=null;platter.classList.remove('lv-record-grabbed')}};
+ platter.addEventListener('pointerup',release);platter.addEventListener('pointercancel',release);platter.addEventListener('lostpointercapture',release);
+ platter.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();spin(e.key==='ArrowLeft'?-24:24)}});
  const arm=el('img','lv-vinyl-arm');arm.src='/lv-tonearm-photo.webp';arm.alt='';arm.setAttribute('aria-hidden','true');arm.loading='eager';arm.fetchPriority='low';deck.append(arm);stage.append(deck,volumeKnob());
  return stage;
 }
@@ -516,7 +534,7 @@ function rainbow(trigger,revisit=false){
     clearTimeout(revealTimer);clearTimeout(fallback);clearTimeout(portalFallback);reduced.removeEventListener?.('change',syncMotion);
     while(running.length)running.pop().cancel();
     flightAnimation?.cancel();removeEventListener('resize',finishLanding);
-    wrap.remove();rewarding=false;
+    wrap.remove();rewarding=false;dispatchEvent(new Event("lv:universe-chrome"));
     const focus=landingFocus||trigger;
     if(focus?.isConnected)focus.focus({preventScroll:true});
   }
@@ -579,7 +597,7 @@ function rainbow(trigger,revisit=false){
   }
   function afterRainbow(){clearTimeout(fallback);revealTimer=setTimeout(openPortal,210)}
 
-  wrap.showModal();
+  wrap.showModal();dispatchEvent(new Event("lv:universe-chrome"));
   reduced.addEventListener?.('change',syncMotion);
   if(reduced.matches)reveal();
   else if(revisit)openPortal();
