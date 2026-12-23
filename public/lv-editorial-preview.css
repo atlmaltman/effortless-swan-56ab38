@@ -397,6 +397,9 @@ html.js .chapter .copy,html.js .chapter:not(.seen) .copy{opacity:1!important;tra
   .lv-music .lv-spotify-player{width:100%;max-width:540px;justify-self:center;z-index:2;margin:0;padding:clamp(12px,2.4vw,28px)}
   .lv-music .lv-spotify-player .lv-spotify-kicker{font-size:clamp(21px,3.45vw,36px);margin:0 0 14px}
   .lv-music .lv-spotify-open{min-height:44px;padding:10px 16px}
-  .lv-music .lv-volume-knob{right:clamp(12px,3.3vw,42px);top:89%;width:clamp(80px,12vw,145px)}
+  /* Allocate a separate yellow pocket beneath the outer grooves so neither
+     the dial nor its animated arc can cross onto the blue vinyl. */
+  .lv-music .lv-vinyl-stage{--lv-land-knob:clamp(72px,12vw,145px);margin-bottom:calc(var(--lv-land-knob) + 12px)}
+  .lv-music .lv-volume-knob{right:clamp(10px,2vw,24px);top:calc(100% + 6px);width:var(--lv-land-knob);transform:none}
   .lv-music-edge{height:clamp(76px,11vh,112px)}
 }
