@@ -48,7 +48,7 @@
 #blog .journal-share-primary{background:#8b5c4c;border-color:#8b5c4c;color:white}
 #blog .journal-share-copy,#blog .journal-share-direct{color:#73554b;border-color:#b9a18d;background:#fffdf4b3}
 #blog .journal-admin-edit{min-height:44px}
-#journal-admin-open{color:#675448}
+.footer #journal-admin-open{display:block;margin:12px auto 0;color:#f5e9ff;opacity:1;min-height:44px;padding:10px 16px;font-size:13px;text-decoration:underline}
 #blog .jr-gallery,#blog .jr-recipe,#blog .jr-related{background:#fffdf6}
 #blog .jr-gallery img{border-radius:3px}
 .lv-journal-page{background:radial-gradient(ellipse at 92% 0,#f5d7d7,transparent 50%),#f4e4c8}
@@ -231,7 +231,6 @@
 #blog .lv-journal-pull{min-height:34px;padding:4px 8px;margin:2px auto 4px;font-size:18px}
 #blog .lv-journal-eraser{min-height:58px;width:min(360px,100%);margin-bottom:8px}
 #blog .lv-eraser-key{min-height:54px}
-#journal-admin-open{margin:6px 0 0}
 .lv-journal-page header .lv-back-journal{padding:8px 12px;background:#fff1da;color:#563b40;border-radius:7px;font-weight:700;font-size:13px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:680px){
  #blog .journal-inner{padding-top:33px;padding-bottom:16px}
