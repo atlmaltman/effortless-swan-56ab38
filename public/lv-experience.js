@@ -276,19 +276,32 @@ let activeSpotifyController=null;
 function connectSpotifyKnob(player,frame,sp,knob){
  player.dataset.lvControllerState='loading';
  let controller=null,ready=false,playing=false,attempt=0,feedbackTimer=0,commandPending=false;
- const stage=knob.closest('.lv-vinyl-stage'),motor=stage?.querySelector('.lv-vinyl-motor');
- // Motor lives on a separate layer from the scroll and scrub transform.
- // At a real 33 1/3 RPM a complete revolution takes 1.8 seconds.
- let recordMotion=null;
+ const stage=knob.closest('.lv-vinyl-stage'),rotating=stage?.querySelector('.lv-vinyl-rotating');
+ // Exactly one element gets exactly one transform. The motor temporarily
+ // overrides the scroll/scrub CSS transform, starting from its existing
+ // angle; on stop, commit the identical angle before cancelling the motor.
+ const period=1800;let recordMotion=null,startAngle=0;
+ const angleFor=key=>parseFloat(stage.style.getPropertyValue(key))||0;
+ function stopMotor(){
+  if(!recordMotion)return;
+  const time=Number(recordMotion.currentTime)||0;
+  const angle=startAngle+((time%period)/period)*360-angleFor('--lv-record-scrub');
+  stage.style.setProperty('--lv-record-spin',angle.toFixed(5)+'deg');
+  recordMotion.cancel();recordMotion=null;
+ }
  function syncRecord(){
-  if(!stage||!motor)return;
+  if(!stage||!rotating)return;
   const moving=playing&&!reduced.matches&&stage.isConnected;
-  const next=String(moving);
-  if(stage.dataset.lvRecordPlaying!==next){stage.dataset.lvRecordPlaying=next;dispatchEvent(new Event('lv:record-state'))}
-  if(moving&&typeof motor.animate==='function'){
-   if(!recordMotion)recordMotion=motor.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity,easing:'linear',fill:'both'});
-   else if(recordMotion.playState!=='running')recordMotion.play();
-  }else recordMotion?.pause();
+  if(moving){
+   if(stage.dataset.lvRecordPlaying!=='true'){stage.dataset.lvRecordPlaying='true';dispatchEvent(new Event('lv:record-state'))}
+   if(!recordMotion&&typeof rotating.animate==='function'){
+    startAngle=angleFor('--lv-record-spin')+angleFor('--lv-record-scrub');
+    recordMotion=rotating.animate([{transform:'rotate('+startAngle+'deg)'},{transform:'rotate('+(startAngle+360)+'deg)'}],{duration:period,iterations:Infinity,easing:'linear',fill:'both'});
+   }
+  }else{
+   stopMotor();
+   if(stage.dataset.lvRecordPlaying!=='false'){stage.dataset.lvRecordPlaying='false';dispatchEvent(new Event('lv:record-state'))}
+  }
  }
  const motionPreference=()=>syncRecord();
  reduced.addEventListener?.('change',motionPreference);
@@ -331,7 +344,7 @@ function connectSpotifyKnob(player,frame,sp,knob){
      if(typeof e?.data?.isPaused==='boolean'){
       const {position,duration}=e.data;
       const ended=Number.isFinite(position)&&Number.isFinite(duration)&&duration>0&&position>=duration;
-      if(e.data.isBuffering&&!e.data.isPaused&&!ended)return;
+      if(e.data.isBuffering&&!ended)return;
       const on=!e.data.isPaused&&!ended;
       if(on!==playing)clearTimeout(feedbackTimer);state(on);
      }
@@ -355,7 +368,7 @@ function vinylRecord(message=""){
  record.src='/lv-vinyl-photo.webp';record.alt='Blue vinyl record with a yellow Lukeverse Records label';record.decoding='async';record.loading='eager';record.fetchPriority='low';
  const rotating=el("div","lv-vinyl-rotating");rotating.append(record);
  if(message){const label=el("div","lv-vinyl-custom-label");label.append(el("span","lv-vinyl-label-brand","LUKEVERSE RECORDS"),el("strong","lv-vinyl-label-message",message),el("span","lv-vinyl-label-rpm","SIDE A · 33⅓ RPM"));label.dataset.length=message.length>42?"long":message.length>22?"medium":"short";rotating.append(label);record.alt="Blue vinyl record";}
- const motor=el('div','lv-vinyl-motor');motor.style.cssText='width:100%;height:100%;transform-origin:50% 50%';motor.append(rotating);platter.append(motor);deck.append(platter);
+ rotating.style.willChange='transform';rotating.style.backfaceVisibility='hidden';platter.append(rotating);deck.append(platter);
  // Drag the actual circular platter. Spotify stays independent.
  platter.tabIndex=0;platter.setAttribute('role','button');platter.setAttribute('aria-label','Scrub the record by dragging or using the arrow keys');
  record.draggable=false;
