@@ -236,15 +236,23 @@ function spotifyFrame(sp){
   f.allow='clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   return f;
 }
+function volumeKnob(){
+ const button=el('button','lv-volume-knob');button.type='button';button.setAttribute('aria-label','Turn it up! Spin the decorative volume knob');
+ const numbers=Array.from({length:11},(_,i)=>{const a=-135+i*27;return '<g transform="rotate('+a+' 120 120)"><path d="M120 47V54" stroke="#d7dce0" stroke-width="2.7" stroke-linecap="round"/><text x="120" y="67" text-anchor="middle" fill="#e4e5e7" font-size="10" font-weight="700">'+i+'</text></g>'}).join('');
+ const letters=[...'TURN IT UP!'].map((letter,i)=>letter===' '?'':'<g transform="rotate('+(-72+i*14.4)+' 120 120)"><text class="lv-volume-letter" style="--letter-delay:'+(i*.073).toFixed(3)+'" x="120" y="29" text-anchor="middle">'+letter+'</text></g>').join('');
+ button.innerHTML='<svg viewBox="0 0 240 240" focusable="false" aria-hidden="true"><defs><radialGradient id="lv-volume-ring" cx=".37" cy=".28" r=".76"><stop stop-color="#626771"/><stop offset=".38" stop-color="#23262a"/><stop offset=".74" stop-color="#101215"/><stop offset="1" stop-color="#050607"/></radialGradient><radialGradient id="lv-volume-metal"><stop stop-color="#e5e6e7"/><stop offset=".45" stop-color="#b4b7bb"/><stop offset=".83" stop-color="#e8e9eb"/><stop offset="1" stop-color="#676a70"/></radialGradient><linearGradient id="lv-volume-shine" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#42464d" stop-opacity=".55"/></linearGradient></defs><g fill="none" transform="translate(0 8)"><circle cx="120" cy="120" r="75" fill="#27282d" stroke="#0007" stroke-width="2"/><circle cx="120" cy="117" r="74" fill="url(#lv-volume-ring)" stroke="#555b60" stroke-width="1.25"/><circle cx="120" cy="117" r="68" stroke="#ffffff29"/><g transform="translate(0 -3)">'+numbers+'</g><g class="lv-volume-rotor"><g class="lv-volume-tap-spin"><circle cx="120" cy="117" r="48" fill="#08090b" stroke="#101010" stroke-width="2"/><circle cx="120" cy="117" r="44" fill="url(#lv-volume-metal)" stroke="#90969b" stroke-width="1.4"/><circle cx="120" cy="117" r="41" stroke="#f4f4f45f" stroke-width="1"/><path d="M120 117L82 96A44 44 0 0 1 140 78Z M120 117L158 139A44 44 0 0 1 100 156Z" fill="url(#lv-volume-shine)"/><circle cx="120" cy="117" r="31" stroke="#ffffff22" stroke-width=".8"/><path d="M120 78v9" stroke="#262a30" stroke-width="4" stroke-linecap="round"/><text x="120" y="121" text-anchor="middle" fill="#22262c" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing=".6">VOLUME</text></g></g></g>'+letters+'</svg>';
+ button.addEventListener('click',()=>{const spin=button.querySelector('.lv-volume-tap-spin');if(!spin)return;spin.getAnimations?.().forEach(a=>a.cancel());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;spin.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:720,easing:'cubic-bezier(.18,.78,.24,1)'})});
+ return button;
+}
 function vinylRecord(message=""){
  const stage=el('div','lv-vinyl-stage');stage.setAttribute('aria-label','Lukeverse Records, The Soundtrack to My Life');
  const deck=el('div','lv-vinyl-deck');
  const platter=el('div','lv-vinyl-platter'),record=el('img','lv-vinyl-disc');
- record.src='/lv-vinyl-photo.webp';record.alt='Blue vinyl record with a yellow Lukeverse Records label';record.decoding='async';record.loading='lazy';
+ record.src='/lv-vinyl-photo.webp';record.alt='Blue vinyl record with a yellow Lukeverse Records label';record.decoding='async';record.loading='eager';record.fetchPriority='low';
  const rotating=el("div","lv-vinyl-rotating");rotating.append(record);
  if(message){const label=el("div","lv-vinyl-custom-label");label.append(el("span","lv-vinyl-label-brand","LUKEVERSE RECORDS"),el("strong","lv-vinyl-label-message",message),el("span","lv-vinyl-label-rpm","SIDE A · 33⅓ RPM"));label.dataset.length=message.length>42?"long":message.length>22?"medium":"short";rotating.append(label);record.alt="Blue vinyl record";}
  platter.append(rotating);deck.append(platter);
- const arm=el('img','lv-vinyl-arm');arm.src='/lv-tonearm-photo.webp';arm.alt='';arm.setAttribute('aria-hidden','true');arm.loading='lazy';deck.append(arm);stage.append(deck);
+ const arm=el('img','lv-vinyl-arm');arm.src='/lv-tonearm-photo.webp';arm.alt='';arm.setAttribute('aria-hidden','true');arm.loading='eager';arm.fetchPriority='low';deck.append(arm);stage.append(deck,volumeKnob());
  return stage;
 }
 let renderedSpotify='';

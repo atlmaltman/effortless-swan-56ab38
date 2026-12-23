@@ -112,6 +112,9 @@
  function paint(){frame=0;const stage=document.querySelector('.lv-vinyl-stage');if(!stage)return;
   const r=stage.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));
   const next=reduced.matches?'0deg':(p*540).toFixed(1)+'deg';if(stage.style.getPropertyValue('--lv-record-spin')!==next)stage.style.setProperty('--lv-record-spin',next);
+  const knob=stage.querySelector('.lv-volume-knob');if(knob){const kr=knob.getBoundingClientRect();const v=reduced.matches?1:Math.max(0,Math.min(1,(innerHeight-kr.top)/Math.max(120,innerHeight*.62)));
+   const progress=v.toFixed(3);if(knob.style.getPropertyValue('--lv-volume-progress')!==progress){knob.style.setProperty('--lv-volume-progress',progress);knob.style.setProperty('--lv-volume-spin',(-135+270*v).toFixed(1)+'deg')}
+  }
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('lv:content',queue);reduced.addEventListener?.('change',queue);queue();
@@ -136,4 +139,20 @@
  function queue(){if(!frame)frame=requestAnimationFrame(paint)}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});
  addEventListener('pageshow',queue);reduced.addEventListener?.('change',queue);queue();
+})();
+
+
+/* Keep ambient decorative motion alive only near the visible viewport.
+   This avoids spending battery and GPU time on several offscreen chapters. */
+(()=>{
+ if(!('IntersectionObserver' in window))return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const zones=[...document.querySelectorAll('.hero,.chapter,#pets,#blog,.footer,.galactic-stage')];
+ const smil=new Map(zones.map(z=>[z,[...z.querySelectorAll('svg')].filter(svg=>svg.querySelector('animate,animateTransform,animateMotion'))]));
+ const io=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){target.classList.toggle('lv-motion-idle',!isIntersecting);
+   for(const svg of smil.get(target)||[]){if(isIntersecting&&!reduced.matches)svg.unpauseAnimations?.();else svg.pauseAnimations?.()}
+  }
+ },{rootMargin:'90px 0px 90px 0px',threshold:0});
+ for(const z of zones){z.classList.add('lv-motion-idle');io.observe(z)}
 })();
