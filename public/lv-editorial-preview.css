@@ -1384,6 +1384,7 @@ html body>.quick.lv-docked.lv-cloud-menu{padding:7px 5px 9px!important}
 #socials .lv-ink-postcard .lv-pc-front-label :is(.lv-pc-greetings,strong),
 #socials .lv-ink-postcard .lv-pc-message,
 #socials .lv-ink-postcard .lv-pc-message p,
+#socials .lv-ink-postcard .lv-pc-flip,
 #socials .lv-ink-postcard .lv-pc-address-line{
  font-family:"Lukeverse Hand",Caveat,cursive!important;font-style:normal!important;
  font-weight:600!important;letter-spacing:0!important;text-transform:none!important;
