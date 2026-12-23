@@ -14,7 +14,14 @@
  const footer=document.querySelector('.footer'),rainbow=footer?.querySelector('.footer-rainbow'),star=footer?.querySelector('.lv-pencil-farewell .lv-pencil-star');
  if(!rainbow||!star||footer.querySelector('.lv-footer-rainbow-lockup'))return;
  const wrap=document.createElement('div');wrap.className='lv-footer-rainbow-lockup';
- rainbow.before(wrap);wrap.append(rainbow,star);star.classList.add('lv-footer-star-center');
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='lv-footer-star-trigger';
+ trigger.setAttribute('aria-label','Open the hidden universe');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('data-lv-haptic','');
+ star.classList.add('lv-footer-star-center');trigger.append(star);rainbow.before(wrap);wrap.append(rainbow,trigger);
+ trigger.addEventListener('click',()=>document.getElementById('lv-pencil-trigger')?.click());
+ addEventListener('lv:universe-home',()=>{
+  history.replaceState(history.state,'',location.pathname+location.search+'#top');
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ });
 })();
 /* Gemini mood ring: preserve the existing editable mood facts. */
 (()=>{
@@ -222,7 +229,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
     const chars=segmenter?[...segmenter.segment(node.textContent)].map(x=>x.segment):Array.from(node.textContent);
     const fragment=document.createDocumentFragment();
     for(const char of chars){
-     const letter=document.createElement('span');letter.className='lv-typed-character';letter.textContent=char;letter.style.opacity='0';
+     const letter=document.createElement('span');letter.className='lv-typed-character';letter.textContent=char;letter.style.opacity='0';letter.style.setProperty('--lv-char-delay',(delay+55+letters.length*32)+'ms');
      letters.push(letter);fragment.append(letter);
     }
     node.replaceWith(fragment);
@@ -237,7 +244,7 @@ document.querySelectorAll('#linkedin [data-trait] .art-caption').forEach(label=>
     letters[index++].style.opacity='1';
     if(index===letters.length){typingTimer=0;done()}else typingTimer=setTimeout(nextLetter,32);
    }
-   typingTimer=setTimeout(nextLetter,160+delay);
+   typingTimer=setTimeout(nextLetter,55+delay);
   }
   function dismissFact(expected){
    const leaving=animate([{scale:'1',opacity:1},{scale:'1.06',opacity:1,offset:.35},{scale:'.65',opacity:0}],270);

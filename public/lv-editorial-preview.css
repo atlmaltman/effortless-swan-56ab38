@@ -1377,3 +1377,69 @@ html body>.quick.lv-docked.lv-cloud-menu{padding:7px 5px 9px!important}
 /* Keep the photo scroll animation on the compositor only. */
 #portfolio .lv-portfolio-floppy img{backface-visibility:hidden;will-change:transform}
 @media(prefers-reduced-motion:reduce){#portfolio .lv-portfolio-floppy{opacity:.38}#portfolio .lv-portfolio-floppy img{transform:translate(-50%,-50%) rotate(-12deg);will-change:auto}}
+
+/* Postcards are handwritten keepsakes, not arcade UI. Restore the same
+   locally hosted ink face to the personalized greeting, place and note. */
+#socials .lv-ink-postcard .lv-pc-front-label,
+#socials .lv-ink-postcard .lv-pc-front-label :is(.lv-pc-greetings,strong),
+#socials .lv-ink-postcard .lv-pc-message,
+#socials .lv-ink-postcard .lv-pc-message p,
+#socials .lv-ink-postcard .lv-pc-address-line{
+ font-family:"Lukeverse Hand",Caveat,cursive!important;font-style:normal!important;
+ font-weight:600!important;letter-spacing:0!important;text-transform:none!important;
+}
+#socials .lv-ink-postcard .lv-pc-front-label .lv-pc-greetings{font-size:clamp(17px,4.6cqi,24px)!important;line-height:1.05}
+#socials .lv-ink-postcard .lv-pc-front-label strong{font-size:clamp(20px,5.6cqi,32px)!important;line-height:1.05}
+#socials .lv-ink-postcard .lv-pc-message p{font-size:clamp(17px,4.65cqi,24px)!important;line-height:1.18;margin:0}
+
+/* Cover the fractional-pixel seam where the upper ocean divider hands off to
+   Snapchat's matching mural, without painting over the animated wave itself. */
+main>#facebook+.luke-edge.edge-ocean{margin-bottom:-5px!important}
+#snapchat{position:relative;z-index:3}
+#portfolio .lv-portfolio-floppy{
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(55px,8vw,112px),#000 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(55px,8vw,112px),#000 100%);
+}
+
+/* The dramatic mobile record stays oversized. On a desktop or full-size
+   tablet, its physical controls and Spotify player share one balanced row. */
+@media(min-width:1024px) and (min-height:541px){
+ .lv-music .lv-spotify[data-record]{width:min(100%,1160px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+ .lv-music .lv-vinyl-stage{width:min(100%,580px);max-width:100%;transform:none;justify-self:center;margin:0 0 22px}
+ .lv-music .lv-spotify-player{width:100%;max-width:500px;justify-self:center;margin:0}
+ .lv-music .lv-volume-knob{width:clamp(80px,9vw,132px);right:0;top:93%;transform:translateY(-50%)}
+}
+/* A CSS-based discrete paint fallback keeps every typed character visible
+   even if a busy desktop browser throttles the JavaScript per-letter timer. */
+@media(prefers-reduced-motion:no-preference){
+ .lv-typed-character{animation:lv-char-appearance 1ms steps(1,end) both;animation-delay:var(--lv-char-delay,0ms)}
+}
+@keyframes lv-char-appearance{from{opacity:0}to{opacity:1}}
+
+/* A small gold interactive star in the open center, safely clear of the
+   purple inner arc. Its hit target is bigger than its printed artwork. */
+.footer .lv-footer-rainbow-lockup .lv-footer-star-trigger{
+ position:absolute;left:50%;top:83%;width:44px;height:44px;display:grid;place-items:center;
+ transform:translate(-50%,-50%);padding:0!important;margin:0!important;border:0!important;background:none!important;
+ color:inherit;border-radius:50%;box-shadow:none!important;cursor:pointer;touch-action:manipulation;
+}
+.footer .lv-footer-rainbow-lockup .lv-footer-star-trigger .lv-footer-star-center{
+ position:static;width:60%;height:auto;aspect-ratio:92/90;margin:0;
+ transform:rotate(9deg);pointer-events:none;transform-origin:center;
+}
+.footer .lv-footer-star-trigger:focus-visible{outline:2px dashed #ffda76;outline-offset:0}
+@media(prefers-reduced-motion:no-preference){
+ .footer .lv-footer-star-trigger .lv-footer-star-center{animation:lv-footer-star-flip 15s 2s ease-in-out infinite}
+}
+@keyframes lv-footer-star-flip{0%,89%,100%{transform:rotate(9deg) rotateY(0)}90%{transform:rotate(9deg) rotateY(0)}96%{transform:rotate(-8deg) rotateY(360deg)}98%{transform:rotate(9deg) rotateY(360deg)}}
+
+/* Landscape has room for substantially more of the authentic lamp; its
+   reserved right lane keeps the portrait and wording completely separate. */
+@media(orientation:landscape) and (min-width:480px) and (max-width:1180px), (orientation:landscape) and (min-width:480px) and (max-width:1400px) and (pointer:coarse){
+ #facebook.lv-has-lava-lamp{--lv-lamp-lane:clamp(125px,21vw,250px);--lv-lamp-gap:12px}
+ #facebook .lv-facebook-lamp-lane{left:auto;right:0;width:var(--lv-lamp-lane)}
+ #facebook.lv-has-lava-lamp .lv-facebook-lamp-lane .lv-real-lava-lamp{
+  left:auto;right:0;top:12px;bottom:auto;max-width:calc(var(--lv-lamp-lane) * 1.10);
+  transform:translateX(8%);height:calc(100% - 24px);max-height:calc(100% - 24px);
+ }
+}
