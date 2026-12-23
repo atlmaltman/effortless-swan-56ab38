@@ -83,7 +83,7 @@ html = html.replace(fbPortrait, '<img alt="Luke dancing in a sparkling black and
 html = html.replace(/<\/head>/i, '<style id="lv-facebook-dancing-style">#facebook.lv-has-lava-lamp .visual .portrait.lv-facebook-dancing{-webkit-mask-image:none;mask-image:none;object-fit:contain;object-position:center bottom}</style></head>');
 // Luke's photograph, cut out as a small decorative sunflower sticker.
 // Place only in existing photo-side gutters, away from interactive controls.
-for (const [name, marker] of [['hero','class="hero"'],['snapchat','id="snapchat"'],['portfolio','id="portfolio"']]) {
+for (const [name, marker] of [['facebook','id="facebook"'],['snapchat','id="snapchat"'],['portfolio','id="portfolio"']]) {
   const start = html.indexOf(marker);
   const end = html.indexOf('</section>', start);
   if (start < 0 || end < 0) throw new Error('Missing sunflower section: ' + name);
@@ -94,7 +94,7 @@ for (const [name, marker] of [['hero','class="hero"'],['snapchat','id="snapchat"
 }
 html = html.replace(/<\/head>/i, `<style id="lv-sunflower-styles">
 .lv-sunflower-sticker{position:absolute!important;display:block;width:var(--decor-size,40px);height:var(--decor-size,40px);object-fit:contain;pointer-events:none;z-index:4;filter:drop-shadow(1.5px 0 0 #fff9e9) drop-shadow(-1.5px 0 0 #fff9e9) drop-shadow(0 1.5px 0 #fff9e9) drop-shadow(0 -1.5px 0 #fff9e9) drop-shadow(0 1px 1px #8b5c24aa);animation:lv-sunflower-float 4.8s ease-in-out infinite;transform:rotate(-9deg)}
-.lv-sunflower-hero{right:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:48%}
+.lv-sunflower-facebook{right:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:48%}
 .lv-sunflower-snapchat{left:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:49%;animation-delay:-1.6s}
 .lv-sunflower-portfolio{right:calc((var(--sticker-lane,48px) - var(--decor-size,40px))/2);top:46%;animation-delay:-2.8s}
 @keyframes lv-sunflower-float{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-4px) rotate(6deg)}}
