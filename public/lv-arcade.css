@@ -265,3 +265,7 @@ html .lv-mini-viewport .lv-mini-speech.lv-mini-angry{--mini-ink:#a12632!importan
 html .lv-mini-viewport .lv-one-mini[data-agitated]{animation:lv-mini-pixel-stomp .19s steps(2,end) 18;transform-origin:50% 90%}
 @keyframes lv-mini-pixel-stomp{0%,100%{translate:0 0}25%{translate:-2px 0}50%{translate:0 -3px}75%{translate:2px 0}}
 @media(prefers-reduced-motion:reduce){html .lv-mini-viewport .lv-one-mini[data-agitated]{animation:none!important}}
+
+/* The character hops down the gutter BETWEEN the postcards. Reserve the
+   minimum clear vertical pocket for the sprite and its cloud. */
+@media(max-width:640px){html #socials #lv-postcards{row-gap:110px!important}}
