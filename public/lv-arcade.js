@@ -369,7 +369,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  const vY=()=>window.scrollY||document.documentElement.scrollTop||0;
  const vp=()=>{const v=window.visualViewport;return{left:v?.offsetLeft||0,top:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight}};
  const mobile=()=>vp().w<640;
- const pixelSize=()=>mobile()?{w:76,h:86,scale:76/128}:{w:128,h:144,scale:1};
+ const pixelSize=()=>mobile()||vp().h<=500?{w:76,h:86,scale:76/128}:{w:128,h:144,scale:1};
  const limits=()=>{const v=vp(),z=pixelSize();return{x1:v.left+(mobile()?23:z.w/2+9),x2:v.left+v.w-(mobile()?23:z.w/2+9),y1:v.top+z.h+12,y2:v.top+v.h-(mobile()?55:44)}};
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const screenOf=p=>({x:p.x-window.scrollX,y:p.y-vY()});
@@ -388,7 +388,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const list=[...sceneRegistry.values()].filter(sc=>{const r=sc.section.getBoundingClientRect();return r.top<=y&&r.bottom>y});
   return list.find(sc=>sc.id==='memories')||list[list.length-1]||[...sceneRegistry.values()].find(sc=>{const r=sc.section.getBoundingClientRect();return r.top<v.top+v.h&&r.bottom>v.top})||sceneRegistry.get('hero');
  }
- function musicOnly(){if(finaleMode==='dance')return false;if(mobile()&&phoneMap?.musicY!=null)return phoneMap.musicY-vY()<=vp().top+18;const e=document.getElementById('music');if(!e)return false;return e.getBoundingClientRect().top<=vp().top+18}
+ function musicOnly(){if(['dance','farewell'].includes(finaleMode))return false;if(mobile()&&phoneMap?.musicY!=null)return phoneMap.musicY-vY()<=vp().top+18;const e=document.getElementById('music');if(!e)return false;return e.getBoundingClientRect().top<=vp().top+18}
 
  function docPoint(r,x=.5,y=0){return{x:r.left+window.scrollX+r.width*x,y:r.top+vY()+r.height*y}}
  function pointInScene(scene,p){const r=scene.section.getBoundingClientRect();return{x:p.x+r.left+window.scrollX,y:p.y+r.top+vY()}}
@@ -483,6 +483,12 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   portraitFrame={sy,sx,at:now,value};return value
  }
 
+ // The spinning round record has a changing, oversized rectangular
+ // transform bound. Its stable stage is the actual visual footprint.
+ function obstructionRect(el){
+  if(el.classList.contains('lv-vinyl-disc'))return el.closest('.lv-vinyl-stage')?.getBoundingClientRect()||el.getBoundingClientRect();
+  return el.getBoundingClientRect()
+ }
  function importantRects(){
   const now=performance.now(),sy=vY(),sx=window.scrollX,delta=blockCache?sy-blockCache.sy:0;
   if(mobile()&&phoneRects){let value;if(phoneBlockFrame?.sy===sy&&phoneBlockFrame.sx===sx&&phoneBlockFrame.rects===phoneRects)value=phoneBlockFrame.value;else{value=phoneRects.filter(r=>r.bottom>sy-4&&r.top<sy+innerHeight+4).map(r=>({top:r.top-sy,bottom:r.bottom-sy,left:r.left-sx,right:r.right-sx}));phoneBlockFrame={sy,sx,rects:phoneRects,value}}return [...value,...portraitRects()]}
@@ -493,7 +499,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const rects=[];
   for(const el of document.querySelectorAll('h1,h2,h3,.howdy-status,.lv-pencil-clue,.howdy-word,.eyebrow,.fact-copy,.fact-instruction,.fact-output,.fact-label,.copy>p:not(.lv-arcade-merged-copy),.lv-snap-prompt-card,.lv-real-postcard,.lv-facebook-lamp,.journal-search,.journal-page,a[href],button:not(.lv-mini-dots):not(.lv-mini-speech),input,select,textarea,img[alt],video,'+skyScenery)){
    if(el===actor||el.closest('.lv-arcade-game,.lv-mini-viewport')||el.matches(skyScenery)&&Number(getComputedStyle(el).opacity)<.06)continue;
-   const r=el.getBoundingClientRect(),pad=el.matches(skyScenery)?15:0;if((r.width>10&&r.height>10||pad)&&r.bottom>-180&&r.top<innerHeight+180&&r.right>0&&r.left<innerWidth)rects.push({left:r.left-pad,right:r.right+pad,top:r.top-pad,bottom:r.bottom+pad});
+   const r=obstructionRect(el),pad=el.matches(skyScenery)?15:0;if((r.width>10&&r.height>10||pad)&&r.bottom>-180&&r.top<innerHeight+180&&r.right>0&&r.left<innerWidth)rects.push({left:r.left-pad,right:r.right+pad,top:r.top-pad,bottom:r.bottom+pad});
   }
   blockCache={at:now,sy,sx,rects};
   return [...rects.filter(r=>r.bottom>0&&r.top<innerHeight),...portraitRects()];
@@ -656,10 +662,10 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const token=++speechEpoch;clearTimeout(readingTimer);clearTimeout(typeTimer);clearTimeout(hideTimer);speechOpen=false;speechReady=false;
   speech.classList.remove('is-open');if(pop&&getComputedStyle(speech).visibility==='visible'){speech.classList.add('is-leaving');hideTimer=setTimeout(()=>{if(token!==speechEpoch)return;speech.classList.remove('is-leaving');speech.style.visibility='hidden';if(offerDots&&!scrolling&&!target)placeDots()},220)}else{speech.classList.remove('is-leaving');speech.style.visibility='hidden';if(offerDots&&!scrolling&&!target)placeDots()}
  }
- function say(force=false,override=''){
+ function say(force=false,override='',tone='angry'){
   if(!current||target||scrolling||actor.style.visibility==='hidden')return;const scene=speechScene();if(!scene)return;
   const key=scene.id;if(!force&&lastTalkKey===key){placeDots();return}
-  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=override||pendingAnger;pendingAnger='';const text=angry||(count?lines[(count-1)%lines.length]:(miniIntros[key]||'Explore the Lukeverse!'));if(!angry)talkVisits.set(key,count+1);currentLine=text;
+  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=tone==='farewell'?'':(override||pendingAnger);pendingAnger='';const text=override||angry||(count?lines[(count-1)%lines.length]:(miniIntros[key]||'Explore the Lukeverse!'));if(!override&&!angry)talkVisits.set(key,count+1);currentLine=text;
   applyTheme(speech,scene);dots.style.visibility='hidden';dots.classList.remove('is-ready');
   const homeChat=mobile()&&current.kind==='sky-cloud';
   const compact=true;
@@ -850,7 +856,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function stopFinaleTimers(){clearTimeout(finaleTimer);cancelAnimationFrame(finaleAnim);finaleTimer=0;finaleAnim=0}
  function finaleDance(point){
   if(finaleMode!=='dance')return;
-  if(finaleBeat>=6&&travelDirection>0&&(document.documentElement.scrollHeight-vY()-vp().h<105||screenOf(point).y<limits().y1+45)){finaleMode='music-exit';jumpBehindBorder(point,'done');return}
+  if((finaleBeat>=26&&!scrolling)||(finaleBeat>=6&&travelDirection>0&&(document.documentElement.scrollHeight-vY()-vp().h<105||screenOf(point).y<limits().y1+105))){beginFarewell(point);return}
   const phase=finaleBeat++%8,step=phase%2,sway=[-7,-3,3,7,4,0,-5,-8][phase];
   if(!speechOpen&&!scrolling&&!reduced.matches){show({...point,x:point.x+sway},{step,tilt:phase<4?-.08:.08,squash:phase%2?.025:0})}
   else show(point);
@@ -870,23 +876,57 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   finaleAnim=requestAnimationFrame(rise);
  }
+ function beginFarewell(point){
+  if(finaleMode==='farewell')return;
+  stopFinaleTimers();finaleMode='farewell';target=null;current=point;
+  hideSpeech(false,false);dots.style.visibility='hidden';let shownAt=0;
+  function waitForGoodbye(){
+   if(finaleMode!=='farewell')return;
+   if(!visibleFrame(point)){
+    const nearby=finaleMap?.points?.find(p=>visibleFrame(p)&&landingClear(p,importantRects()));
+    if(nearby){point=nearby;current=point;shownAt=0}
+    else{finaleMode='music-exit';jumpBehindBorder(point,'done');return}
+   }
+   current=point;show(point);
+   if(scrolling){shownAt=0;finaleTimer=setTimeout(waitForGoodbye,150);return}
+   if(!shownAt){
+    say(true,'See y’all later!','farewell');shownAt=performance.now();
+   }
+   if(performance.now()-shownAt>=5500){
+    finaleMode='music-exit';jumpBehindBorder(point,'done');return
+   }
+   finaleTimer=setTimeout(waitForGoodbye,140)
+  }
+  waitForGoodbye()
+ }
  function jumpBehindBorder(p,modeAfter){
   stopFinaleTimers();++epoch;cancelAnimationFrame(animationFrame);target=p;route=null;
   hideSpeech(false,false);dots.style.visibility='hidden';pendingTalk=false;hidePipe();
   fallbackCloud.style.visibility='hidden';landingCloud.style.visibility='hidden';
-  const from=lastRendered||current||p,started=performance.now(),z=pixelSize();
-  const duration=570,exitMode=finaleMode;
+  let from=lastRendered||current||p;
+  if(!visibleFrame(from)||Math.hypot(from.x-p.x,from.y-p.y)>180)from=p;
+  if(modeAfter==='done'){
+   // A small sideways leap to the neighbouring real wave, rather than
+   // dropping straight down from the dancing pose.
+   const nearby=(finaleMap?.points||[]).filter(q=>q.key!==p.key&&visibleFrame(q)&&Math.abs(q.x-p.x)<=96&&Math.abs(q.y-p.y)<=40&&landingClear(q,importantRects()));
+   nearby.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
+   if(nearby.length)p=nearby[0]
+  }
+  const started=performance.now(),z=pixelSize(),duration=920,exitMode=finaleMode;
+  const facing=p.x>=from.x?1:-1,travel=Math.abs(p.x-from.x);
   function descend(now){
    if(finaleMode!==exitMode)return;
    const t=reduced.matches?1:Math.min(1,(now-started)/duration);
-   if(t<.48){
-    const u=t/.48;
-    show({...p,x:from.x+(p.x-from.x)*u,y:from.y+(p.y-from.y)*u-Math.sin(Math.PI*u)*27},{jump:true,portal:true,facing:p.x>=from.x?1:-1});
+   if(t<.13){
+    show(from,{squash:.11*Math.sin(Math.PI*t/.13),portal:true,facing})
    }else{
-    const u=(t-.48)/.52;
-    // The feet cross the real top edge, then the border progressively
-    // covers the whole sprite from the bottom up.
-    show({...p,y:p.y+z.h*u},{jump:true,borderY:p.y,portal:true});
+    const u=(t-.13)/.87;
+    const x=from.x+(p.x-from.x)*u+(travel<10?facing*18*Math.sin(Math.PI*u):0);
+    const y=from.y+(p.y+z.h+8-from.y)*u*u-4*42*u*(1-u);
+    // Only clip once descending through the real boundary, never during
+    // takeoff. The full character disappears from feet to hat.
+    const crossing=u>.48&&y>=p.y-10*z.scale;
+    show({...p,x,y},{jump:true,portal:true,facing,tilt:facing*.08*Math.sin(Math.PI*u),borderY:crossing?p.y:undefined})
    }
    if(t<1)finaleAnim=requestAnimationFrame(descend);
    else{hideAll();finaleMode=modeAfter;finaleAnim=0;if(modeAfter==='gap')scheduleChoose()}
@@ -902,7 +942,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    return false;
   }
   // Never cancel a visible exit mid-jump when another scroll frame arrives.
-  if(finaleMode==='exit'||finaleMode==='music-exit')return true;
+  if(['exit','music-exit','farewell'].includes(finaleMode))return true;
   const blocks=importantRects(),points=finaleMap.points.filter(p=>visibleFrame(p)&&landingClear(p,blocks));
   if(finaleMode==='done'){
    if(travelDirection<0&&points.length)finaleMode='gap';else return true;
@@ -922,13 +962,13 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    else if(!target&&current){
     // At the end of the music border, finish with the same actual jump.
     const q=screenOf(chosen);
-    if(finaleBeat>=6&&scrolling&&travelDirection>0&&(q.y<limits().y1+48||document.documentElement.scrollHeight-sy-v.h<105)){finaleMode='music-exit';jumpBehindBorder(chosen,'done');return true}
+    if(finaleBeat>=6&&scrolling&&travelDirection>0&&(q.y<limits().y1+105||document.documentElement.scrollHeight-sy-v.h<105)){beginFarewell(chosen);return true}
     const changed=current.key!==chosen.key;current=chosen;show(chosen);if(changed){stopFinaleTimers();finaleDance(chosen)}else if(!finaleTimer)finaleDance(chosen)
    }
    return true;
   }
   if(finaleMode==='dance'&&!target&&current){
-   if(travelDirection>0){finaleMode='music-exit';jumpBehindBorder(current,'done')}
+   if(travelDirection>0){beginFarewell(current)}
    else {stopFinaleTimers();hideAll();finaleMode='gap'}
   }
   return true;
@@ -1004,7 +1044,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const blocks=[];
   for(const el of document.querySelectorAll(selector)){
    if(el.closest('.lv-arcade-game,.lv-mini-viewport')||el.hidden||el.matches('img[aria-hidden=true],img[alt=""]')||el.matches(skyScenery)&&Number(getComputedStyle(el).opacity)<.06)continue;
-   const r=el.getBoundingClientRect();if(r.width<10||r.height<10||getComputedStyle(el).visibility==='hidden')continue;
+   const r=obstructionRect(el);if(r.width<10||r.height<10||getComputedStyle(el).visibility==='hidden')continue;
    const pad=el.matches(skyScenery)?15:0;let l=r.left-pad,rr=r.right+pad;
    // The header portrait includes transparent side gutters. Preserve the
    // actual photo while allowing the character onto the hill's clear edges.
