@@ -378,7 +378,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function clampScreen(p){const L=limits();return{x:clamp(p.x,L.x1,L.x2),y:clamp(p.y,L.y1,L.y2)}}
  let lastScreen=null,settleGeneration=0,landedKey='',scrollEpoch=0,dotDelay=0;
  let phoneMap=null,phoneRects=null,phoneRevision=0,phoneLastPlan=0,phoneBuildTimer=0,phoneBounds=null;
- let finaleMode='normal',finaleMap=null,finaleTimer=0,finaleBeat=0,finaleAnim=0;
+ let finaleMode='normal',finaleMap=null,finaleTimer=0,finaleBeat=0,finaleAnim=0,musicWelcomed=false;
  const musicSection=document.getElementById('music'),musicEdge=musicSection?.nextElementSibling;
  const musicScene=musicSection&&musicEdge?{id:'music',section:musicSection,game:musicSection,stage:musicEdge,getText:()=> 'Life on repeat! Here’s a little dance before you go.'}:null;
  const visibleFrame=p=>{const q=screenOf(p),L=limits();return q.x>=L.x1&&q.x<=L.x2&&q.y>=L.y1&&q.y<=L.y2};
@@ -640,9 +640,10 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    const x=side>0?body.right+9:body.left-w-9;
    choices.push({x:cx(x),y:cy(head.y-h*.5+h*offset)})
   }
+  const edgeFarewell=finaleMode==='farewell'&&current.id==='portfolio';
   for(const offset of [0,-w*.25,w*.25]){
    choices.push({x:cx(head.x-w*.5+offset),y:cy(body.top-h-8)});
-   choices.push({x:cx(head.x-w*.5+offset),y:cy(body.bottom+10)})
+   for(const gap of (edgeFarewell?[10,24,38]:[10]))choices.push({x:cx(head.x-w*.5+offset),y:cy(body.bottom+gap)})
   }
   function separation(a){
    return Math.hypot(clamp(head.x,a.x,a.x+w)-head.x,clamp(head.y,a.y,a.y+h)-head.y)
@@ -651,7 +652,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    const b={left:a.x,right:a.x+w,top:a.y,bottom:a.y+h};
    const near=separation(a),cover=blocks.reduce((sum,r)=>sum+overlap(b,r),0),self=overlap(b,body),overPortrait=portraitRects().some(r=>overlap(b,r)>1&&!(current.kind==='sky-cloud'&&r.sky));
    return{...a,near,cover,self,overPortrait,score:cover*14+self*250+near*5}
-  }).filter(a=>a.near<=54&&a.self<10&&!a.overPortrait).sort((a,b)=>a.score-b.score);
+  }).filter(a=>a.near<=(edgeFarewell?102:54)&&a.self<10&&!a.overPortrait).sort((a,b)=>a.score-b.score);
   // Prefer no obstruction. Even on very crowded screens, proximity
   // outranks a detached bubble in a completely unrelated blank area.
   const best=ranked[0];if(!best)return false;
@@ -665,7 +666,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function say(force=false,override='',tone='angry'){
   if(!current||target||scrolling||actor.style.visibility==='hidden')return;const scene=speechScene();if(!scene)return;
   const key=scene.id;if(!force&&lastTalkKey===key){placeDots();return}
-  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=tone==='farewell'?'':(override||pendingAnger);pendingAnger='';const text=override||angry||(count?lines[(count-1)%lines.length]:(miniIntros[key]||'Explore the Lukeverse!'));if(!override&&!angry)talkVisits.set(key,count+1);currentLine=text;
+  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=tone==='angry'?(override||pendingAnger):'';pendingAnger='';const text=override||angry||(count?lines[(count-1)%lines.length]:(miniIntros[key]||'Explore the Lukeverse!'));if(!override&&!angry)talkVisits.set(key,count+1);currentLine=text;
   applyTheme(speech,scene);dots.style.visibility='hidden';dots.classList.remove('is-ready');
   const homeChat=mobile()&&current.kind==='sky-cloud';
   const compact=true;
@@ -850,21 +851,29 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }catch{}}
   if(!points.length)points=[{x:er.left+sx+er.width*.75,y:er.top+sy+er.height*.50,key:'finale',kind:'curve',id:'music',scene:musicScene}];
   const sr=sc.section.getBoundingClientRect(),exitX=clamp((lastScreen?.x||innerWidth*.73)-sr.left,45,sr.width-45),pp=sc.curvePoint(exitX);
-  const exit=pp?{...pointInScene(sc,pp),kind:'curve',key:'portfolio-exit',scene:sc,id:'portfolio'}:{x:sr.left+sx+sr.width*.70,y:pr.top+sy+pr.height*.4,kind:'curve',id:'portfolio',scene:sc,key:'portfolio-exit'};
-  finaleMap={exit,exitY:pr.top+sy,musicY:er.top+sy,points};
+  const exit=pp?{...pointInScene(sc,pp),kind:'curve',key:'portfolio-exit',scene:sc,id:'portfolio',localX:pp.x}:{x:sr.left+sx+sr.width*.70,y:pr.top+sy+pr.height*.4,kind:'curve',id:'portfolio',scene:sc,key:'portfolio-exit'};
+  const exits=[exit];
+  for(const f of [.067,.12,.25,.4,.55,.7,.84,.933]){
+   const pp=sc.curvePoint(sr.width*f);
+   if(pp)exits.push({...pointInScene(sc,pp),kind:'curve',key:'portfolio-exit:'+f,scene:sc,id:'portfolio',localX:pp.x});
+  }
+  finaleMap={exit,exits,exitY:pr.top+sy,musicY:er.top+sy,points};
  }
  function stopFinaleTimers(){clearTimeout(finaleTimer);cancelAnimationFrame(finaleAnim);finaleTimer=0;finaleAnim=0}
  function finaleDance(point){
   if(finaleMode!=='dance')return;
-  if((finaleBeat>=26&&!scrolling)||(finaleBeat>=6&&travelDirection>0&&(document.documentElement.scrollHeight-vY()-vp().h<105||screenOf(point).y<limits().y1+105))){beginFarewell(point);return}
+  if(finaleBeat>=6&&travelDirection>0&&(document.documentElement.scrollHeight-vY()-vp().h<105||screenOf(point).y<limits().y1+45)){finaleMode='music-exit';jumpBehindBorder(point,'done');return}
   const phase=finaleBeat++%8,step=phase%2,sway=[-7,-3,3,7,4,0,-5,-8][phase];
-  if(!speechOpen&&!scrolling&&!reduced.matches){show({...point,x:point.x+sway},{step,tilt:phase<4?-.08:.08,squash:phase%2?.025:0})}
+  if(!scrolling&&!reduced.matches){show({...point,x:point.x+(speechOpen?0:sway)},{step,tilt:phase<4?-.08:.08,squash:phase%2?.025:0})}
   else show(point);
-  if(!scrolling&&!speechOpen){if(pendingTalk){pendingTalk=false;say(true)}else placeDots()}
+  if(!scrolling&&!speechOpen&&actor.style.visibility==='visible'){
+   if(!musicWelcomed){show(point,{step});say(true,'I’m back to slay, baby!','friendly');musicWelcomed=speechOpen}
+   else if(pendingTalk){pendingTalk=false;say(true)}else placeDots()
+  }
   finaleTimer=setTimeout(()=>finaleDance(point),155)
  }
  function finaleEntrance(point){
-  stopFinaleTimers();hideAll();finaleMode='dance';finaleBeat=0;current=point;landedKey=point.key;actor.dataset.scene='music';actor.dataset.platform='curve';target=point;hidePipe();
+  stopFinaleTimers();hideAll();finaleMode='dance';finaleBeat=0;musicWelcomed=false;current=point;landedKey=point.key;actor.dataset.scene='music';actor.dataset.platform='curve';target=point;hidePipe();
   const started=performance.now();
   function rise(now){
    if(finaleMode!=='dance')return;
@@ -876,33 +885,56 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   finaleAnim=requestAnimationFrame(rise);
  }
+ function refreshPortfolioPoint(point){
+  if(point?.id!=='portfolio'||point.localX==null||!point.scene)return point;
+  const p=point.scene.curvePoint(point.localX);
+  return p?{...point,...pointInScene(point.scene,p),localX:p.x}:point
+ }
  function beginFarewell(point){
   if(finaleMode==='farewell')return;
-  stopFinaleTimers();finaleMode='farewell';target=null;current=point;
-  hideSpeech(false,false);dots.style.visibility='hidden';let shownAt=0;
+  stopFinaleTimers();++epoch;cancelAnimationFrame(animationFrame);route=null;finaleMode='farewell';target=null;
+  hideSpeech(false,false);dots.style.visibility='hidden';pendingTalk=false;
+  fallbackCloud.style.visibility='hidden';landingCloud.style.visibility='hidden';
+  const from=lastRendered||current||point;let shownAt=0;
   function waitForGoodbye(){
    if(finaleMode!=='farewell')return;
+   const actual=refreshPortfolioPoint(point);
+   if(Math.hypot(actual.x-point.x,actual.y-point.y)>5)shownAt=0;
+   point=actual;
    if(!visibleFrame(point)){
-    const nearby=finaleMap?.points?.find(p=>visibleFrame(p)&&landingClear(p,importantRects()));
-    if(nearby){point=nearby;current=point;shownAt=0}
-    else{finaleMode='music-exit';jumpBehindBorder(point,'done');return}
+    // If the visitor scrolls away, finish at the actual portfolio border.
+    finaleMode='exit';jumpBehindBorder(point,'gap');return
    }
    current=point;show(point);
-   if(scrolling){shownAt=0;finaleTimer=setTimeout(waitForGoodbye,150);return}
+   if(scrolling){shownAt=0;finaleTimer=setTimeout(waitForGoodbye,120);return}
+   if(speechOpen)placeSpeech();
    if(!shownAt){
-    say(true,'See y’all later!','farewell');shownAt=performance.now();
+    say(true,'See y’all later!','friendly');shownAt=performance.now()
    }
    if(performance.now()-shownAt>=5500){
-    finaleMode='music-exit';jumpBehindBorder(point,'done');return
+    finaleMode='exit';jumpBehindBorder(point,'gap');return
    }
    finaleTimer=setTimeout(waitForGoodbye,140)
   }
-  waitForGoodbye()
+  // Approach the real portfolio edge with a short hop, then stop to speak.
+  // A fast scroll can outrun the approach; in that case use the safe edge.
+  const distance=Math.hypot(from.x-point.x,from.y-point.y);
+  if(!reduced.matches&&visibleFrame(from)&&distance>12&&distance<=180&&routeClear(from,point,importantRects())){
+   target=point;const start=performance.now();const facing=point.x>=from.x?1:-1;
+   function approach(now){
+    if(finaleMode!=='farewell')return;
+    const u=Math.min(1,(now-start)/430);
+    show({...point,x:from.x+(point.x-from.x)*u,y:from.y+(point.y-from.y)*u-30*Math.sin(Math.PI*u)},{jump:true,airborne:true,facing});
+    if(u<1)finaleAnim=requestAnimationFrame(approach);else{target=null;waitForGoodbye()}
+   }
+   finaleAnim=requestAnimationFrame(approach)
+  }else waitForGoodbye()
  }
  function jumpBehindBorder(p,modeAfter){
   stopFinaleTimers();++epoch;cancelAnimationFrame(animationFrame);target=p;route=null;
   hideSpeech(false,false);dots.style.visibility='hidden';pendingTalk=false;hidePipe();
   fallbackCloud.style.visibility='hidden';landingCloud.style.visibility='hidden';
+  p=refreshPortfolioPoint(p);
   let from=lastRendered||current||p;
   if(!visibleFrame(from)||Math.hypot(from.x-p.x,from.y-p.y)>180)from=p;
   if(modeAfter==='done'){
@@ -921,6 +953,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
     show(from,{squash:.11*Math.sin(Math.PI*t/.13),portal:true,facing})
    }else{
     const u=(t-.13)/.87;
+    p=refreshPortfolioPoint(p);
     const x=from.x+(p.x-from.x)*u+(travel<10?facing*18*Math.sin(Math.PI*u):0);
     const y=from.y+(p.y+z.h+8-from.y)*u*u-4*42*u*(1-u);
     // Only clip once descending through the real boundary, never during
@@ -948,11 +981,12 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(travelDirection<0&&points.length)finaleMode='gap';else return true;
   }
   if(finaleMode==='normal'){
-   const p=finaleMap.exit;
-   // Enter the exit as soon as the bottom border comes into view.
-   if(visibleFrame(p)){
-    finaleMode='exit';jumpBehindBorder(p,'gap');return true;
-   }
+   const options=(finaleMap.exits||[finaleMap.exit]).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
+   const origin=lastRendered||finaleMap.exit;
+   options.sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
+   const p=options[0]||finaleMap.exit;
+   // A real landing on the bottom border, a goodbye, then the visible dive.
+   if(options.length){beginFarewell(p);return true}
    if(screenOf(p).y<limits().y1){hideAll();finaleMode='gap'}
    else return false;
   }
@@ -962,13 +996,13 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    else if(!target&&current){
     // At the end of the music border, finish with the same actual jump.
     const q=screenOf(chosen);
-    if(finaleBeat>=6&&scrolling&&travelDirection>0&&(q.y<limits().y1+105||document.documentElement.scrollHeight-sy-v.h<105)){beginFarewell(chosen);return true}
+    if(finaleBeat>=6&&scrolling&&travelDirection>0&&(q.y<limits().y1+48||document.documentElement.scrollHeight-sy-v.h<105)){finaleMode='music-exit';jumpBehindBorder(chosen,'done');return true}
     const changed=current.key!==chosen.key;current=chosen;show(chosen);if(changed){stopFinaleTimers();finaleDance(chosen)}else if(!finaleTimer)finaleDance(chosen)
    }
    return true;
   }
   if(finaleMode==='dance'&&!target&&current){
-   if(travelDirection>0){beginFarewell(current)}
+   if(travelDirection>0){finaleMode='music-exit';jumpBehindBorder(current,'done')}
    else {stopFinaleTimers();hideAll();finaleMode='gap'}
   }
   return true;
