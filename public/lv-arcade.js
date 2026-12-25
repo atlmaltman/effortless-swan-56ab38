@@ -361,7 +361,8 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  const dots=make('button','lv-mini-dots','•••');dots.type='button';dots.setAttribute('aria-label','Tap to talk to Mini Luke');host.append(dots);
  let tapTimes=[],angerLevel=0,angerTimer=0,pendingAnger='',scrollStopTimer=0,readingTimer=0,typeTimer=0,hideTimer=0,scrolling=false,speechEpoch=0,speechReady=false,speechOpen=false,lastTalkKey='',fallbackPoint=null,fallbackSerial=0,pendingTalk=false,currentLine='';
  const talkVisits=new Map();
- const quips={hero:['Yes, the cowboy hat is part of the uniform.','Welcome to my universe. I promise the gravity usually works.','I may be tiny, but the personality isn’t.'],socials:['Life is a highlight reel. The bloopers are my favorite part.','The camera eats first. Obviously.'],facebook:['The lava lamp has been promoted to co-host.','A little vintage, a little chaotic, all me.'],snapchat:['A wise man once said: never text me just “k.”','The mood ring knows too much.'],linkedin:['Big Luke has a résumé. Tiny Luke has a hat.','Multitasking is my cardio.'],portfolio:['I made this. And yes, I made myself tiny, too.','Some people collect hobbies. I collect projects.'],pets:['Elmo runs PR. Skylar approves nothing.','The pets are the bosses. I’m just on payroll.'],memories:['These postcards are my favorite places to hang out. Literally.','Elmo has better camera angles than I do.','Flip a postcard if you dare. My balance is questionable.'],blog:['A whole journal, because apparently I have stories.','The plot twist? I’m still writing it.'],music:['Look, I’ve got moves!','Tiny boots, big dance energy.','I call this the Lukeverse Shuffle.']};
+ const miniIntros={hero:'Hey, gorgeous! Welcome in.',socials:'My highlight reel, honey!',facebook:'Life updates. Tap an emoji!',snapchat:'Unfiltered me. Tap an emoji!',linkedin:'My work side, cutie.',portfolio:'My creative work, babe!',pets:'Meet my two real bosses.',memories:'My memories. Flip a postcard!',blog:'My journal has the tea.',music:'My soundtrack. Take a spin!'};
+ const quips={hero:['Well, hello, handsome.','You again? I’m blushing.','It’s giving cosmic cowboy.','Slay, sugar!','Bestie, the boots!','Not me having a universe.','Main character energy.'],socials:['The camera eats first, babe.','You’re looking cute today.','The bloopers? Iconic.'],facebook:['The lamp is my co-star.','Vintage, but make it camp.','Don’t make me blush!'],snapchat:['Not the single-letter “k”!','My mood ring knows too much.','Yeehaw, gorgeous!'],linkedin:['Booked, busy and cute.','Business, but make it fashion.','Networking, darling.'],portfolio:['She’s creative!','Ideas? Absolutely.','You have excellent taste.'],pets:['Elmo runs PR.','Skylar judges us all.','They’re the stars, honey.'],memories:['A whole vacation era!','Elmo knows his angles.','Wish you were here, babe.'],blog:['The tea is piping hot.','Plot twist: more stories.','Dear diary, it’s me.'],music:['The Lukeverse Shuffle!','Save me a dance, cutie.','It’s a moment, babe!']};
  const outfits=Object.keys(wardrobe);
  let outfit=0;try{const previous=Number(sessionStorage.getItem('lv-mini-wardrobe'));if(sessionStorage.getItem('lv-mini-wardrobe')!==null)outfit=(previous+1)%outfits.length;sessionStorage.setItem('lv-mini-wardrobe',String(outfit))}catch{}
  let current=null,target=null,anchorOverride=null,overridePoint=null,overrideScroll=0,animationFrame=0,chooseFrame=0,startedHero=false,waveTimer=0,epoch=0,lastRendered=null;
@@ -396,6 +397,13 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   list.push({...pointInScene(scene,p),key,kind:'curve',id:scene.id,scene,localX:p.x,exit});
  }
  function visibleElement(node){if(!node)return false;const r=node.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(node).visibility!=='hidden'}
+ function originalHeroCloud(){
+  const scene=sceneRegistry.get('hero'),el=scene?.section.querySelector('.lv-hero-cloud-fleet i:nth-child(2)');
+  if(!scene||!el)return null;const r=el.getBoundingClientRect(),v=vp(),L=limits();
+  if(r.width<10||r.height<10)return null;
+  const x=clamp(r.right-(mobile()?34:54),L.x1+1,L.x2-1);
+  return pointOf(x,r.top+Math.max(3,r.height*.12),{id:'hero',scene,kind:'sky-cloud',key:'original-right-cloud',cloudEl:el})
+ }
  function snapCloudPoints(scene,full){
   const sr=scene.section.getBoundingClientRect(),v=vp(),w=sr.width,step=mobile()?112:145;
   const start=full?0:Math.max(0,Math.floor((-sr.top-150)/step));
@@ -420,7 +428,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
     addCurve(points,scene,pts[2].x,id+':edge');
     continue;
    }
-   if(id==='hero'){for(const f of (mobile()?[.12,.16,.20,.24,.28,.32,.36,.40,.44,.48,.52,.56,.60,.64,.68,.72,.76,.80,.84,.88]:[.08,.18,.30,.42,.54,.66,.78,.90])){addCurve(points,scene,sr.width*f,'hero:hill:'+f);addCurve(points,scene,sr.width*f,'hero:exit:'+f,true)}addCurve(points,scene,nearX,'hero:near-edge');if(mobile()){const pad=pixelSize().w/2+11;addCurve(points,scene,pad,'hero:phone-left');addCurve(points,scene,sr.width-pad,'hero:phone-right');addCurve(points,scene,pad,'hero:phone-left-exit',true);addCurve(points,scene,sr.width-pad,'hero:phone-right-exit',true)}continue;}
+   if(id==='hero'){const perch=originalHeroCloud();if(perch)points.push(perch);for(const f of (mobile()?[.12,.16,.20,.24,.28,.32,.36,.40,.44,.48,.52,.56,.60,.64,.68,.72,.76,.80,.84,.88]:[.08,.18,.30,.42,.54,.66,.78,.90])){addCurve(points,scene,sr.width*f,'hero:hill:'+f);addCurve(points,scene,sr.width*f,'hero:exit:'+f,true)}addCurve(points,scene,nearX,'hero:near-edge');if(mobile()){const pad=pixelSize().w/2+11;addCurve(points,scene,pad,'hero:phone-left');addCurve(points,scene,sr.width-pad,'hero:phone-right');addCurve(points,scene,pad,'hero:phone-left-exit',true);addCurve(points,scene,sr.width-pad,'hero:phone-right-exit',true)}continue;}
    // The actual existing control/artwork nearest its intro is a landing
    // surface, not a duplicate game card. A wave is the next section exit.
    const choices={socials:'#heart-tap',linkedin:'.play-panel button',portfolio:'.play-panel button',pets:'.petgrid .pet',blog:'.journal-search'};
@@ -460,7 +468,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   for(const el of skyOrbs){
    if(Number(getComputedStyle(el).opacity)<.06)continue;
    const r=el.getBoundingClientRect();if(r.width<8||r.height<8||r.top>innerHeight+40||r.bottom<-40)continue;
-   value.push({left:r.left-6,right:r.right+6,top:r.top-6,bottom:r.bottom+6,portrait:true})
+   value.push({left:r.left-6,right:r.right+6,top:r.top-6,bottom:r.bottom+6,portrait:true,sky:true})
   }
   // Flipping cards and responsive layouts can move or rotate them. Include
   // each visible card's actual bounds so the sprite never lands on its ink.
@@ -635,7 +643,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   const ranked=choices.map(a=>{
    const b={left:a.x,right:a.x+w,top:a.y,bottom:a.y+h};
-   const near=separation(a),cover=blocks.reduce((sum,r)=>sum+overlap(b,r),0),self=overlap(b,body),overPortrait=portraitRects().some(r=>overlap(b,r)>1);
+   const near=separation(a),cover=blocks.reduce((sum,r)=>sum+overlap(b,r),0),self=overlap(b,body),overPortrait=portraitRects().some(r=>overlap(b,r)>1&&!(current.kind==='sky-cloud'&&r.sky));
    return{...a,near,cover,self,overPortrait,score:cover*14+self*250+near*5}
   }).filter(a=>a.near<=54&&a.self<10&&!a.overPortrait).sort((a,b)=>a.score-b.score);
   // Prefer no obstruction. Even on very crowded screens, proximity
@@ -651,16 +659,17 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function say(force=false,override=''){
   if(!current||target||scrolling||actor.style.visibility==='hidden')return;const scene=speechScene();if(!scene)return;
   const key=scene.id;if(!force&&lastTalkKey===key){placeDots();return}
-  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=override||pendingAnger;pendingAnger='';const text=angry||(count?lines[(count-1)%lines.length]:(scene.getText?.()||'Explore the Lukeverse!'));if(!angry)talkVisits.set(key,count+1);currentLine=text;
+  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=override||pendingAnger;pendingAnger='';const text=angry||(count?lines[(count-1)%lines.length]:(miniIntros[key]||'Explore the Lukeverse!'));if(!angry)talkVisits.set(key,count+1);currentLine=text;
   applyTheme(speech,scene);dots.style.visibility='hidden';dots.classList.remove('is-ready');
-  const compact=mobile()&&(isCardPlatform(current)||scene.id==='memories');
+  const homeChat=mobile()&&current.kind==='sky-cloud';
+  const compact=true;
   speech.classList.toggle('lv-mini-compact',compact);speech.classList.toggle('lv-mini-angry',!!angry);
-  speech.style.width=(mobile()?Math.min(compact?207:232,Math.max(157,vp().w-118)):Math.min(330,Math.max(170,vp().w-96)))+'px';
+  speech.style.width=(mobile()?Math.min(156,Math.max(128,vp().w-118)):Math.min(202,Math.max(156,vp().w-96)))+'px';
   speech.style.height='auto';speechText.textContent=text;speech.style.visibility='hidden';speech.classList.remove('is-leaving');speech.classList.add('is-open');
-  let height=Math.ceil(speech.offsetHeight);if(compact)height=Math.min(height,74);speech.style.height=height+'px';
+  let height=Math.ceil(speech.offsetHeight);if(compact)height=Math.min(height,mobile()?62:76);speech.style.height=height+'px';
   delete speech.dataset.anchorX;delete speech.dataset.anchorY;
-  if(!placeSpeech()&&mobile()&&!compact){
-   speech.classList.add('lv-mini-compact');speech.style.width=Math.min(193,vp().w-100)+'px';speech.style.height='auto';height=Math.ceil(speech.offsetHeight);speech.style.height=Math.min(height,74)+'px';
+  if(!placeSpeech()&&mobile()){
+   speech.classList.add('lv-mini-compact');speech.style.width=Math.min(135,vp().w-100)+'px';speech.style.height='auto';height=Math.ceil(speech.offsetHeight);speech.style.height=Math.min(height,62)+'px';
    if(!placeSpeech()){speech.classList.remove('is-open');placeDots();return}
   }else if(!speech.dataset.anchorX){speech.classList.remove('is-open');placeDots();return}
   speechText.textContent='';speechOpen=true;speechReady=false;speech.style.visibility='visible';
@@ -678,12 +687,14 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  }
  dots.addEventListener('click',e=>{e.stopPropagation();requestTalk()});
  function pokeActor(){
-  const now=performance.now();tapTimes=tapTimes.filter(t=>now-t<4200);tapTimes.push(now);
-  if(tapTimes.length<4){requestTalk();return}
-  angerLevel=Math.min(3,1+Math.floor((tapTimes.length-4)/2));
-  const lines=['Okay, okay! I can feel those pokes!','EXCUSE ME! These are designer pixel boots.','QUIT POKING MY PIXELS! I’m telling Skylar.'];
+  const now=performance.now();tapTimes=tapTimes.filter(t=>now-t<6000);tapTimes.push(now);
+  if(tapTimes.length<4&&!angerLevel){requestTalk();return}
+  const previousLevel=angerLevel;
+  angerLevel=Math.max(angerLevel,tapTimes.length>=10?3:tapTimes.length>=7?2:1);
+  const lines=['Easy, handsome! I’m ticklish.','EXCUSE ME, these are designer pixel boots.','QUIT POKING MY PIXELS! I’m telling Skylar.'];
   const line=lines[angerLevel-1];actor.dataset.agitated=String(angerLevel);clearTimeout(angerTimer);
-  angerTimer=setTimeout(()=>{angerLevel=0;tapTimes=[];delete actor.dataset.agitated;if(current&&!target&&!scrolling)show(current)},3900);
+  angerTimer=setTimeout(()=>{angerLevel=0;tapTimes=[];pendingAnger='';delete actor.dataset.agitated;if(current&&!target&&!scrolling)show(current)},5000);
+  if(previousLevel===angerLevel)return;
   if(scrolling||target){pendingTalk=true;pendingAnger=line;return}
   hideSpeech(false,false);if(current){show(current);say(true,line)}
  }
@@ -692,7 +703,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  let renderSize='',renderPose='',renderMask='',actorFacing=1;
  const spriteFrame=document.createElement('canvas');spriteFrame.width=64;spriteFrame.height=72;const frameCtx=spriteFrame.getContext('2d');frameCtx.imageSmoothingEnabled=false;
  function show(point,opts={}){
-  if(!point)return;const z=pixelSize(),q=opts.portal||opts.airborne?screenOf(point):clampScreen(screenOf(point));
+  if(!point)return;if(point.kind==='sky-cloud'&&!opts.airborne&&!opts.portal)point=originalHeroCloud()||point;const z=pixelSize(),q=opts.portal||opts.airborne?screenOf(point):clampScreen(screenOf(point));
   const size=z.w+'x'+z.h;if(renderSize!==size){renderSize=size;actor.style.setProperty('width',z.w+'px','important');actor.style.setProperty('height',z.h+'px','important');actor.style.left='0px';actor.style.top='0px'}
   actor.style.transform='translate3d('+(docX(q.x)-z.w/2).toFixed(2)+'px,'+(docY(q.y)+10*z.scale-z.h).toFixed(2)+'px,0)';
   const clip=opts.borderY!=null?'inset(0 0 '+clamp((point.y+10*z.scale-opts.borderY)/z.h*100,0,100).toFixed(2)+'% 0)':opts.clip?'inset(0 0 '+opts.clip+'% 0)':'none';if(actor.style.clipPath!==clip)actor.style.clipPath=clip;
@@ -739,6 +750,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function hideAll(){++epoch;cancelAnimationFrame(animationFrame);target=null;route=null;current=null;pendingTalk=false;actor.style.visibility='hidden';tapActor.style.visibility='hidden';fallbackCloud.style.visibility='hidden';landingCloud.style.visibility='hidden';hidePipe();hideSpeech(false,false);dots.style.visibility='hidden'}
  function arrived(p){
   // No lettering or arbitrary curve may become Snapchat's landing surface.
+  if(p.kind==='sky-cloud')p=originalHeroCloud()||p;
   if(inSnapSection(p)&&!needsCloud(p)){p={...p,kind:'cloud',id:'snapchat',scene:sceneRegistry.get('snapchat')}}
   if(needsCloud(p)&&visibleFrame(p)&&!landingClear(p,importantRects())){const dock=safeCloud(screenOf(p));if(landingClear(dock,importantRects()))p=dock}
   target=null;current=p;landedKey=p.key;actor.dataset.motion='landed';landingCloud.style.visibility='hidden';actor.dataset.platform=p.kind;actor.dataset.scene=p.id;show(p);showFallback(p);hidePipe();if(!scrolling){if(pendingTalk&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else placeDots()}
@@ -1037,6 +1049,14 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const v=vp(),L=limits(),scene=currentScene(),blocks=importantRects(),origin=lastScreen||{x:v.w*.78,y:v.h*.64};
   // At the very top, start in the quiet side of the sky, well above
   // the portrait instead of trying to find a mid-portrait fallback.
+  if(scene?.id==='hero'&&vY()<45&&!scrolling){
+   const home=originalHeroCloud();
+   if(home&&visibleFrame(home)&&landingClear(home,blocks)){
+    if(!current){firstEntrance(home);return}
+    if(current.key!=='original-right-cloud'||actor.style.visibility==='hidden'){arrived(home);return}
+    current=home;show(home);if(!speechOpen)placeDots();return
+   }
+  }
   if(!current&&scene?.id==='hero'&&vY()<45){
    const sky=[];
    for(const y of [110,135,165,205,245,290,340])for(const f of [.89,.11,.77,.23]){
@@ -1210,6 +1230,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  setTimeout(phoneRefresh,1400);setTimeout(phoneRefresh,2400);
  setInterval(()=>{
   if(!current||target||scrolling||!['hero','snapchat'].includes(current.id)||musicOnly()||document.visibilityState==='hidden')return;
+  if(current.kind==='sky-cloud'){const home=originalHeroCloud();if(home&&visibleFrame(home)&&landingClear(home,importantRects())){current=home;show(home);if(speechOpen)placeSpeech();else placeDots();return}}
   const q=screenOf(current),body=characterBox(q.x,q.y),portraits=portraitRects();
   const cloud={left:q.x-32,right:q.x+32,top:q.y-7,bottom:q.y+23};
   const blocked=actor.style.visibility==='hidden'||portraits.some(r=>overlap(body,r)>1||(needsCloud(current)&&overlap(cloud,r)>1))||(inSnapSection(current)&&(!needsCloud(current)||fallbackCloud.style.visibility!=='visible'));

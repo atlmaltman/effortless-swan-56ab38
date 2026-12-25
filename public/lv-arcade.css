@@ -269,3 +269,11 @@ html .lv-mini-viewport .lv-one-mini[data-agitated]{animation:lv-mini-pixel-stomp
 /* The character hops down the gutter BETWEEN the postcards. Reserve the
    minimum clear vertical pocket for the sprite and its cloud. */
 @media(max-width:640px){html #socials #lv-postcards{row-gap:110px!important}}
+
+/* The original right sky cloud is a real landing platform in the header.
+   On a phone, lift just this cloud into the quiet sky near Howdy, not over
+   the portrait. Other scenery and cloud animations remain untouched. */
+@media(max-width:640px){
+ html .hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(2){top:104px!important;right:-1%!important;animation:none!important;transform:none!important}
+ html[data-lv-night="false"] .hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(2){top:27%!important}
+}
