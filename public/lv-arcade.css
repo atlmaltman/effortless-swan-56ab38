@@ -277,3 +277,35 @@ html .lv-mini-viewport .lv-one-mini[data-agitated]{animation:lv-mini-pixel-stomp
  html .hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(2){top:104px!important;right:-1%!important;animation:none!important;transform:none!important}
  html[data-lv-night="false"] .hero.lv-hero-clouds .lv-hero-cloud-fleet i:nth-child(2){top:27%!important}
 }
+
+/* Editorial alignment: keep titles in their own reading lanes. Layout is
+   independent of the guide; photos, section art, facts and handwriting stay. */
+html .chapter .copy>h2{
+ text-wrap:balance;overflow-wrap:normal;word-break:normal;
+ margin-block:clamp(12px,1.8vw,22px) clamp(12px,1.5vw,20px);
+}
+html .chapter .copy>.eyebrow{max-inline-size:100%;white-space:normal;overflow-wrap:normal;text-wrap:balance}
+html :is(#pets>h2,#journal-title,#lv-music-title,.footer>h2){
+ text-wrap:balance;overflow-wrap:normal;word-break:normal;
+}
+html #socials #memories .lv-memories-head{justify-items:center;text-align:center}
+html #memories #memories-title{
+ max-inline-size:min(100%,20ch);margin-inline:auto;text-align:center;
+ text-wrap:balance;line-height:1.07;overflow-wrap:normal;word-break:normal;
+}
+@media(min-width:761px) and (min-height:601px){
+ html .chapter:not(#socials) .copy>h2{font-size:clamp(56px,6.4vw,96px)}
+ html #facebook.lv-has-lava-lamp .copy>h2{font-size:clamp(52px,5.7vw,88px)}
+}
+@media(max-width:760px) and (orientation:portrait){
+ html .chapter .copy>h2{font-size:clamp(42px,12vw,68px);line-height:1.01;margin-block:12px 15px}
+ html #socials.chapter>.inner>.copy>h2{font-size:clamp(40px,11.9vw,64px);margin-block:13px 10px;overflow-wrap:normal}
+ html #facebook.lv-has-lava-lamp .copy>h2{font-size:clamp(31px,9.6vw,49px);line-height:1.04;margin-block:12px}
+ html #socials #memories .lv-memories-head{justify-items:center;gap:5px}
+ html #memories #memories-title{
+  max-inline-size:min(69%,224px);font-size:clamp(26px,8.1vw,38px);
+  line-height:1.07;letter-spacing:-.035em;
+ }
+ html #pets>h2,html #lv-music-title,html .footer>h2{font-size:clamp(36px,10.9vw,62px);max-inline-size:100%;margin-inline:auto;line-height:1.05;text-align:center}
+ html #journal-title{max-inline-size:100%;font-size:clamp(32px,8.8vw,48px);line-height:1.06}
+}
