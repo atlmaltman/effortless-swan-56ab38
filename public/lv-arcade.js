@@ -367,28 +367,31 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  let outfit=0;try{const previous=Number(sessionStorage.getItem('lv-mini-wardrobe'));if(sessionStorage.getItem('lv-mini-wardrobe')!==null)outfit=(previous+1)%outfits.length;sessionStorage.setItem('lv-mini-wardrobe',String(outfit))}catch{}
  let current=null,target=null,anchorOverride=null,overridePoint=null,overrideScroll=0,animationFrame=0,chooseFrame=0,startedHero=false,waveTimer=0,epoch=0,lastRendered=null;
  const vY=()=>window.scrollY||document.documentElement.scrollTop||0;
- const vp=()=>{const v=window.visualViewport;return{left:v?.offsetLeft||0,top:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight}};
+ let viewportSample=null,viewportAt=-Infinity;
+ const vp=()=>{const now=performance.now();if(viewportSample&&now-viewportAt<12)return viewportSample;const v=window.visualViewport;viewportAt=now;return viewportSample={left:v?.offsetLeft||0,top:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight}};
+ const invalidateViewport=()=>{viewportSample=null;viewportAt=-Infinity};
+ addEventListener('resize',invalidateViewport,{passive:true});window.visualViewport?.addEventListener('resize',invalidateViewport,{passive:true});window.visualViewport?.addEventListener('scroll',invalidateViewport,{passive:true});
  const mobile=()=>vp().w<640;
- const pixelSize=()=>mobile()||vp().h<=500?{w:76,h:86,scale:76/128}:{w:128,h:144,scale:1};
- const limits=()=>{const v=vp(),z=pixelSize();return{x1:v.left+(mobile()?23:z.w/2+9),x2:v.left+v.w-(mobile()?23:z.w/2+9),y1:v.top+z.h+12,y2:v.top+v.h-(mobile()?55:44)}};
+ const pixelSize=(point=current)=>point?.compact?{w:56,h:63,scale:56/128}:mobile()||vp().h<=650?{w:76,h:86,scale:76/128}:{w:128,h:144,scale:1};
+ const limits=(point=current)=>{const v=vp(),z=pixelSize(point),side=z.w>76?49:mobile()?23:36;return{x1:v.left+side,x2:v.left+v.w-side,y1:v.top+z.h+12,y2:v.top+v.h-(mobile()?55:44)}};
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const screenOf=p=>({x:p.x-window.scrollX,y:p.y-vY()});
  const docX=x=>x+window.scrollX,docY=y=>y+vY();
  const pointOf=(x,y,meta={})=>({...meta,x:x+window.scrollX,y:y+vY()});
- function clampScreen(p){const L=limits();return{x:clamp(p.x,L.x1,L.x2),y:clamp(p.y,L.y1,L.y2)}}
+ function clampScreen(p,point=current){const L=limits(point);return{x:clamp(p.x,L.x1,L.x2),y:clamp(p.y,L.y1,L.y2)}}
  let lastScreen=null,settleGeneration=0,landedKey='',scrollEpoch=0,dotDelay=0;
  let phoneMap=null,phoneRects=null,phoneRevision=0,phoneLastPlan=0,phoneBuildTimer=0,phoneBounds=null;
  let finaleMode='normal',finaleMap=null,finaleTimer=0,finaleBeat=0,finaleAnim=0,musicWelcomed=false;
  const musicSection=document.getElementById('music'),musicEdge=musicSection?.nextElementSibling;
  const musicScene=musicSection&&musicEdge?{id:'music',section:musicSection,game:musicSection,stage:musicEdge,getText:()=> 'Life on repeat! Here’s a little dance before you go.'}:null;
- const visibleFrame=p=>{const q=screenOf(p),L=limits();return q.x>=L.x1&&q.x<=L.x2&&q.y>=L.y1&&q.y<=L.y2};
+ const visibleFrame=p=>{const q=screenOf(p),L=limits(p);return q.x>=L.x1&&q.x<=L.x2&&q.y>=L.y1&&q.y<=L.y2};
  function currentScene(){
   const v=vp();const y=v.top+v.h*.58;
-  if(mobile()&&phoneBounds){const dy=vY()+y;const matches=phoneBounds.filter(b=>b.top<=dy&&b.bottom>dy);return matches.find(b=>b.scene.id==='memories')?.scene||matches.at(-1)?.scene||phoneBounds.find(b=>b.top<=vY()+v.h&&b.bottom>vY())?.scene||sceneRegistry.get('hero')}
+  if(phoneBounds){const dy=vY()+y;const matches=phoneBounds.filter(b=>b.top<=dy&&b.bottom>dy);return matches.find(b=>b.scene.id==='memories')?.scene||matches.at(-1)?.scene||phoneBounds.find(b=>b.top<=vY()+v.h&&b.bottom>vY())?.scene||sceneRegistry.get('hero')}
   const list=[...sceneRegistry.values()].filter(sc=>{const r=sc.section.getBoundingClientRect();return r.top<=y&&r.bottom>y});
   return list.find(sc=>sc.id==='memories')||list[list.length-1]||[...sceneRegistry.values()].find(sc=>{const r=sc.section.getBoundingClientRect();return r.top<v.top+v.h&&r.bottom>v.top})||sceneRegistry.get('hero');
  }
- function musicOnly(){if(['dance','farewell'].includes(finaleMode))return false;if(mobile()&&phoneMap?.musicY!=null)return phoneMap.musicY-vY()<=vp().top+18;const e=document.getElementById('music');if(!e)return false;return e.getBoundingClientRect().top<=vp().top+18}
+ function musicOnly(){if(['dance','farewell'].includes(finaleMode))return false;if(phoneMap?.musicY!=null)return phoneMap.musicY-vY()<=vp().top+18;const e=document.getElementById('music');if(!e)return false;return e.getBoundingClientRect().top<=vp().top+18}
 
  function docPoint(r,x=.5,y=0){return{x:r.left+window.scrollX+r.width*x,y:r.top+vY()+r.height*y}}
  function pointInScene(scene,p){const r=scene.section.getBoundingClientRect();return{x:p.x+r.left+window.scrollX,y:p.y+r.top+vY()}}
@@ -445,6 +448,21 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const grid=document.getElementById('lv-postcards');
   const gr=grid?.getBoundingClientRect();if(gr&&(full||(gr.top<v.top+v.h+120&&gr.bottom>v.top-120)))[...grid.querySelectorAll('.lv-real-postcard')].forEach((card,i)=>{const r=card.getBoundingClientRect();if(r.width>8&&r.height>8&&(full||(r.top<v.top+v.h+120&&r.bottom>v.top-120))){const p=docPoint(r,mobile()?.90:.78,0);
    points.push({...p,y:p.y-(mobile()?30:40),key:'postcard-side:'+i,kind:'card-cloud',id:'memories',scene:sceneRegistry.get('memories'),card,n:i});}});
+  // On wide layouts two postcards often fill an entire row. The empty
+  // outer gutters form a real, continuous series of landing clouds so a
+  // landscape user doesn't lose the character between rows.
+  if(gr&&!mobile()){
+   const scene=sceneRegistry.get('memories'),cards=[...grid.querySelectorAll('.lv-real-postcard')].map(el=>el.getBoundingClientRect()).filter(r=>r.width>8);
+   if(cards.length){
+    const left=Math.min(...cards.map(r=>r.left)),right=Math.max(...cards.map(r=>r.right)),v=vp();
+    const lanes=[{x:(v.left+left)/2,gap:left-v.left},{x:(right+v.left+v.w)/2,gap:v.left+v.w-right}];
+    for(const lane of lanes){
+     if(lane.gap<43)continue;const compact=lane.gap<(pixelSize(null).w>76?98:76);
+     const start=full?gr.top+70:Math.max(gr.top+70,v.top-120),end=full?gr.bottom:Math.min(gr.bottom,v.top+v.h+140);
+     for(let yy=start;yy<=end;yy+=compact?86:110)points.push(pointOf(lane.x,yy,{key:'postcard-gutter:'+Math.round(lane.x)+':'+Math.round(yy+vY()),id:'memories',scene,kind:'cloud',compact}));
+    }
+   }
+  }
   return points;
  }
  let blockCache=null,phoneBlockFrame=null,postcardHold=null,postcardFlipSettling=false,postcardFlipTimer=0;
@@ -456,27 +474,31 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  const guardPortraits=[...document.querySelectorAll('.hero .visual .portrait,.chapter .visual .portrait')];
  const skyOrbs=[...document.querySelectorAll('.hero .lv-orb,.hero .lv-system')];
  const heroVisual=document.querySelector('.hero .visual');
- let portraitFrame=null;
+ let portraitFrame=null,obstacleFrame=null,liveRectMap=null;
  function portraitRects(){
   const sy=vY(),sx=window.scrollX,now=performance.now();
   if(portraitFrame&&portraitFrame.sy===sy&&portraitFrame.sx===sx&&now-portraitFrame.at<24)return portraitFrame.value;
   const value=[];
+  const around=el=>{const b=liveRectMap?.get(el);return !b||b.bottom>sy-220&&b.top<sy+innerHeight+220};
   for(const el of guardPortraits){
+   if(!around(el))continue;
    const r=el.getBoundingClientRect();if(r.width<8||r.height<8||r.top>innerHeight+40||r.bottom<-40)continue;
    value.push({left:r.left-5,right:r.right+5,top:r.top-5,bottom:r.bottom+5,portrait:true})
   }
   for(const el of skyOrbs){
+   if(!around(el))continue;
    if(Number(getComputedStyle(el).opacity)<.06)continue;
    const r=el.getBoundingClientRect();if(r.width<8||r.height<8||r.top>innerHeight+40||r.bottom<-40)continue;
    value.push({left:r.left-6,right:r.right+6,top:r.top-6,bottom:r.bottom+6,portrait:true,sky:true})
   }
   // Flipping cards and responsive layouts can move or rotate them. Include
   // each visible card's actual bounds so the sprite never lands on its ink.
-  for(const el of document.querySelectorAll('#lv-postcards .lv-real-postcard')){
+  for(const el of (liveRectMap?[...liveRectMap.keys()].filter(e=>e.classList.contains('lv-real-postcard')):document.querySelectorAll('#lv-postcards .lv-real-postcard'))){
+   if(!around(el))continue;
    const r=el.getBoundingClientRect();if(r.width<8||r.height<8||r.top>innerHeight+40||r.bottom<-40)continue;
    value.push({left:r.left-2,right:r.right+2,top:r.top-2,bottom:r.bottom+2,portrait:true,card:true})
   }
-  if(heroVisual&&mobile()){
+  if(heroVisual&&mobile()&&around(heroVisual)){
    const r=heroVisual.getBoundingClientRect();
    if(r.width>12&&r.height>12&&r.top<innerHeight+40&&r.bottom>-40)value.push({left:r.left+r.width*.18,right:r.right-r.width*.18,top:r.top+r.height*.08,bottom:r.bottom-4,portrait:true})
   }
@@ -490,8 +512,13 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   return el.getBoundingClientRect()
  }
  function importantRects(){
+  const now=performance.now(),sy=vY(),sx=window.scrollX;
+  if(obstacleFrame&&obstacleFrame.sy===sy&&obstacleFrame.sx===sx&&now-obstacleFrame.at<13)return obstacleFrame.value;
+  const value=readImportantRects();obstacleFrame={sy,sx,at:now,value};return value;
+ }
+ function readImportantRects(){
   const now=performance.now(),sy=vY(),sx=window.scrollX,delta=blockCache?sy-blockCache.sy:0;
-  if(mobile()&&phoneRects){let value;if(phoneBlockFrame?.sy===sy&&phoneBlockFrame.sx===sx&&phoneBlockFrame.rects===phoneRects)value=phoneBlockFrame.value;else{value=phoneRects.filter(r=>r.bottom>sy-4&&r.top<sy+innerHeight+4).map(r=>({top:r.top-sy,bottom:r.bottom-sy,left:r.left-sx,right:r.right-sx}));phoneBlockFrame={sy,sx,rects:phoneRects,value}}return [...value,...portraitRects()]}
+  if(phoneRects){let value;if(phoneBlockFrame?.sy===sy&&phoneBlockFrame.sx===sx&&phoneBlockFrame.rects===phoneRects)value=phoneBlockFrame.value;else{value=phoneRects.filter(r=>r.bottom>sy-4&&r.top<sy+innerHeight+4).map(r=>({top:r.top-sy,bottom:r.bottom-sy,left:r.left-sx,right:r.right-sx}));phoneBlockFrame={sy,sx,rects:phoneRects,value}}const menu=document.querySelector('body>.quick.lv-docked');const mr=menu?.getBoundingClientRect();if(mr&&mr.width&&mr.height&&mr.bottom>0&&mr.top<innerHeight)value=[...value,{left:mr.left,right:mr.right,top:mr.top,bottom:mr.bottom}];return [...value,...portraitRects()]}
   if(blockCache&&now-blockCache.at<115&&Math.abs(delta)<160){
    const dx=sx-blockCache.sx;
    return [...blockCache.rects.map(r=>({left:r.left-dx,right:r.right-dx,top:r.top-delta,bottom:r.bottom-delta})).filter(r=>r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth),...portraitRects()];
@@ -504,32 +531,31 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   blockCache={at:now,sy,sx,rects};
   return [...rects.filter(r=>r.bottom>0&&r.top<innerHeight),...portraitRects()];
  }
- addEventListener('resize',()=>{blockCache=null},{passive:true});
- function characterBox(x,y,z=pixelSize()){const half=mobile()?z.w*.23+2:z.w*.29+4;return{left:x-half,right:x+half,top:y-z.h*.79-4,bottom:y+3}}
+ addEventListener('resize',()=>{blockCache=null;phoneRects=null;phoneMap=null;liveRectMap=null;obstacleFrame=null;portraitFrame=null},{passive:true});
+ function characterBox(x,y,z=pixelSize()){const half=z.w<=76?z.w*.23+2:z.w*.29+4;return{left:x-half,right:x+half,top:y-z.h*.79-4,bottom:y+3}}
  const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
- function safeCloud(preferred=lastScreen){
-  const v=vp(),L=limits(),block=importantRects(),scene=currentScene(),z=pixelSize();
-  const base=clampScreen(preferred||{x:v.left+v.w*.84,y:v.top+v.h*.72});
-  const inset=mobile()?35:46;const xs=[base.x,base.x-35,base.x+35,v.left+v.w-inset,v.left+inset,v.left+v.w*.22,v.left+v.w*.36,v.left+v.w*.64,v.left+v.w*.78,v.left+v.w*.5];
-  const ys=[base.y,base.y-30,base.y+30,base.y-65,base.y+65,v.top+v.h*.72,v.top+v.h*.58,v.top+v.h*.85,v.top+v.h*.4,v.top+v.h*.28,v.top+v.h*.5,L.y1,L.y2];
-  const options=[];
-  for(const xx of xs)for(const yy of ys){
-   const q=clampScreen({x:xx,y:yy}),x=clamp(q.x,v.left+inset,v.left+v.w-inset),y=q.y,box=characterBox(x,y,z);box.left=Math.min(box.left,x-(mobile()?31:43));box.right=Math.max(box.right,x+(mobile()?31:43));box.bottom=y+24;
-   const occlusion=block.reduce((sum,b)=>sum+overlap(box,b),0);
-   options.push({x,y,occlusion,score:occlusion*40+Math.hypot(x-base.x,y-base.y)*1.4});
-  }
-  options.sort((a,b)=>a.score-b.score);
-  // If none of the normal anchors is entirely clear, search the actual
-  // remaining pocket of screen. This is only a rare recovery path.
-  let q=options[0]||base;
-  if(q.occlusion>1){
-   for(let y=L.y1;y<=L.y2;y+=22)for(let x=v.left+inset;x<=v.left+v.w-inset;x+=22){
-    const box=characterBox(x,y,z);box.left=Math.min(box.left,x-(mobile()?32:43));box.right=Math.max(box.right,x+(mobile()?32:43));box.bottom=y+24;
-    const occlusion=block.reduce((sum,b)=>sum+overlap(box,b),0),score=occlusion*40+Math.hypot(x-base.x,y-base.y)*1.4;
-    if(score<q.score)q={x,y,score,occlusion};
-   }
-  }
-  return pointOf(q.x,q.y,{key:'dock',kind:'fallback-cloud',id:scene?.id||'hero',scene});
+ // Search nearby clear landing rectangles in distance order. Checking a
+ // candidate stops at its first collision, not after scanning the whole
+ // page. A grid fallback is bounded and only used when every local and
+ // hand-authored perch is blocked.
+ function safeCloud(preferred=lastScreen,blocks=importantRects(),compact=false){
+  const v=vp(),scene=currentScene(),meta={key:compact?'compact-dock':'dock',kind:'fallback-cloud',id:scene?.id||'hero',scene,compact};
+  const z=pixelSize(meta),cs=cloudSize(meta),L=limits(meta),inset=cs.w/2+5;
+  const x1=Math.max(L.x1,v.left+inset),x2=Math.min(L.x2,v.left+v.w-inset),base=preferred||{x:v.left+v.w*.84,y:v.top+v.h*.68};
+  const bx=clamp(base.x,x1,x2),by=clamp(base.y,L.y1,L.y2);
+  const xs=[bx,bx-35,bx+35,x1,x2,v.left+v.w*.22,v.left+v.w*.36,v.left+v.w*.64,v.left+v.w*.78,v.left+v.w*.5];
+  const ys=[by,by-30,by+30,by-65,by+65,v.top+v.h*.72,v.top+v.h*.58,v.top+v.h*.85,v.top+v.h*.4,v.top+v.h*.28,v.top+v.h*.5,L.y1,L.y2];
+  const seen=new Set(),options=[];
+  const add=(xx,yy)=>{const x=clamp(xx,x1,x2),y=clamp(yy,L.y1,L.y2),key=Math.round(x)+':'+Math.round(y);if(seen.has(key))return;seen.add(key);options.push({x,y,d:(x-bx)**2+(y-by)**2})};
+  add(bx,by);for(const x of xs)for(const y of ys)add(x,y);
+  options.sort((a,b)=>a.d-b.d);
+  for(const q of options)if(clearScreen(q.x,q.y,z,cs,blocks))return pointOf(q.x,q.y,meta);
+  // No regular platform in the visible screen. Search a compact cloud,
+  // rather than spend many frames trying impossible full-size landings.
+  if(!compact)return null;
+  let best=null,bestD=Infinity;
+  for(let y=L.y1;y<=L.y2;y+=20)for(let x=x1;x<=x2;x+=20){const d=(x-bx)**2+(y-by)**2;if(d>=bestD)continue;if(clearScreen(x,y,z,cs,blocks)){best={x,y};bestD=d}}
+  return best?pointOf(best.x,best.y,meta):null;
  }
  function isFloatingCloud(p){return p&&(p.kind==='guide-cloud'||p.kind==='fallback-cloud')}
  const isCardPlatform=p=>p?.kind==='card-cloud'||p?.kind==='postcard';
@@ -542,10 +568,18 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  }
  let lastCloudRepair=0;
 
+ function clearScreen(x,y,z,cloud,blocks){
+  const box=characterBox(x,y,z);box.bottom=y-2;
+  const c=cloud?{left:x-cloud.w/2,right:x+cloud.w/2,top:y-7,bottom:y-7+cloud.h}:null;
+  let sum=0;
+  for(const b of blocks){
+   if(c&&overlap(c,b)>(b.portrait?1:12))return false;
+   const hit=overlap(box,b);if(b.portrait&&hit>=1)return false;sum+=hit;if(sum>=18)return false;
+  }
+  return true;
+ }
  function landingClear(p,blocks){
-  const x=p.x-window.scrollX,y=p.y-vY(),box=characterBox(x,y);box.bottom=y-2;
-  if(needsCloud(p)){const w=mobile()?64:86,h=mobile()?30:40,cloud={left:x-w/2,right:x+w/2,top:y-7,bottom:y-7+h};if(blocks.some(b=>overlap(cloud,b)>(b.portrait?1:12)))return false}
-  return blocks.filter(b=>b.portrait).every(b=>overlap(box,b)<1)&&blocks.reduce((sum,b)=>sum+overlap(box,b),0)<18
+  return !!p&&clearScreen(p.x-window.scrollX,p.y-vY(),pixelSize(p),needsCloud(p)?cloudSize(p):null,blocks)
  }
  function routeClear(from,to,blocks){
   if(!from)return true;
@@ -567,10 +601,12 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(landingClear(n,blocks))return n;
   }return null
  }
+ const cloudSize=p=>p?.compact?{w:40,h:19}:pixelSize(p).w<=76?{w:64,h:30}:{w:86,h:40};
  const cloudFrame=document.createElement('canvas');cloudFrame.width=56;cloudFrame.height=26;Painter(cloudFrame.getContext('2d')).cloud(4,2,1.05);let cloudMask='';
  function showFallback(p){
   if(!needsCloud(p)||!visibleFrame(p)||p===current&&!target&&actor.style.visibility==='hidden'){fallbackCloud.style.visibility='hidden';return}
-  const q=clampScreen(screenOf(p)),cw=mobile()?64:86,ch=mobile()?30:40;
+  const q=clampScreen(screenOf(p)),{w:cw,h:ch}=cloudSize(p);
+  fallbackCloud.style.setProperty('width',cw+'px','important');fallbackCloud.style.setProperty('height',ch+'px','important');
   const box={left:q.x-cw/2,right:q.x+cw/2,top:q.y-7,bottom:q.y-7+ch};
   const masks=importantRects().filter(r=>overlap(box,r)>(r.portrait?1:12)).map(r=>{
    const x=Math.floor((r.left-box.left-2)*56/cw),y=Math.floor((r.top-box.top-2)*26/ch);
@@ -580,15 +616,17 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   if(key!==cloudMask){cloudMask=key;const c=fallbackCloud.getContext('2d');c.clearRect(0,0,56,26);c.drawImage(cloudFrame,0,0)}
   fallbackCloud.style.left='0px';fallbackCloud.style.top='0px';fallbackCloud.style.transform='translate3d('+docX(q.x).toFixed(2)+'px,'+docY(q.y-3).toFixed(2)+'px,0) translate(-50%,-4px)';fallbackCloud.style.visibility=masks.length?'hidden':'visible';
   // Never render a stationary cloud rider without their actual cloud.
-  if(masks.length&&p===current&&!target){
-   actor.style.visibility='hidden';tapActor.style.visibility='hidden';dots.style.visibility='hidden';if(speechOpen)hideSpeech(false,false);
-   if(performance.now()-lastCloudRepair>300){lastCloudRepair=performance.now();scheduleChoose()}
+  if(masks.length&&p===current&&!target&&finaleMode==='normal'){
+   const dock=findClearLanding(q,importantRects());
+   if(dock&&(dock.key!==p.key||Math.hypot(dock.x-p.x,dock.y-p.y)>4)){recoverLanding(dock);return}
+   if(performance.now()-lastCloudRepair>80){lastCloudRepair=performance.now();scheduleChoose()}
   }
  }
  function placeLandingCloud(p){
   if(!needsCloud(p)){landingCloud.style.visibility='hidden';return}
   if(route&&needsCloud(route.origin)&&Math.abs(route.origin.x-p.x)<58&&Math.abs(route.origin.y-p.y)<38){landingCloud.style.visibility='hidden';return}
-  const q=screenOf(p),cw=mobile()?64:86,ch=mobile()?30:40,L=limits();
+  const q=screenOf(p),{w:cw,h:ch}=cloudSize(p),L=limits();
+  landingCloud.style.setProperty('width',cw+'px','important');landingCloud.style.setProperty('height',ch+'px','important');
   if(q.y<L.y1||q.y>L.y2){landingCloud.style.visibility='hidden';return}
   const box={left:q.x-cw/2,right:q.x+cw/2,top:q.y-7,bottom:q.y-7+ch};
   if(importantRects().some(r=>overlap(box,r)>(r.portrait?1:12))){landingCloud.style.visibility='hidden';return}
@@ -710,7 +748,11 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  let renderSize='',renderPose='',renderMask='',actorFacing=1;
  const spriteFrame=document.createElement('canvas');spriteFrame.width=64;spriteFrame.height=72;const frameCtx=spriteFrame.getContext('2d');frameCtx.imageSmoothingEnabled=false;
  function show(point,opts={}){
-  if(!point)return;if(point.kind==='sky-cloud'&&!opts.airborne&&!opts.portal)point=originalHeroCloud()||point;const z=pixelSize(),q=opts.portal||opts.airborne?screenOf(point):clampScreen(screenOf(point));
+  if(!point)return;if(point.kind==='sky-cloud'&&!opts.airborne&&!opts.portal)point=originalHeroCloud()||point;const z=pixelSize(point),q=opts.portal||opts.airborne?screenOf(point):clampScreen(screenOf(point),point);
+  const core=characterBox(q.x,q.y,z);core.bottom=q.y-2;
+  const blocks=opts.portal?[]:importantRects(),portraitBlocked=blocks.some(r=>r.portrait&&overlap(core,r)>1);
+  const block=blocks.reduce((sum,r)=>sum+overlap(core,r),0),obscured=!opts.portal&&(portraitBlocked||block>18);
+  if(obscured&&!opts.recovering&&finaleMode==='normal'){const dock=findClearLanding(q,blocks);if(dock){recoverLanding(dock);return false}}
   const size=z.w+'x'+z.h;if(renderSize!==size){renderSize=size;actor.style.setProperty('width',z.w+'px','important');actor.style.setProperty('height',z.h+'px','important');actor.style.left='0px';actor.style.top='0px'}
   actor.style.transform='translate3d('+(docX(q.x)-z.w/2).toFixed(2)+'px,'+(docY(q.y)+10*z.scale-z.h).toFixed(2)+'px,0)';
   const clip=opts.borderY!=null?'inset(0 0 '+clamp((point.y+10*z.scale-opts.borderY)/z.h*100,0,100).toFixed(2)+'% 0)':opts.clip?'inset(0 0 '+opts.clip+'% 0)':'none';if(actor.style.clipPath!==clip)actor.style.clipPath=clip;
@@ -731,36 +773,52 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   frameCtx.restore();
   if(angerLevel&&!opts.airborne&&!opts.portal){frameCtx.fillStyle='#e33b49';frameCtx.fillRect(45,7,2,7);frameCtx.fillRect(49,7,2,7);frameCtx.fillRect(43,10,10,2);if(angerLevel>1){frameCtx.fillRect(7,11,6,2);frameCtx.fillRect(9,8,2,8)}}
   }
-  const left=q.x-z.w/2,top=q.y+10*z.scale-z.h,body=characterBox(q.x,q.y,z);
-  // Calculate the inexpensive intersection in the sprite's own 64x72 pixel
-  // grid. Only redraw when the animation pose or the clipped pixels change.
-  const block=importantRects().reduce((sum,r)=>{
-   // Permit a few pixels of the feet to meet a postcard/platform edge.
-   const core={...body,bottom:q.y-5};
-   
-   return sum+overlap(core,r);
-  },0);
-  const portraitBlocked=portraitRects().some(r=>overlap(body,r)>1);const obscured=portraitBlocked||block>18&&!opts.portal;
   const visibility=obscured?'hidden':'visible';if(actor.style.visibility!==visibility)actor.style.visibility=visibility;if(obscured){dots.style.visibility='hidden';if(speechOpen)hideSpeech(false,false)}
   // One whole sprite or none, never isolated feet or a clipped head.
   if(redraw||renderMask!=='whole'){renderMask='whole';actx.clearRect(0,0,64,72);actx.drawImage(spriteFrame,0,0)}
   const hitW=Math.max(44,z.w*.58),hitH=Math.max(44,z.h*.78);
   tapActor.style.width=hitW+'px';tapActor.style.height=hitH+'px';
   tapActor.style.transform='translate3d('+(docX(q.x)-hitW/2).toFixed(2)+'px,'+(docY(q.y)-hitH).toFixed(2)+'px,0)';
-  tapActor.style.visibility=obscured||opts.portal||opts.clip>60?'hidden':'visible';
+  tapActor.style.visibility=obscured||opts.portal||opts.clip>60?'hidden':'visible';return !obscured;
 
  }
  function showPipe(p,scale){
   const q=clampScreen(screenOf(p));pipeCanvas.style.left=docX(q.x)+'px';pipeCanvas.style.top=docY(q.y)+'px';pipeCanvas.style.visibility='visible';pipeCanvas.style.transform='translate(-50%,-100%) scale('+scale+')';pipeCtx.clearRect(0,0,42,35);Painter(pipeCtx).pipe(9,33,false);Painter(pipeCtx).pipe(9,33,true);
  }
  function hidePipe(){pipeCanvas.style.visibility='hidden'}
+ function findClearLanding(q=lastScreen||{x:vp().w*.8,y:vp().h*.6},blocks=importantRects()){
+  const scene=currentScene(),L=limits(),v=vp();
+  const dist=p=>{const a=screenOf(p);return Math.hypot(a.x-q.x,a.y-q.y)+(p.id===scene?.id?0:32)};
+  let nearest=null,nearestScore=Infinity;
+  const sy=vY(),sx=window.scrollX,regular={z:pixelSize(null),L:limits(null)},small={z:pixelSize({compact:true}),L:limits({compact:true})};
+  for(const p of (phoneMap?.points||[]).concat(phoneMap?.guide||[])){
+   const x=p.x-sx,y=p.y-sy,{z,L}=p.compact?small:regular;
+   if(x<L.x1||x>L.x2||y<L.y1||y>L.y2)continue;
+   const d=Math.hypot(x-q.x,y-q.y)+(p.id===scene?.id?0:32);
+   if(d>=nearestScore||!clearScreen(x,y,z,needsCloud(p)?cloudSize(p):null,blocks))continue;
+   nearest=p;nearestScore=d
+  }
+  if(nearest&&dist(nearest)<(mobile()?95:150))return nearest;
+  const desired={x:clamp(q.x,L.x1,L.x2),y:clamp(q.y,L.y1+6,L.y2-6)};
+  const cloud=safeCloud(desired,blocks);
+  if(cloud&&(!nearest||dist(cloud)<dist(nearest)+32))return cloud;
+  if(nearest)return nearest;
+  return safeCloud(desired,blocks,true);
+ }
+ function recoverLanding(dock){
+  ++epoch;cancelAnimationFrame(animationFrame);route=null;target=null;
+  landingCloud.style.visibility='hidden';current=dock;landedKey=dock.key;
+  actor.dataset.motion='landed';actor.dataset.platform=dock.kind;actor.dataset.scene=dock.id;
+  if(show(dock,{recovering:true}))showFallback(dock);
+  if(!scrolling){if(pendingTalk){pendingTalk=false;say(true)}else placeDots()}
+ }
  function hideAll(){++epoch;cancelAnimationFrame(animationFrame);target=null;route=null;current=null;pendingTalk=false;actor.style.visibility='hidden';tapActor.style.visibility='hidden';fallbackCloud.style.visibility='hidden';landingCloud.style.visibility='hidden';hidePipe();hideSpeech(false,false);dots.style.visibility='hidden'}
  function arrived(p){
   // No lettering or arbitrary curve may become Snapchat's landing surface.
   if(p.kind==='sky-cloud')p=originalHeroCloud()||p;
   if(inSnapSection(p)&&!needsCloud(p)){p={...p,kind:'cloud',id:'snapchat',scene:sceneRegistry.get('snapchat')}}
-  if(needsCloud(p)&&visibleFrame(p)&&!landingClear(p,importantRects())){const dock=safeCloud(screenOf(p));if(landingClear(dock,importantRects()))p=dock}
-  target=null;current=p;landedKey=p.key;actor.dataset.motion='landed';landingCloud.style.visibility='hidden';actor.dataset.platform=p.kind;actor.dataset.scene=p.id;show(p);showFallback(p);hidePipe();if(!scrolling){if(pendingTalk&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else placeDots()}
+  if(needsCloud(p)&&visibleFrame(p)&&!landingClear(p,importantRects())){const dock=safeCloud(screenOf(p));if(dock&&landingClear(dock,importantRects()))p=dock}
+  target=null;current=p;landedKey=p.key;actor.dataset.motion='landed';landingCloud.style.visibility='hidden';actor.dataset.platform=p.kind;actor.dataset.scene=p.id;if(!show(p))return;showFallback(p);hidePipe();if(!scrolling){if(pendingTalk&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else placeDots()}
  }
  // Route legs keep their endpoints on the document, so a landing belongs
  // to a real page surface rather than a fixed on-screen ride.
@@ -775,15 +833,15 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const walking=!scrolling&&!fall&&origin.kind==='curve'&&p.kind==='curve'&&origin.id===p.id&&p.scene===origin.scene&&p.exit===origin.exit;
   const cardSkip=mobile()&&isCardPlatform(origin)&&isCardPlatform(p)&&origin.card!==p.card;
   const tallSkip=mobile()&&!walking&&Math.abs(p.y-origin.y)>155&&!routeClear(origin,p,importantRects());
-  const duration=cardSkip||tallSkip?Math.min(620,Math.max(380,distance*1.28)):walking?Math.min(470,Math.max(220,distance*4)):Math.min(390,Math.max(230,190+distance*.72));
+  const duration=cardSkip||tallSkip?Math.min(460,Math.max(245,distance*.85)):walking?Math.min(470,Math.max(220,distance*4)):Math.min(310,Math.max(160,130+distance*.62));
   route={origin,dest:p,walking,begun:performance.now(),duration,token,fall,cardSkip:cardSkip||tallSkip,gutterX:vp().left+(cardSkip||p.x>=vp().w*.5?vp().w-24:24)+window.scrollX,progress:0,scrollDriven:scrolling&&!fall,lastTick:performance.now(),lastY:vY(),scrollDistance:0,direction:travelDirection,facing:p.x>=origin.x?1:-1};
   if(needsCloud(origin))showFallback(origin);else fallbackCloud.style.visibility='hidden';
   placeLandingCloud(p);
   function hop(now){
    if(token!==epoch||!route)return;
-   const r=route,dt=Math.min(38,Math.max(0,now-r.lastTick));r.lastTick=now;
+   const r=route,dt=Math.min(100,Math.max(0,now-r.lastTick));r.lastTick=now;
    const delta=vY()-r.lastY,moved=Math.abs(delta);r.lastY=vY();
-   if(r.scrollDriven&&moved>12&&Math.sign(delta)!==r.direction){const blocks=importantRects(),p=lastRendered||r.origin,back=visibleFrame(r.origin)&&landingClear(r.origin,blocks)?r.origin:safeCloud(clampScreen(screenOf(p)));route=null;target=null;current={...p,kind:'airborne'};landingCloud.style.visibility='hidden';jumpTo(back);return}
+   if(r.scrollDriven&&moved>12&&Math.sign(delta)!==r.direction){const blocks=importantRects(),p=lastRendered||r.origin,back=visibleFrame(r.origin)&&landingClear(r.origin,blocks)?r.origin:findClearLanding(clampScreen(screenOf(p)),blocks);if(back){route=null;target=null;current={...p,kind:'airborne'};landingCloud.style.visibility='hidden';jumpTo(back);return}}
    let k;
    if(r.scrollDriven){
     r.scrollDistance+=moved;
@@ -807,19 +865,17 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
     if(curve){const pt=pointInScene(r.dest.scene,curve);x=pt.x;y=pt.y}
    }else if(!r.walking)y-=Math.sin(Math.PI*k)*Math.min(46,Math.max(24,distance*.22));
    const point={...r.dest,x,y},q=screenOf(point),L=limits();
-   if(q.y<L.y1-65||q.y>L.y2+65||q.x<L.x1-35||q.x>L.x2+35){
-    route=null;target=null;landingCloud.style.visibility='hidden';
-    const c=clampScreen(q),v=vp(),blocks=importantRects();
-    const real=mobile()&&phoneMap?phoneMap.points.filter(p=>visibleFrame(p)&&landingClear(p,blocks)).sort((a,b)=>Math.hypot(screenOf(a).x-c.x,screenOf(a).y-c.y)-Math.hypot(screenOf(b).x-c.x,screenOf(b).y-c.y))[0]:null;
-    const dock=real||safeCloud(c);
-    if(scrolling){const side=travelDirection>0?L.y1-20:L.y2+20;current=pointOf(c.x,side,{...dock,kind:'airborne'});jumpTo(dock);return}
-    arrived(dock);return;
+   if(q.y<L.y1+6||q.y>L.y2-6||q.x<L.x1-9||q.x>L.x2+9){
+    const preferred=clampScreen(lastScreen||q),dock=findClearLanding(preferred);
+    if(dock){recoverLanding(dock);if(scrolling)scheduleChoose();return}
    }
    const phase=Math.floor((distance*k)/9)%4,step=phase===0?0:phase===2?1:-1;
-   show(point,{airborne:true,step:r.walking?step:-1,jump:!r.walking&&k>.06&&k<.92,facing:r.cardSkip?(k<.78?(r.gutterX>=r.origin.x?1:-1):(r.dest.x>=r.gutterX?1:-1)):r.facing,tilt:r.fall?.24*Math.sin(Math.PI*k):r.walking?0:r.facing*.08*Math.sin(Math.PI*k),squash:k>.88?.055*Math.sin(Math.PI*(k-.88)/.12):0});
+   const painted=show(point,{airborne:true,step:r.walking?step:-1,jump:!r.walking&&k>.06&&k<.92,facing:r.cardSkip?(k<.78?(r.gutterX>=r.origin.x?1:-1):(r.dest.x>=r.gutterX?1:-1)):r.facing,tilt:r.fall?.24*Math.sin(Math.PI*k):r.walking?0:r.facing*.08*Math.sin(Math.PI*k),squash:k>.88?.055*Math.sin(Math.PI*(k-.88)/.12):0});
+   if(token!==epoch||!route)return;
+   if(!painted&&finaleMode==='normal'){const dock=findClearLanding(clampScreen(q));if(dock){recoverLanding(dock);return}}
    // Two little clouds stay on their actual endpoints, not on the actor.
-   if(needsCloud(r.origin)&&k<.92)showFallback(r.origin);else fallbackCloud.style.visibility='hidden';
-   placeLandingCloud(r.dest);
+   // The destination cloud was rendered once at takeoff. Native document scrolling carries it.
+   if(k>=.84&&fallbackCloud.style.visibility!=='hidden')fallbackCloud.style.visibility='hidden';
    if(k<1)animationFrame=requestAnimationFrame(hop);else{route=null;arrived(r.dest);if(scrolling)scheduleChoose();}
   }animationFrame=requestAnimationFrame(hop)
  }
@@ -827,7 +883,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   if(startedHero||p.id!=='hero'||reduced.matches){arrived(p);return}
   startedHero=true;const end=clampScreen(screenOf(p)),token=++epoch,begun=performance.now();target=p;dots.style.visibility='hidden';showFallback(p);
   // The one introductory pipe stays on the chosen safe surface.
-  function enter(now){if(token!==epoch)return;if(scrolling){hidePipe();arrived(visibleFrame(p)?p:safeCloud());scheduleChoose();return}const k=Math.min(1,(now-begun)/1050);
+  function enter(now){if(token!==epoch)return;if(scrolling){hidePipe();const safe=visibleFrame(p)?p:findClearLanding();target=null;if(safe)arrived(safe);scheduleChoose();return}const k=Math.min(1,(now-begun)/1050);
    if(k<.67){const rise=Math.min(1,k/.67);showPipe(p,Math.min(1,k*9));show(pointOf(end.x,end.y,p),{clip:Math.max(0,94*(1-rise))})}
    else{hidePipe();show(pointOf(end.x,end.y,p),{wave:outfit===0})}
    if(k<1)animationFrame=requestAnimationFrame(enter);else arrived(p)
@@ -853,7 +909,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const sr=sc.section.getBoundingClientRect(),exitX=clamp((lastScreen?.x||innerWidth*.73)-sr.left,45,sr.width-45),pp=sc.curvePoint(exitX);
   const exit=pp?{...pointInScene(sc,pp),kind:'curve',key:'portfolio-exit',scene:sc,id:'portfolio',localX:pp.x}:{x:sr.left+sx+sr.width*.70,y:pr.top+sy+pr.height*.4,kind:'curve',id:'portfolio',scene:sc,key:'portfolio-exit'};
   const exits=[exit];
-  for(const f of [.067,.12,.25,.4,.55,.7,.84,.933]){
+  for(const f of Array.from({length:25},(_,i)=>(i+1)/26)){
    const pp=sc.curvePoint(sr.width*f);
    if(pp)exits.push({...pointInScene(sc,pp),kind:'curve',key:'portfolio-exit:'+f,scene:sc,id:'portfolio',localX:pp.x});
   }
@@ -905,7 +961,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
     // If the visitor scrolls away, finish at the actual portfolio border.
     finaleMode='exit';jumpBehindBorder(point,'gap');return
    }
-   current=point;show(point);
+   current=point;actor.dataset.scene='portfolio';actor.dataset.platform='curve';actor.dataset.motion='landed';show(point);
    if(scrolling){shownAt=0;finaleTimer=setTimeout(waitForGoodbye,120);return}
    if(speechOpen)placeSpeech();
    if(!shownAt){
@@ -993,9 +1049,10 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   if(!finaleMap)measureFinale();if(!finaleMap)return false;
   const v=vp(),sy=vY(),gate=finaleMap.exitY,viewLine=sy+v.top+v.h*.79;
   if(finaleMode==='portfolio-rise')return true;
-  if(travelDirection<0&&['gap','done','dance','music-exit'].includes(finaleMode)){
+  if(travelDirection<0&&finaleMode==='farewell'&&current&&visibleFrame(current)){stopFinaleTimers();finaleMode='normal';target=null;hideSpeech(false,false);arrived(current);return false}
+  if(travelDirection<0&&['gap','done','dance','music-exit','exit','farewell'].includes(finaleMode)){
    const blocks=importantRects();
-   const reverse=(finaleMap.exits||[finaleMap.exit]).map(refreshPortfolioPoint).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
+   const exitCandidates=(finaleMap.exits||[finaleMap.exit]).map(refreshPortfolioPoint);const regular=exitCandidates.filter(p=>visibleFrame(p)&&landingClear(p,blocks));const reverse=regular.length?regular:exitCandidates.map(p=>({...p,compact:true})).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
    if(reverse.length){
     const origin=lastRendered||finaleMap.exit;
     reverse.sort((a,b)=>Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
@@ -1014,7 +1071,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(travelDirection<0&&points.length)finaleMode='gap';else return true;
   }
   if(finaleMode==='normal'){
-   const options=(finaleMap.exits||[finaleMap.exit]).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
+   const exits=finaleMap.exits||[finaleMap.exit];const regular=exits.filter(p=>visibleFrame(p)&&landingClear(p,blocks));const options=regular.length?regular:exits.map(p=>({...p,compact:true})).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
    const origin=lastRendered||finaleMap.exit;
    options.sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
    const p=options[0]||finaleMap.exit;
@@ -1049,78 +1106,13 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   if(speechOpen)placeSpeech();else placeDots();
   return true
  }
- function choose(){
-  chooseFrame=0;
-  if(handleFinale())return;
-  if(holdPostcardCloud())return;
-  if(musicOnly()){hideAll();return}
-  if(target)return;
-  const boot=document.getElementById('lv-boot-screen');if(boot&&getComputedStyle(boot).display!=='none'&&getComputedStyle(boot).visibility!=='hidden'&&Number(getComputedStyle(boot).opacity)>.2){setTimeout(scheduleChoose,220);return}
-  const scene=currentScene(),all=allPlatforms(),blocks=importantRects(),v=vp(),L=limits();
-  const origin=clampScreen(lastScreen||{x:v.left+v.w*.23,y:v.top+v.h*.74});
-  const distance=p=>{const q=screenOf(p);return Math.hypot(q.x-origin.x,q.y-origin.y)};
-  const reach=Math.min(300,Math.max(160,v.w*.78));
-  let real=all.filter(p=>!isFloatingCloud(p)&&visibleFrame(p)).map(p=>clearCurve(p,blocks)).filter(p=>p&&visibleFrame(p));
-  const bearing=p=>{const q=screenOf(p);return travelDirection*(q.y-origin.y)};
-  // Stay on a real object as the page scrolls past it. Once a new
-  // surface is within reach, advance toward it, favoring the next section.
-  const active=real.filter(p=>p.id===scene?.id&&distance(p)<=reach);
-  const nearby=real.filter(p=>distance(p)<=reach);
-  const choices=!current&&scene?.id==='hero'?real.filter(p=>p.id==='hero'):(active.length?active:nearby);
-  const old=choices.find(p=>p.key===landedKey);
-  const canContinue=scrolling&&scrollProgress>=22;
-  let next=null;
-  if(current&&canContinue&&isCardPlatform(current)){
-   const adjacent=real.find(p=>isCardPlatform(p)&&p.n===current.n+travelDirection&&distance(p)<350);
-   if(adjacent)next=adjacent;
-  }
-  if(!next&&current&&canContinue){
-   const ahead=real.filter(p=>p.key!==current.key&&travelDirection*(p.y-current.y)>30&&distance(p)<300&&routeClear(current,p,blocks));
-   ahead.sort((a,b)=>distance(a)-distance(b));next=ahead[0]||null;
-  }
-  if(!next&&current&&current.kind==='curve'&&canContinue&&visibleFrame(current)&&current.scene){
-   const old=current;
-   const sr=old.scene.section.getBoundingClientRect();
-   const dir=travelDirection,xx=clamp(current.localX+dir*52,45,sr.width-45);
-   const pp=old.scene.curvePoint(xx,old.exit);
-   if(pp&&Math.abs(xx-current.localX)>8){
-    const candidate={...old,...pointInScene(old.scene,pp),localX:pp.x};
-    if(visibleFrame(candidate)&&landingClear(candidate,blocks)&&distance(candidate)<reach&&routeClear(current,candidate,blocks))next=candidate;
-   }
-  }
-  if(!next&&current&&old&&canContinue&&old.kind==='cloud'){
-   const candidate=choices.find(p=>p.id===old.id&&p.kind==='cloud'&&p.n===old.n+travelDirection&&bearing(p)>-35);
-   if(candidate&&routeClear(current,candidate,blocks))next=candidate;
-  }
-  if(!next){
-   const ranked=choices.filter(p=>!current||p.key!==landedKey||!canContinue).map(p=>({p,score:distance(p)+(current&&!routeClear(current,p,blocks)?900:0)+(p.id===scene?.id?0:95)+(canContinue&&bearing(p)<-45?100:0)+(p.kind==='guide-cloud'?80:0)})).sort((a,b)=>a.score-b.score).map(x=>x.p);
-   if(!current)next=ranked[0];
-   else if(!isFloatingCloud(current)&&visibleFrame(current)&&landingClear(current,blocks)&&!canContinue){arrived(current);return}
-   else if(ranked.length&&(!old||canContinue||isFloatingCloud(current)))next=ranked[0];
-   else if(old)next=old;
-  }
-  if(!next){
-   if(current&&visibleFrame(current)&&landingClear(current,blocks)&&!isFloatingCloud(current)){arrived(current);return}
-   if(current&&isFloatingCloud(current)){
-    const toward=real.filter(p=>p.id===scene?.id).sort((a,b)=>distance(a)-distance(b))[0],q=toward?screenOf(toward):{x:origin.x,y:v.top+v.h*.64};
-    const dx=q.x-origin.x,dy=q.y-origin.y,dist=Math.hypot(dx,dy);
-    if(dist>70){const fraction=Math.min(1,150/dist);next=safeCloud({x:origin.x+dx*fraction,y:origin.y+dy*fraction});}
-    else{arrived(current);return}
-   }
-   const preferred={x:origin.x+(travelDirection>0?24:-24),y:clamp(v.top+v.h*.66,L.y1,L.y2)};
-   if(!next)next=safeCloud(preferred);
-  }
-  if(!current){firstEntrance(next);return}
-  if(distance(next)<5){arrived(next);return}
-  if(scrolling)scrollProgress=0;
-  jumpTo(next)
- }
  function measurePhone(){
-  if(!mobile()||scrolling||target)return;
+  if(scrolling||target)return;
   const sy=vY(),sx=window.scrollX,selector='h1,h2,h3,.lv-pencil-clue,.howdy-status,.howdy-word,.eyebrow,.fact-copy,.fact-instruction,.fact-output,.fact-label,.copy>p:not(.lv-arcade-merged-copy),.lv-snap-prompt-card,.lv-real-postcard,.lv-facebook-lamp,.journal-search,.journal-page,a[href],button:not(.lv-mini-dots):not(.lv-mini-speech),input,select,textarea,img[alt],video,'+skyScenery;
   const blocks=[];
+  liveRectMap=new Map();for(const el of [...guardPortraits,...skyOrbs,...(heroVisual?[heroVisual]:[]),...document.querySelectorAll('#lv-postcards .lv-real-postcard')]){const r=el.getBoundingClientRect();liveRectMap.set(el,{top:r.top+sy,bottom:r.bottom+sy})}
   for(const el of document.querySelectorAll(selector)){
-   if(el.closest('.lv-arcade-game,.lv-mini-viewport')||el.hidden||el.matches('img[aria-hidden=true],img[alt=""]')||el.matches(skyScenery)&&Number(getComputedStyle(el).opacity)<.06)continue;
+   if(el.closest('.lv-arcade-game,.lv-mini-viewport,body>.quick.lv-docked')||el.matches('.hero .visual .portrait,.chapter .visual .portrait,.lv-real-postcard,'+skyScenery)||el.hidden||el.matches('img[aria-hidden=true],img[alt=""]')||el.matches(skyScenery)&&Number(getComputedStyle(el).opacity)<.06)continue;
    const r=obstructionRect(el);if(r.width<10||r.height<10||getComputedStyle(el).visibility==='hidden')continue;
    const pad=el.matches(skyScenery)?15:0;let l=r.left-pad,rr=r.right+pad;
    // The header portrait includes transparent side gutters. Preserve the
@@ -1128,18 +1120,18 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(el.matches('.hero .portrait')){l-=5;rr+=5}
    blocks.push({left:l+sx,right:rr+sx,top:r.top+sy-pad,bottom:r.bottom+sy+pad});
   }
-  phoneRects=blocks;
+  phoneRects=blocks;obstacleFrame=null;portraitFrame=null;phoneBlockFrame=null;
   phoneBounds=[...sceneRegistry.values()].map(scene=>{const r=scene.section.getBoundingClientRect();return{scene,top:r.top+sy,bottom:r.bottom+sy}});
   const music=document.getElementById('music');
   const actual=allPlatforms(true).filter(p=>!isFloatingCloud(p));
   const guide=[];const w=vp().w;
   for(const b of phoneBounds){
    if(b.scene.id==='music')continue;
-   const rowStep=b.scene.id==='memories'?115:94;
+   const rowStep=b.scene.id==='memories'?115:(mobile()?94:125);
    for(let yy=b.top+104;yy<b.bottom-20;yy+=rowStep){
     for(const f of [.10,.90,.24,.76,.5]){
-     const x=clamp(w*f,33,w-33)+sx;
-     const footprint={left:x-33,right:x+33,top:yy-72,bottom:yy+23};
+     const pad=mobile()?33:47,z=pixelSize();const x=clamp(w*f,pad,w-pad)+sx;
+     const footprint={left:x-pad,right:x+pad,top:yy-z.h*.79,bottom:yy+23};
      if(blocks.some(r=>overlap(footprint,r)>10))continue;
      guide.push({x,y:yy,key:'guide:'+b.scene.id+':'+Math.round(x)+':'+Math.round(yy),id:b.scene.id,scene:b.scene,kind:'cloud',guide:true});
     }
@@ -1156,7 +1148,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  }
  function phoneRefresh(){clearTimeout(phoneBuildTimer);phoneBuildTimer=setTimeout(()=>{if(scrolling||target){phoneRefresh();return}measurePhone();scheduleChoose()},250)}
  function phonePlan(){
-  chooseFrame=0;if(!mobile()){choose();return}if(target)return;
+  chooseFrame=0;if(target)return;
   const boot=document.getElementById('lv-boot-screen');if(boot&&getComputedStyle(boot).display!=='none'&&getComputedStyle(boot).visibility!=='hidden'&&Number(getComputedStyle(boot).opacity)>.2){setTimeout(scheduleChoose,250);return}
   if(!phoneMap){const was=scrolling;scrolling=false;measurePhone();scrolling=was}
   if(!phoneMap)return;
@@ -1191,11 +1183,12 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const same=preferred.filter(p=>p.id===scene?.id);
   const candidates=same.length?same:preferred;
   const safeCurrent=current&&visibleFrame(current)&&landingClear(current,blocks)&&actor.style.visibility!=='hidden'&&(!needsCloud(current)||fallbackCloud.style.visibility==='visible');
+  if(safeCurrent&&!scrolling){if(!speechOpen)placeDots();return}
   let next=null;
   // An actual postcard skip begins before the old card leaves the screen.
   if(safeCurrent&&isCardPlatform(current)&&scrolling&&scrollProgress>=18){
    const candidate=phoneMap.points.find(p=>isCardPlatform(p)&&p.n===current.n+travelDirection&&visibleFrame(p)&&landingClear(p,blocks));
-   if(candidate&&dist(candidate)<520)next=candidate;
+   if(candidate&&dist(candidate)<520&&routeClear(current,candidate,blocks))next=candidate;
   }
   // Every section has the same visible takeoff, airborne pose and landing.
   // Direction is determined by the reader, including upward scrolling.
@@ -1230,30 +1223,26 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(nearExit){const ahead=visible.filter(p=>p.key!==current.key&&travelDirection*(screenOf(p).y-q.y)>42&&dist(p)<230&&routeClear(current,p,blocks));ahead.sort((a,b)=>dist(a)-dist(b));next=ahead[0]||null}
   }
   if(!next&&(!safeCurrent||isFloatingCloud(current)||!current||current.id!==scene?.id)){
-   const list=candidates.filter(p=>!safeCurrent||dist(p)<(isFloatingCloud(current)?340:220));
-   list.sort((a,b)=>{
-    const score=p=>dist(p)+(current&&!routeClear(current,p,blocks)?230:0)+(p.id===scene?.id?0:80);
-    return score(a)-score(b)
-   });
-   next=list[0]||null;
+   const list=candidates.filter(p=>!safeCurrent||(dist(p)<(isFloatingCloud(current)?340:220)&&routeClear(current,p,blocks)));
+   let bestScore=Infinity;for(const p of list){const score=dist(p)+(current&&!routeClear(current,p,blocks)?230:0)+(p.id===scene?.id?0:80);if(score<bestScore){bestScore=score;next=p}}
   }
   if(!next&&safeCurrent&&actor.style.visibility!=='hidden'){
     const q=screenOf(current),nearExit=travelDirection>0?q.y<L.y1+100:q.y>L.y2-100;
     if(scrolling&&(nearExit||(isFloatingCloud(current)&&scrollProgress>85))){
       const preferred={x:clamp(q.x+(travelDirection>0?(q.x<v.w*.5?42:-42):0),L.x1,L.x2),y:clamp(q.y+travelDirection*100,L.y1,L.y2)};
       const bridge=safeCloud(preferred);
-      if(dist(bridge)>32&&routeClear(current,bridge,blocks))next=bridge;
+      if(bridge&&dist(bridge)>32&&routeClear(current,bridge,blocks))next=bridge;
     }
     if(!next){if(!scrolling)arrived(current);return}
   }
-  if(!next){const guides=(phoneMap.guide||[]).filter(p=>visibleFrame(p)&&landingClear(p,blocks));guides.sort((a,b)=>dist(a)-dist(b));next=guides[0]||safeCloud({x:origin.x,y:v.top+v.h*.62})}
+  if(!next){const guides=(phoneMap.guide||[]).filter(p=>visibleFrame(p)&&landingClear(p,blocks));guides.sort((a,b)=>dist(a)-dist(b));next=guides[0]||findClearLanding({x:origin.x,y:v.top+v.h*.62},blocks);if(!next)return}
   if(!current){if(next.id==='hero'&&!scrolling)firstEntrance(next);else arrived(next);return}
-  if(dist(next)<6){arrived(next);return}
+  if(dist(next)<6||!!current.compact!==!!next.compact){arrived(next);return}
   scrollProgress=0;
-  if(!safeCurrent||dist(next)>520){arrived(next);return}
+  if(!safeCurrent||dist(next)>520){const dock=findClearLanding(origin,blocks);if(dock)recoverLanding(dock);else arrived(next);return}
   jumpTo(next)
  }
- function scheduleChoose(){if(!chooseFrame)chooseFrame=requestAnimationFrame(mobile()?phonePlan:choose)}
+ function scheduleChoose(){if(!chooseFrame)chooseFrame=requestAnimationFrame(phonePlan)}
  function phoneCurveStep(dy,blocks){
   if(!current||current.kind!=='curve'||!dy||!phoneMap)return false;
   const group=phoneMap.points.filter(p=>p.kind==='curve'&&p.id===current.id&&p.exit===current.exit).sort((a,b)=>a.x-b.x);
@@ -1269,10 +1258,11 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    if(Math.abs(x-current.x)<.3)continue;
    let i=group.findIndex(p=>p.x>=x);if(i<1)i=1;
    const a=group[i-1],b=group[i],f=clamp((x-a.x)/(b.x-a.x||1),0,1);
-   const p={...current,x,y:a.y+(b.y-a.y)*f,localX:a.localX+(b.localX-a.localX)*f};
+   let p={...current,x,y:a.y+(b.y-a.y)*f,localX:a.localX+(b.localX-a.localX)*f};
+   const live=current.scene?.curvePoint(p.localX,current.exit);if(live)p={...p,...pointInScene(current.scene,live),localX:live.x};
    if(!visibleFrame(p)||!landingClear(p,blocks))continue;
    walkDir=dir;strideDistance+=Math.abs(x-current.x);const phase=Math.floor(strideDistance/7)%4;
-   current=p;show(p,{step:phase===0?0:phase===2?1:-1,facing:dir});showFallback(p);return true
+   current=p;if(show(p,{step:phase===0?0:phase===2?1:-1,facing:dir}))showFallback(p);return true
   }return false
  }
  function phoneCarry(){
@@ -1282,65 +1272,45 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const dy=pendingStride;pendingStride=0;if(target)return;
   const blocks=importantRects(),v=vp(),L=limits();
   if(current&&visibleFrame(current)&&landingClear(current,blocks)){
-   show(current);showFallback(current)
+   // Continuous walking along actual wave instead of standing motionless
+   // until a queued hop. Movement responds to the same scroll delta.
+   if(current.kind==='curve'&&current.id==='hero'&&dy&&phoneCurveStep(dy,blocks)){}else if(actor.style.visibility!=='visible'||needsCloud(current)&&fallbackCloud.style.visibility!=='visible'){show(current);showFallback(current)}
    // Prepare the next landing before his current surface leaves the visible
    // screen, rather than repositioning only after an off-screen snap.
-   const q=screenOf(current),nearExit=travelDirection>0?q.y<L.y1+150:q.y>L.y2-150;
+   const q=screenOf(current),nearExit=travelDirection>0?q.y<L.y1+Math.min(190,v.h*.35):q.y>L.y2-Math.min(190,v.h*.35);
    if(nearExit||scrollProgress>=(isCardPlatform(current)?18:24)||isFloatingCloud(current)){
-    if(performance.now()-phoneLastPlan>35){phoneLastPlan=performance.now();scheduleChoose()}
+    if(performance.now()-phoneLastPlan>85){phoneLastPlan=performance.now();scheduleChoose()}
    }
   }else{
    const q=clampScreen(lastScreen||{x:v.w*.75,y:v.h*.6});
-   const visible=phoneMap.points.filter(p=>visibleFrame(p)&&landingClear(p,blocks));
-   visible.sort((a,b)=>Math.hypot(screenOf(a).x-q.x,screenOf(a).y-q.y)-Math.hypot(screenOf(b).x-q.x,screenOf(b).y-q.y));
-   const guides=(phoneMap.guide||[]).filter(p=>visibleFrame(p)&&landingClear(p,blocks));guides.sort((a,b)=>Math.hypot(screenOf(a).x-q.x,screenOf(a).y-q.y)-Math.hypot(screenOf(b).x-q.x,screenOf(b).y-q.y));
-   const next=visible[0]||guides[0]||safeCloud(q);
-   // A fast flick may outrun the original platform. Re-enter with an
-   // animated hop from the edge the reader came from, not a teleport.
-   if(current&&scrolling&&!reduced.matches){
-    const origin=screenOf(current);
-    const fromY=clamp(origin.y,travelDirection>0?L.y1-45:L.y1,travelDirection>0?L.y2:L.y2+45);
-    current=pointOf(clamp(origin.x,L.x1,L.x2),fromY,{...next,kind:'airborne'});jumpTo(next)
-   } else {arrived(next);scheduleChoose()}
+   const next=findClearLanding(q,blocks);
+   if(next){recoverLanding(next);scheduleChoose()}
+   else scheduleChoose()
   }
  }
 
- function carry(){
-  if(handleFinale())return;
-  if(musicOnly()){hideAll();return}
-  if(target)return; // the running route follows the actual document.
-  if(!current){scheduleChoose();return}
-  if(current.kind==='curve'&&current.scene){const pp=current.scene.curvePoint(current.localX,current.exit);if(pp)current={...current,...pointInScene(current.scene,pp)}}
-  if(visibleFrame(current)&&landingClear(current,importantRects())){
-   show(current);showFallback(current);
-  }else{
-   // Only when a surface has left the safe viewing area is a bridge cloud
-   // necessary. It is placed beneath him at the viewport edge, never flown.
-   const q=clampScreen(screenOf(current));
-   const dock=safeCloud(q);current=dock;show(dock);showFallback(dock);
-  }
-  if(performance.now()-lastPlan>200){lastPlan=performance.now();scheduleChoose()}
- }
  let carryFrame=0;
  function onScroll(){
   const nowY=vY(),dy=nowY-lastScrollY;lastScrollY=nowY;
   if(postcardHold&&!scrolling&&(postcardFlipSettling||Math.abs(dy)<=1))return;
+  if(Math.abs(dy)<.1)return;
   if(Math.abs(dy)>1){postcardHold=null;postcardFlipSettling=false;travelDirection=dy>0?1:-1;scrollProgress=Math.min(180,scrollProgress+Math.abs(dy));pendingStride=clamp(pendingStride+dy,-80,80)}
   if(!scrolling){scrolling=true;bridgeSteps=0;clearTimeout(waveTimer);clearTimeout(dotDelay);hideSpeech(false,false);dots.style.visibility='hidden'}else if(speechOpen){hideSpeech(false,false);dots.style.visibility='hidden'}
-  if(!carryFrame)carryFrame=requestAnimationFrame(()=>{carryFrame=0;if(mobile())phoneCarry();else carry()});clearTimeout(scrollStopTimer);
-  const seq=++scrollEpoch;scrollStopTimer=setTimeout(()=>{if(seq!==scrollEpoch)return;scrolling=false;pendingStride=0;if(!target){if(finaleMode!=='normal'){measureFinale();scheduleChoose();return}if(pendingTalk&&current&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else scheduleChoose()}},220)
+  if(!carryFrame)carryFrame=requestAnimationFrame(()=>{carryFrame=0;phoneCarry()});clearTimeout(scrollStopTimer);
+  const seq=++scrollEpoch;scrollStopTimer=setTimeout(()=>{if(seq!==scrollEpoch)return;scrolling=false;pendingStride=0;if(!target){if(finaleMode!=='normal'){measureFinale();scheduleChoose();return}if(pendingTalk&&current&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else scheduleChoose()}},140)
  }
  const releasePostcardHold=()=>{postcardHold=null;postcardFlipSettling=false};
  addEventListener('wheel',releasePostcardHold,{passive:true});
  addEventListener('touchmove',releasePostcardHold,{passive:true});
  addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target.closest('button,input,textarea,select,[contenteditable]'))releasePostcardHold()});
  addEventListener('scroll',onScroll,{passive:true});
- addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneRefresh();onScroll()},{passive:true});
- window.visualViewport?.addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneRefresh();onScroll()},{passive:true});
+ addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneBounds=null;if(finaleMode==='normal'&&target){++epoch;cancelAnimationFrame(animationFrame);target=null;route=null;landingCloud.style.visibility='hidden'}phoneRefresh();scheduleChoose();onScroll()},{passive:true});
+ window.visualViewport?.addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneRefresh();scheduleChoose();onScroll()},{passive:true});
  window.visualViewport?.addEventListener('scroll',onScroll,{passive:true});
+ const mapResize=new ResizeObserver(()=>{phoneRefresh()});for(const sc of sceneRegistry.values())mapResize.observe(sc.section);
  addEventListener('load',()=>{phoneRefresh();scheduleChoose()},{once:true});document.fonts?.ready.then(phoneRefresh);addEventListener('lv:content',phoneRefresh);addEventListener('lv:facts',phoneRefresh);document.addEventListener('click',e=>{if(mobile()&&!e.target.closest('.lv-mini-viewport,.lv-real-postcard'))phoneRefresh()},{passive:true});atlas.addEventListener('load',()=>{if(current)show(current);else scheduleChoose()},{once:true});
  const grid=document.getElementById('lv-postcards');if(grid){
-  new MutationObserver(()=>{if(!scrolling&&!target)scheduleChoose()}).observe(grid,{childList:true});
+  new MutationObserver(()=>{phoneRefresh();if(!scrolling&&!target)scheduleChoose()}).observe(grid,{childList:true});
   grid.addEventListener('click',e=>{
    const card=e.target.closest('.lv-real-postcard');if(!card||e.target.closest('.lv-video-toggle'))return;
    // A card-cloud is its own platform. Association with a postcard is
@@ -1350,8 +1320,8 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
     scrolling=false;pendingStride=0;scrollProgress=0;clearTimeout(scrollStopTimer);cancelAnimationFrame(carryFrame);carryFrame=0;
     postcardHold={...current};postcardFlipSettling=true;clearTimeout(postcardFlipTimer);
     postcardFlipTimer=setTimeout(()=>{
-     postcardFlipSettling=false;blockCache=null;portraitFrame=null;phoneBlockFrame=null;
-     if(mobile())phoneRefresh();else scheduleChoose()
+     postcardFlipSettling=false;blockCache=null;portraitFrame=null;phoneBlockFrame=null;obstacleFrame=null;
+     phoneRefresh()
     },850);
     return
    }
@@ -1359,24 +1329,24 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    const origin=lastScreen||screenOf(current),all=allPlatforms(),others=all.filter(p=>isCardPlatform(p)&&p.card!==card&&visibleFrame(p)&&landingClear(p,importantRects()));
    others.sort((a,b)=>Math.hypot(screenOf(a).x-origin.x,screenOf(a).y-origin.y)-Math.hypot(screenOf(b).x-origin.x,screenOf(b).y-origin.y));
    const nearby=others.find(p=>Math.hypot(screenOf(p).x-origin.x,screenOf(p).y-origin.y)<230);
-   const dock=safeCloud({x:origin.x+(origin.x<vp().w*.5?65:-65),y:origin.y+65});jumpTo(nearby||dock,true)
+   const dock=findClearLanding({x:origin.x+(origin.x<vp().w*.5?65:-65),y:origin.y+65});if(nearby||dock)jumpTo(nearby||dock,true)
   },true)
  }
  scheduleChoose();
  setTimeout(phoneRefresh,1400);setTimeout(phoneRefresh,2400);
  setInterval(()=>{
-  if(!current||target||scrolling||!['hero','snapchat'].includes(current.id)||musicOnly()||document.visibilityState==='hidden')return;
+  if(!current||target||scrolling||postcardHold||finaleMode!=='normal'||musicOnly()||document.visibilityState==='hidden')return;
   if(current.kind==='sky-cloud'){const home=originalHeroCloud();if(home&&visibleFrame(home)&&landingClear(home,importantRects())){current=home;show(home);if(speechOpen)placeSpeech();else placeDots();return}}
   const q=screenOf(current),body=characterBox(q.x,q.y),portraits=portraitRects();
   const cloud={left:q.x-32,right:q.x+32,top:q.y-7,bottom:q.y+23};
   const blocked=actor.style.visibility==='hidden'||portraits.some(r=>overlap(body,r)>1||(needsCloud(current)&&overlap(cloud,r)>1))||(inSnapSection(current)&&(!needsCloud(current)||fallbackCloud.style.visibility!=='visible'));
   if(blocked){
-   hideSpeech(false,false);dots.style.visibility='hidden';actor.style.visibility='hidden';tapActor.style.visibility='hidden';fallbackCloud.style.visibility='hidden';scheduleChoose();
+   hideSpeech(false,false);dots.style.visibility='hidden';const dock=findClearLanding(clampScreen(screenOf(current)));if(dock)recoverLanding(dock);else scheduleChoose();
   }else if(speechOpen&&portraits.some(r=>{const b=speech.getBoundingClientRect();return overlap(b,r)>1})){hideSpeech(false,true)}
  },160);
 
  // The original hero hill animates independently. While standing on it,
  // keep the feet locked to the curve instead of drifting above the line.
- setInterval(()=>{if(!mobile()&&!target&&!scrolling&&current?.kind==='curve'&&current.id==='hero'&&!current.exit&&current.scene&&!musicOnly()){const pp=current.scene.curvePoint(current.localX,current.exit);if(pp){const p={...current,...pointInScene(current.scene,pp)};if(visibleFrame(p)){current=p;show(p);if(speechOpen)placeSpeech();else if(dots.style.visibility==='visible')placeDots()}}}},100);
+ setInterval(()=>{if(!target&&!scrolling&&current?.kind==='curve'&&current.id==='hero'&&!current.exit&&current.scene&&!musicOnly()){const pp=current.scene.curvePoint(current.localX,current.exit);if(pp){const p={...current,...pointInScene(current.scene,pp)};if(visibleFrame(p)){current=p;show(p);if(speechOpen)placeSpeech();else if(dots.style.visibility==='visible')placeDots()}}}},100);
 })();
 })();
