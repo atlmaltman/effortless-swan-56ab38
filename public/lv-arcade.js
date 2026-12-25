@@ -447,7 +447,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    points.push({...p,y:p.y-(mobile()?30:40),key:'postcard-side:'+i,kind:'card-cloud',id:'memories',scene:sceneRegistry.get('memories'),card,n:i});}});
   return points;
  }
- let blockCache=null,phoneBlockFrame=null;
+ let blockCache=null,phoneBlockFrame=null,postcardHold=null,postcardFlipSettling=false,postcardFlipTimer=0;
  const skyScenery='.hero .lv-orb,.hero .lv-system,.hero #gh-planetA,.hero #gh-planetB,.hero .orbiting-moon';
  // Portraits have their own scroll/entrance transforms. Their live bounding
  // boxes must never be taken from the static map of other page elements.
@@ -966,10 +966,43 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   finaleAnim=requestAnimationFrame(descend);
  }
+ function portfolioRise(point){
+  stopFinaleTimers();hideAll();finaleMode='portfolio-rise';target=point;
+  actor.dataset.scene='portfolio';actor.dataset.platform='curve';
+  const start=performance.now(),duration=950,z=pixelSize();
+  function rise(now){
+   if(finaleMode!=='portfolio-rise')return;
+   const p=refreshPortfolioPoint(point),t=reduced.matches?1:Math.min(1,(now-start)/duration);
+   if(t<.64){
+    const u=t/.64,y=p.y+(z.h+8)*(1-u)*(1-u);
+    show({...p,y},{portal:true,borderY:p.y,jump:true,facing:1});
+   }else{
+    const u=(t-.64)/.36;
+    show({...p,y:p.y-25*Math.sin(Math.PI*u)},{portal:true,jump:true,squash:u>.87?.12*Math.sin(Math.PI*(u-.87)/.13):0,facing:1});
+   }
+   if(t<1)finaleAnim=requestAnimationFrame(rise);
+   else{
+    finaleMode='normal';finaleAnim=0;target=null;
+    if(visibleFrame(p)&&landingClear(p,importantRects()))arrived(p);else{hideAll();scheduleChoose()}
+   }
+  }
+  finaleAnim=requestAnimationFrame(rise)
+ }
  function handleFinale(){
   if(!musicScene)return false;
   if(!finaleMap)measureFinale();if(!finaleMap)return false;
   const v=vp(),sy=vY(),gate=finaleMap.exitY,viewLine=sy+v.top+v.h*.79;
+  if(finaleMode==='portfolio-rise')return true;
+  if(travelDirection<0&&['gap','done','dance','music-exit'].includes(finaleMode)){
+   const blocks=importantRects();
+   const reverse=(finaleMap.exits||[finaleMap.exit]).map(refreshPortfolioPoint).filter(p=>visibleFrame(p)&&landingClear(p,blocks));
+   if(reverse.length){
+    const origin=lastRendered||finaleMap.exit;
+    reverse.sort((a,b)=>Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
+    portfolioRise(reverse[0]);return true
+   }
+  }
+  if(travelDirection<0&&finaleMode==='normal')return false;
   if(viewLine<gate-20){
    if(finaleMode!=='normal'){stopFinaleTimers();hideAll();finaleMode='normal'}
    return false;
@@ -1007,9 +1040,19 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   return true;
  }
+ function holdPostcardCloud(){
+  if(!postcardHold||scrolling||target)return false;
+  if(!current||!needsCloud(current)||current.key!==postcardHold.key){postcardHold=null;return false}
+  if(postcardFlipSettling)return true;
+  if(!visibleFrame(postcardHold)||!landingClear(postcardHold,importantRects())){postcardHold=null;return false}
+  current=postcardHold;show(current);showFallback(current);
+  if(speechOpen)placeSpeech();else placeDots();
+  return true
+ }
  function choose(){
   chooseFrame=0;
   if(handleFinale())return;
+  if(holdPostcardCloud())return;
   if(musicOnly()){hideAll();return}
   if(target)return;
   const boot=document.getElementById('lv-boot-screen');if(boot&&getComputedStyle(boot).display!=='none'&&getComputedStyle(boot).visibility!=='hidden'&&Number(getComputedStyle(boot).opacity)>.2){setTimeout(scheduleChoose,220);return}
@@ -1104,7 +1147,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   }
   phoneMap={points:actual,guide,musicY:music?music.getBoundingClientRect().top+sy:null};
   phoneRevision++;measureFinale();
-  if(current&&current.kind!=='fallback-cloud'&&current.id!=='music'){
+  if(current&&!postcardHold&&current.kind!=='fallback-cloud'&&current.id!=='music'){
    if(current.kind==='curve'){
     const group=phoneMap.points.filter(p=>p.kind==='curve'&&p.id===current.id&&p.exit===current.exit).sort((a,b)=>a.x-b.x);
     if(group.length>=2){const x=clamp(current.x,group[0].x,group.at(-1).x);let i=group.findIndex(p=>p.x>=x);if(i<1)i=1;const a=group[i-1],b=group[i],f=clamp((x-a.x)/(b.x-a.x||1),0,1);const next={...current,x,y:a.y+(b.y-a.y)*f,localX:a.localX+(b.localX-a.localX)*f};if(visibleFrame(next))current=next}
@@ -1119,6 +1162,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   if(!phoneMap)return;
 
   if(handleFinale())return;
+  if(holdPostcardCloud())return;
   if(musicOnly()){hideAll();return}
   const v=vp(),L=limits(),scene=currentScene(),blocks=importantRects(),origin=lastScreen||{x:v.w*.78,y:v.h*.64};
   // At the very top, start in the quiet side of the sky, well above
@@ -1280,20 +1324,38 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  let carryFrame=0;
  function onScroll(){
   const nowY=vY(),dy=nowY-lastScrollY;lastScrollY=nowY;
-  if(Math.abs(dy)>1){travelDirection=dy>0?1:-1;scrollProgress=Math.min(180,scrollProgress+Math.abs(dy));pendingStride=clamp(pendingStride+dy,-80,80)}
+  if(postcardHold&&!scrolling&&(postcardFlipSettling||Math.abs(dy)<=1))return;
+  if(Math.abs(dy)>1){postcardHold=null;postcardFlipSettling=false;travelDirection=dy>0?1:-1;scrollProgress=Math.min(180,scrollProgress+Math.abs(dy));pendingStride=clamp(pendingStride+dy,-80,80)}
   if(!scrolling){scrolling=true;bridgeSteps=0;clearTimeout(waveTimer);clearTimeout(dotDelay);hideSpeech(false,false);dots.style.visibility='hidden'}else if(speechOpen){hideSpeech(false,false);dots.style.visibility='hidden'}
   if(!carryFrame)carryFrame=requestAnimationFrame(()=>{carryFrame=0;if(mobile())phoneCarry();else carry()});clearTimeout(scrollStopTimer);
   const seq=++scrollEpoch;scrollStopTimer=setTimeout(()=>{if(seq!==scrollEpoch)return;scrolling=false;pendingStride=0;if(!target){if(finaleMode!=='normal'){measureFinale();scheduleChoose();return}if(pendingTalk&&current&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else scheduleChoose()}},220)
  }
+ const releasePostcardHold=()=>{postcardHold=null;postcardFlipSettling=false};
+ addEventListener('wheel',releasePostcardHold,{passive:true});
+ addEventListener('touchmove',releasePostcardHold,{passive:true});
+ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target.closest('button,input,textarea,select,[contenteditable]'))releasePostcardHold()});
  addEventListener('scroll',onScroll,{passive:true});
- addEventListener('resize',()=>{finaleMap=null;phoneRefresh();onScroll()},{passive:true});
- window.visualViewport?.addEventListener('resize',()=>{finaleMap=null;phoneRefresh();onScroll()},{passive:true});
+ addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneRefresh();onScroll()},{passive:true});
+ window.visualViewport?.addEventListener('resize',()=>{postcardHold=null;postcardFlipSettling=false;finaleMap=null;phoneRefresh();onScroll()},{passive:true});
  window.visualViewport?.addEventListener('scroll',onScroll,{passive:true});
- addEventListener('load',()=>{phoneRefresh();scheduleChoose()},{once:true});document.fonts?.ready.then(phoneRefresh);addEventListener('lv:content',phoneRefresh);addEventListener('lv:facts',phoneRefresh);document.addEventListener('click',e=>{if(mobile()&&!e.target.closest('.lv-mini-viewport'))phoneRefresh()},{passive:true});atlas.addEventListener('load',()=>{if(current)show(current);else scheduleChoose()},{once:true});
+ addEventListener('load',()=>{phoneRefresh();scheduleChoose()},{once:true});document.fonts?.ready.then(phoneRefresh);addEventListener('lv:content',phoneRefresh);addEventListener('lv:facts',phoneRefresh);document.addEventListener('click',e=>{if(mobile()&&!e.target.closest('.lv-mini-viewport,.lv-real-postcard'))phoneRefresh()},{passive:true});atlas.addEventListener('load',()=>{if(current)show(current);else scheduleChoose()},{once:true});
  const grid=document.getElementById('lv-postcards');if(grid){
   new MutationObserver(()=>{if(!scrolling&&!target)scheduleChoose()}).observe(grid,{childList:true});
   grid.addEventListener('click',e=>{
-   const card=e.target.closest('.lv-real-postcard');if(!card||e.target.closest('.lv-video-toggle')||current?.card!==card||scrolling)return;
+   const card=e.target.closest('.lv-real-postcard');if(!card||e.target.closest('.lv-video-toggle'))return;
+   // A card-cloud is its own platform. Association with a postcard is
+   // only for navigation, not physical contact with the flipping paper.
+   // Keep a nearby cloud exactly where it is and recheck after the turn.
+   if(current&&!target&&needsCloud(current)&&['memories','socials'].includes(current.id)){
+    scrolling=false;pendingStride=0;scrollProgress=0;clearTimeout(scrollStopTimer);cancelAnimationFrame(carryFrame);carryFrame=0;
+    postcardHold={...current};postcardFlipSettling=true;clearTimeout(postcardFlipTimer);
+    postcardFlipTimer=setTimeout(()=>{
+     postcardFlipSettling=false;blockCache=null;portraitFrame=null;phoneBlockFrame=null;
+     if(mobile())phoneRefresh();else scheduleChoose()
+    },850);
+    return
+   }
+   if(current?.kind!=='postcard'||current.card!==card)return;
    const origin=lastScreen||screenOf(current),all=allPlatforms(),others=all.filter(p=>isCardPlatform(p)&&p.card!==card&&visibleFrame(p)&&landingClear(p,importantRects()));
    others.sort((a,b)=>Math.hypot(screenOf(a).x-origin.x,screenOf(a).y-origin.y)-Math.hypot(screenOf(b).x-origin.x,screenOf(b).y-origin.y));
    const nearby=others.find(p=>Math.hypot(screenOf(p).x-origin.x,screenOf(p).y-origin.y)<230);
