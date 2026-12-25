@@ -359,7 +359,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  const originalPlanet=document.querySelector('.hero .universe-entry .little-universe');if(originalPlanet){const icon=originalPlanet.cloneNode(true);icon.setAttribute('aria-hidden','true');icon.classList.add('lv-mini-speech-planet');const ids=new Map();icon.querySelectorAll('[id]').forEach(n=>{const old=n.id,next='one-mini-'+old;ids.set(old,next);n.id=next});icon.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes]){let v=a.value;for(const [old,next] of ids){v=v.replaceAll('url(#'+old+')','url(#'+next+')');if(v==='#'+old)v='#'+next}if(v!==a.value)n.setAttribute(a.name,v)}});speech.append(icon)}
  const speechText=make('span','lv-mini-speech-text');speech.append(speechText);host.append(speech);
  const dots=make('button','lv-mini-dots','•••');dots.type='button';dots.setAttribute('aria-label','Tap to talk to Mini Luke');host.append(dots);
- let scrollStopTimer=0,readingTimer=0,typeTimer=0,hideTimer=0,scrolling=false,speechEpoch=0,speechReady=false,speechOpen=false,lastTalkKey='',fallbackPoint=null,fallbackSerial=0,pendingTalk=false,currentLine='';
+ let tapTimes=[],angerLevel=0,angerTimer=0,pendingAnger='',scrollStopTimer=0,readingTimer=0,typeTimer=0,hideTimer=0,scrolling=false,speechEpoch=0,speechReady=false,speechOpen=false,lastTalkKey='',fallbackPoint=null,fallbackSerial=0,pendingTalk=false,currentLine='';
  const talkVisits=new Map();
  const quips={hero:['Yes, the cowboy hat is part of the uniform.','Welcome to my universe. I promise the gravity usually works.','I may be tiny, but the personality isn’t.'],socials:['Life is a highlight reel. The bloopers are my favorite part.','The camera eats first. Obviously.'],facebook:['The lava lamp has been promoted to co-host.','A little vintage, a little chaotic, all me.'],snapchat:['A wise man once said: never text me just “k.”','The mood ring knows too much.'],linkedin:['Big Luke has a résumé. Tiny Luke has a hat.','Multitasking is my cardio.'],portfolio:['I made this. And yes, I made myself tiny, too.','Some people collect hobbies. I collect projects.'],pets:['Elmo runs PR. Skylar approves nothing.','The pets are the bosses. I’m just on payroll.'],memories:['These postcards are my favorite places to hang out. Literally.','Elmo has better camera angles than I do.','Flip a postcard if you dare. My balance is questionable.'],blog:['A whole journal, because apparently I have stories.','The plot twist? I’m still writing it.'],music:['Look, I’ve got moves!','Tiny boots, big dance energy.','I call this the Lukeverse Shuffle.']};
  const outfits=Object.keys(wardrobe);
@@ -557,35 +557,58 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   aimTail(dots,{x:best.x,y:best.y,w,h},q,z);positionOverlay(dots,best.x+window.scrollX,best.y+vY());dots.style.visibility='visible';dots.classList.remove('is-leaving');dots.classList.add('is-ready')
  }
  function placeSpeech(){
-  if(!current)return false;
-  const p=current,scene=speechScene(),q=clampScreen(screenOf(p)),v=vp(),z=pixelSize(),w=speech.offsetWidth||280,h=speech.offsetHeight||110;
-  const cx=x=>clamp(x,v.left+10,v.left+v.w-w-10),cy=y=>clamp(y,v.top+10,v.top+v.h-h-10);
-  const st=scene?.stage?.getBoundingClientRect(),blocks=importantRects();let choices=[];
-  if(st&&st.top<v.top+v.h-40&&st.bottom>v.top+40)choices.push({x:cx(st.left+Math.min(116,st.width*.35)),y:cy(st.top)});
-  choices.push({x:cx(q.x+z.w*.31+8),y:cy(q.y-h-25)},{x:cx(q.x-w-z.w*.31-8),y:cy(q.y-h-25)},{x:cx(q.x-w/2),y:cy(q.y-z.h-h-7)},{x:cx(q.x-w/2),y:cy(q.y+12)});
-  const actorBox=characterBox(q.x,q.y,z);
-  // Test the actual gaps between content blocks, not just the four sides
-  // of the character. This keeps text legible when a phone is crowded.
-  const xs=[cx(q.x-w/2),cx(v.left+10),cx(v.left+v.w-w-10),cx(v.left+(v.w-w)*.5)];
-  const ys=[cy(q.y-h-20),cy(q.y+12),cy(v.top+12),cy(v.top+v.h-h-14),...blocks.flatMap(b=>[cy(b.bottom+7),cy(b.top-h-7)])];
-  for(const x of xs)for(const y of ys)choices.push({x,y});
-  const ranked=choices.map(a=>{const b={left:a.x,right:a.x+w,top:a.y,bottom:a.y+h};return{...a,score:blocks.reduce((sum,r)=>sum+overlap(b,r),0)*12+overlap(b,actorBox)*80+Math.hypot(a.x+w/2-q.x,a.y+h/2-q.y)*.75}}).sort((a,b)=>a.score-b.score);
-  const best=ranked[0];if(!best)return false;positionOverlay(speech,best.x+window.scrollX,best.y+vY());aimTail(speech,{x:best.x,y:best.y,w,h},q,z);return true
+  if(!current||target||scrolling||actor.style.visibility==='hidden')return false;
+  const p=lastRendered||current,q=screenOf(p),v=vp(),z=pixelSize(),w=speech.offsetWidth||200,h=speech.offsetHeight||70;
+  const cx=x=>clamp(x,v.left+8,v.left+v.w-w-8),cy=y=>clamp(y,v.top+8,v.top+v.h-h-8);
+  const head={x:q.x,y:q.y-z.h*.69},body=characterBox(q.x,q.y,z),blocks=importantRects();
+  const choices=[];
+  // Only use spaces immediately beside, above, or below the speaker.
+  // Never search unrelated gaps elsewhere on the screen.
+  for(const side of [1,-1])for(const offset of [-.5,-.25,0,.25,.55]){
+   const x=side>0?body.right+9:body.left-w-9;
+   choices.push({x:cx(x),y:cy(head.y-h*.5+h*offset)})
+  }
+  for(const offset of [0,-w*.25,w*.25]){
+   choices.push({x:cx(head.x-w*.5+offset),y:cy(body.top-h-8)});
+   choices.push({x:cx(head.x-w*.5+offset),y:cy(body.bottom+10)})
+  }
+  function separation(a){
+   return Math.hypot(clamp(head.x,a.x,a.x+w)-head.x,clamp(head.y,a.y,a.y+h)-head.y)
+  }
+  const ranked=choices.map(a=>{
+   const b={left:a.x,right:a.x+w,top:a.y,bottom:a.y+h};
+   const near=separation(a),cover=blocks.reduce((sum,r)=>sum+overlap(b,r),0),self=overlap(b,body);
+   return{...a,near,cover,self,score:cover*14+self*250+near*5}
+  }).filter(a=>a.near<=54&&a.self<10).sort((a,b)=>a.score-b.score);
+  // Prefer no obstruction. Even on very crowded screens, proximity
+  // outranks a detached bubble in a completely unrelated blank area.
+  const best=ranked[0];if(!best)return false;
+  positionOverlay(speech,best.x+window.scrollX,best.y+vY());aimTail(speech,{x:best.x,y:best.y,w,h},q,z);
+  speech.dataset.anchorX=String(p.x);speech.dataset.anchorY=String(p.y);return true
  }
  function hideSpeech(pop=true,offerDots=false){
   const token=++speechEpoch;clearTimeout(readingTimer);clearTimeout(typeTimer);clearTimeout(hideTimer);speechOpen=false;speechReady=false;
   speech.classList.remove('is-open');if(pop&&getComputedStyle(speech).visibility==='visible'){speech.classList.add('is-leaving');hideTimer=setTimeout(()=>{if(token!==speechEpoch)return;speech.classList.remove('is-leaving');speech.style.visibility='hidden';if(offerDots&&!scrolling&&!target)placeDots()},220)}else{speech.classList.remove('is-leaving');speech.style.visibility='hidden';if(offerDots&&!scrolling&&!target)placeDots()}
  }
- function say(force=false){
+ function say(force=false,override=''){
   if(!current||target||scrolling||actor.style.visibility==='hidden')return;const scene=speechScene();if(!scene)return;
   const key=scene.id;if(!force&&lastTalkKey===key){placeDots();return}
-  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const text=count?lines[(count-1)%lines.length]:(scene.getText?.()||'Explore the Lukeverse!');talkVisits.set(key,count+1);currentLine=text;
-  applyTheme(speech,scene);dots.style.visibility='hidden';dots.classList.remove('is-ready');speech.style.width=(mobile()?Math.min(242,Math.max(160,vp().w-118)):Math.min(350,Math.max(170,vp().w-96)))+'px';speech.style.height='auto';speechText.textContent=text;speech.style.visibility='hidden';speech.classList.remove('is-leaving');speech.classList.add('is-open');
-  const height=Math.ceil(speech.offsetHeight);speech.style.height=height+'px';if(!placeSpeech()){placeDots();return}
+  lastTalkKey=key;clearTimeout(hideTimer);clearTimeout(readingTimer);clearTimeout(typeTimer);const count=talkVisits.get(key)||0,lines=quips[key]||['Well, hey there, again!'];const angry=override||pendingAnger;pendingAnger='';const text=angry||(count?lines[(count-1)%lines.length]:(scene.getText?.()||'Explore the Lukeverse!'));if(!angry)talkVisits.set(key,count+1);currentLine=text;
+  applyTheme(speech,scene);dots.style.visibility='hidden';dots.classList.remove('is-ready');
+  const compact=mobile()&&(current.kind==='postcard'||scene.id==='memories');
+  speech.classList.toggle('lv-mini-compact',compact);speech.classList.toggle('lv-mini-angry',!!angry);
+  speech.style.width=(mobile()?Math.min(compact?207:232,Math.max(157,vp().w-118)):Math.min(330,Math.max(170,vp().w-96)))+'px';
+  speech.style.height='auto';speechText.textContent=text;speech.style.visibility='hidden';speech.classList.remove('is-leaving');speech.classList.add('is-open');
+  let height=Math.ceil(speech.offsetHeight);if(compact)height=Math.min(height,74);speech.style.height=height+'px';
+  delete speech.dataset.anchorX;delete speech.dataset.anchorY;
+  if(!placeSpeech()&&mobile()&&!compact){
+   speech.classList.add('lv-mini-compact');speech.style.width=Math.min(193,vp().w-100)+'px';speech.style.height='auto';height=Math.ceil(speech.offsetHeight);speech.style.height=Math.min(height,74)+'px';
+   if(!placeSpeech()){speech.classList.remove('is-open');placeDots();return}
+  }else if(!speech.dataset.anchorX){speech.classList.remove('is-open');placeDots();return}
   speechText.textContent='';speechOpen=true;speechReady=false;speech.style.visibility='visible';
   const token=++speechEpoch,letters=Array.from(text);let i=0;
   const finish=()=>{if(token!==speechEpoch)return;speechReady=true;speechText.textContent=text;speech.setAttribute('aria-label',text);readingTimer=setTimeout(()=>hideSpeech(true,true),5000)};
-  const type=()=>{if(token!==speechEpoch)return;if(i>=letters.length){finish();return}speechText.textContent+=letters[i++];typeTimer=setTimeout(type,28)};
+  const type=()=>{if(token!==speechEpoch)return;if(i>=letters.length){finish();return}speechText.textContent+=letters[i++];typeTimer=setTimeout(type,angry?16:28)};
   if(reduced.matches)finish();else typeTimer=setTimeout(type,130);
  }
  function requestTalk(){
@@ -596,7 +619,17 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   dotDelay=setTimeout(()=>{dots.classList.remove('is-leaving');dots.style.visibility='hidden';if(!target&&!scrolling)say(true);else pendingTalk=true},170)
  }
  dots.addEventListener('click',e=>{e.stopPropagation();requestTalk()});
- tapActor.addEventListener('click',e=>{e.stopPropagation();requestTalk()});
+ function pokeActor(){
+  const now=performance.now();tapTimes=tapTimes.filter(t=>now-t<4200);tapTimes.push(now);
+  if(tapTimes.length<4){requestTalk();return}
+  angerLevel=Math.min(3,1+Math.floor((tapTimes.length-4)/2));
+  const lines=['Okay, okay! I can feel those pokes!','EXCUSE ME! These are designer pixel boots.','QUIT POKING MY PIXELS! I’m telling Skylar.'];
+  const line=lines[angerLevel-1];actor.dataset.agitated=String(angerLevel);clearTimeout(angerTimer);
+  angerTimer=setTimeout(()=>{angerLevel=0;tapTimes=[];delete actor.dataset.agitated;if(current&&!target&&!scrolling)show(current)},3900);
+  if(scrolling||target){pendingTalk=true;pendingAnger=line;return}
+  hideSpeech(false,false);if(current){show(current);say(true,line)}
+ }
+ tapActor.addEventListener('click',e=>{e.stopPropagation();pokeActor()});
  speech.addEventListener('click',e=>{e.stopPropagation();if(!speechReady){clearTimeout(typeTimer);speechReady=true;speechText.textContent=currentLine;clearTimeout(readingTimer);readingTimer=setTimeout(()=>hideSpeech(true,true),5000)}else hideSpeech(true,true)});
  let renderSize='',renderPose='',renderMask='',actorFacing=1;
  const spriteFrame=document.createElement('canvas');spriteFrame.width=64;spriteFrame.height=72;const frameCtx=spriteFrame.getContext('2d');frameCtx.imageSmoothingEnabled=false;
@@ -605,8 +638,10 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
   const size=z.w+'x'+z.h;if(renderSize!==size){renderSize=size;actor.style.setProperty('width',z.w+'px','important');actor.style.setProperty('height',z.h+'px','important');actor.style.left='0px';actor.style.top='0px'}
   actor.style.transform='translate3d('+(docX(q.x)-z.w/2).toFixed(2)+'px,'+(docY(q.y)+10*z.scale-z.h).toFixed(2)+'px,0)';
   const clip=opts.borderY!=null?'inset(0 0 '+clamp((point.y+10*z.scale-opts.borderY)/z.h*100,0,100).toFixed(2)+'% 0)':opts.clip?'inset(0 0 '+opts.clip+'% 0)':'none';if(actor.style.clipPath!==clip)actor.style.clipPath=clip;
+  const previous=lastRendered;
   lastScreen=q;lastRendered=pointOf(q.x,q.y,point);
-  if(opts.facing)actorFacing=opts.facing;opts.tilt=Math.round((opts.tilt||0)*20)/20;opts.squash=Math.round((opts.squash||0)*20)/20;const pose=[opts.wave?1:0,opts.step??-1,opts.jump?1:0,actorFacing,opts.tilt||0,opts.squash||0,atlasReady()?1:0,outfit].join(':');
+  if(speechOpen&&(target||scrolling||previous&&Math.hypot(previous.x-lastRendered.x,previous.y-lastRendered.y)>5)){hideSpeech(false,false);dots.style.visibility='hidden'}
+  if(opts.facing)actorFacing=opts.facing;opts.tilt=Math.round((opts.tilt||0)*20)/20;opts.squash=Math.round((opts.squash||0)*20)/20;const pose=[opts.wave?1:0,opts.step??-1,opts.jump?1:0,actorFacing,opts.tilt||0,opts.squash||0,atlasReady()?1:0,outfit,angerLevel].join(':');
   const redraw=renderPose!==pose;
   if(redraw){renderPose=pose;
   frameCtx.clearRect(0,0,64,72);frameCtx.save();frameCtx.translate(32,67);frameCtx.rotate(opts.tilt||0);frameCtx.scale(actorFacing*(1+(opts.squash||0)),1-(opts.squash||0));
@@ -617,7 +652,9 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    frameCtx.drawImage(atlas,cx,cy,cw,cut,l,-h,w,dh);
    for(let j=0;j<2;j++){const sw=Math.round(cw/2),dw=Math.round(w/2),raise=opts.jump?4:(j===opts.step?4:0);frameCtx.drawImage(atlas,cx+j*sw,cy+cut,sw,ch-cut,l+j*dw+(j===opts.step?(j?2:-2):0),-h+dh-raise,dw,h-dh)}
   }else Painter(frameCtx).mini(0,0,0,true,{},id);
-  frameCtx.restore();}
+  frameCtx.restore();
+  if(angerLevel&&!opts.airborne&&!opts.portal){frameCtx.fillStyle='#e33b49';frameCtx.fillRect(45,7,2,7);frameCtx.fillRect(49,7,2,7);frameCtx.fillRect(43,10,10,2);if(angerLevel>1){frameCtx.fillRect(7,11,6,2);frameCtx.fillRect(9,8,2,8)}}
+  }
   const left=q.x-z.w/2,top=q.y+10*z.scale-z.h,body=characterBox(q.x,q.y,z);
   // Calculate the inexpensive intersection in the sprite's own 64x72 pixel
   // grid. Only redraw when the animation pose or the clipped pixels change.
@@ -628,7 +665,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
    return sum+overlap(core,r);
   },0);
   const obscured=block>18&&!opts.portal;
-  const visibility=obscured?'hidden':'visible';if(actor.style.visibility!==visibility)actor.style.visibility=visibility;
+  const visibility=obscured?'hidden':'visible';if(actor.style.visibility!==visibility)actor.style.visibility=visibility;if(obscured&&speechOpen)hideSpeech(false,false);
   // One whole sprite or none, never isolated feet or a clipped head.
   if(redraw||renderMask!=='whole'){renderMask='whole';actx.clearRect(0,0,64,72);actx.drawImage(spriteFrame,0,0)}
   const hitW=Math.max(44,z.w*.58),hitH=Math.max(44,z.h*.78);
@@ -1079,7 +1116,7 @@ for(const [id,selector,containerSelector] of [['memories','.lv-memories-head>p',
  function onScroll(){
   const nowY=vY(),dy=nowY-lastScrollY;lastScrollY=nowY;
   if(Math.abs(dy)>1){travelDirection=dy>0?1:-1;scrollProgress=Math.min(180,scrollProgress+Math.abs(dy));pendingStride=clamp(pendingStride+dy,-80,80)}
-  if(!scrolling){scrolling=true;bridgeSteps=0;clearTimeout(waveTimer);clearTimeout(dotDelay);hideSpeech(false,false);dots.style.visibility='hidden'}
+  if(!scrolling){scrolling=true;bridgeSteps=0;clearTimeout(waveTimer);clearTimeout(dotDelay);hideSpeech(false,false);dots.style.visibility='hidden'}else if(speechOpen){hideSpeech(false,false);dots.style.visibility='hidden'}
   if(!carryFrame)carryFrame=requestAnimationFrame(()=>{carryFrame=0;if(mobile())phoneCarry();else carry()});clearTimeout(scrollStopTimer);
   const seq=++scrollEpoch;scrollStopTimer=setTimeout(()=>{if(seq!==scrollEpoch)return;scrolling=false;pendingStride=0;if(!target){if(finaleMode!=='normal'){measureFinale();scheduleChoose();return}if(pendingTalk&&current&&actor.style.visibility==='visible'){pendingTalk=false;say(true)}else scheduleChoose()}},220)
  }
