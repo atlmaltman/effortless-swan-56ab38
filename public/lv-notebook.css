@@ -492,3 +492,163 @@
 #blog .journal-inner:has(.lv-journal-edge-grip:hover) .lv-journal-corner-lift{
  opacity:1;transform:scale(.8) skew(-5deg);animation:none!important;
 }
+
+/* Lulu's recipe cards: taped photographs and unfolding paper, never overlays. */
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-fold{
+  display:block;position:relative;min-width:0;max-width:100%;margin:clamp(24px,5vw,42px) 0;
+  border:1px solid #cbb99f;border-radius:15px 12px 16px 13px;background:#fdf6e6;
+  box-shadow:2px 4px 0 #dfcba8,4px 6px 12px #5e453519;scroll-margin-top:24px;overflow:visible;
+}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-summary{
+  display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(17px,3vw,30px);
+  padding:clamp(18px,3.5vw,30px);border:0!important;border-bottom:0!important;list-style:none;cursor:pointer;color:#304466;
+  font:600 20px/1.2 "Lukeverse Notebook",cursive;text-align:left;min-width:0;
+}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-summary:not(:has(.jr-recipe-preview-photo)){grid-template-columns:1fr}
+.jr-recipe-summary::-webkit-details-marker{display:none}
+.jr-recipe-summary::marker{content:""}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo{
+  display:block;position:relative;min-width:0;padding:7px 7px 17px;background:#fffefa;
+  box-shadow:1px 3px 6px #432c2c33;border:1px solid #dfd5bd;border-radius:4px 5px 5px 3px;transform:rotate(-1.7deg);
+}
+.jr-recipe-preview-photo:before{content:"";position:absolute;top:-9px;left:50%;width:76px;height:21px;transform:translateX(-50%) rotate(4deg);background:#d3aa6ab0;border-radius:2px;z-index:2;box-shadow:0 1px 1px #70523320;pointer-events:none}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo img{
+ display:block!important;width:100%;height:auto;aspect-ratio:4/3;max-height:240px;object-fit:contain;background:#eee4d5;border-radius:3px;
+}
+.jr-recipe-preview-label{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;overflow-wrap:anywhere}
+.jr-recipe-preview-kicker{color:#967152;font:700 11px/1.3 Arial,sans-serif;letter-spacing:.13em}
+.jr-recipe-preview-title{display:block;font:600 clamp(29px,5vw,45px)/1.05 "Lukeverse Notebook",cursive;color:#304466}
+.jr-recipe-expand,.jr-recipe-collapse{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#843a57;font:700 14px/1.3 Arial,sans-serif;padding:10px 15px;border:1px solid #b77b91;border-radius:99px;background:#fffdf6;text-wrap:balance}
+.jr-recipe-expand:after{content:"＋";font-size:20px;font-weight:400;line-height:1}
+.jr-recipe-collapse:after{content:"−";font-size:21px;font-weight:400;line-height:1}
+.jr-recipe-fold:not([open]) .jr-recipe-collapse,.jr-recipe-fold[open] .jr-recipe-expand{display:none!important}
+.jr-recipe-fold[open]>.jr-recipe-summary{border-bottom:1px dashed #cbb99f!important}
+.jr-recipe-fold>.jr-recipe{margin:0!important;padding:clamp(18px,3.5vw,30px)!important;border:0!important;border-radius:0 0 15px 15px!important;box-shadow:none!important;background:#fffdf6!important}
+.jr-recipe-fold>.jr-recipe>.jr-kicker,.jr-recipe-fold>.jr-recipe>h4{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+.jr-recipe-fold>.jr-recipe .jr-gallery{gap:17px;margin:20px 0}
+.jr-recipe-fold>.jr-recipe .jr-gallery:not(.jr-gallery-carousel) figure{padding:6px 6px 10px;border:1px solid #ded0b9;border-radius:4px;background:#fff;box-shadow:1px 3px 6px #422b2a1a}
+.jr-recipe-fold>.jr-recipe .jr-gallery img{max-height:340px;object-fit:contain;background:#f7f1e7}
+.jr-recipe-fold>.jr-recipe .jr-gallery figcaption{font:600 20px/1.1 "Lukeverse Notebook",cursive;color:#65513c}
+.jr-fold-close{min-height:44px;margin:12px 8px 0 0;border:1px solid #88435e;border-radius:999px;background:#fffdf6;color:#843a57;padding:10px 16px;font:700 14px Arial,sans-serif;cursor:pointer}
+.jr-recipe-summary:focus-visible{outline:3px solid #88435e;outline-offset:4px;border-radius:12px}
+#journal-admin .ja-recipe-block{background:#fbf4e1;border-color:#ceb48e}
+#journal-admin .ja-recipe-timings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#journal-admin .ja-recipe-timings input{min-width:0}
+@media(max-width:580px){
+ :is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-summary{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px}
+ .jr-recipe-preview-photo{max-width:350px;width:100%;justify-self:center}
+ :is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo img{max-height:210px;aspect-ratio:4/3}
+ .jr-recipe-preview-label{gap:8px}
+ .jr-recipe-preview-title{font-size:33px}
+ .jr-recipe-fold>.jr-recipe{padding:15px!important}
+}
+@media print{.jr-recipe-fold:not([open]){display:none}.jr-recipe-fold>.jr-recipe-summary,.jr-fold-close{display:none!important}.jr-print-copy .jr-recipe h4{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}}
+
+/* Instant prints follow the uploaded image's native proportions. The frame
+   hugs the image; only the paper border and tape are decorative. */
+#blog .journal-post>.lv-journal-photo,
+.lv-journal-page .lv-journal-photo,
+#journal-admin .ja-cover-style-preview{
+  width:fit-content!important;max-width:100%;justify-self:start;
+}
+#blog .lv-journal-photo .journal-cover,
+.lv-journal-page .lv-journal-photo .cover,
+#journal-admin .ja-cover-style-preview img{
+  display:block;width:auto!important;height:auto!important;aspect-ratio:auto!important;max-width:100%!important;
+  object-fit:contain!important;background:transparent!important;
+}
+#blog .lv-journal-photo .journal-cover{max-height:245px!important}
+#blog .journal-post>.lv-journal-photo[data-cover-size="small"] .journal-cover{max-height:180px!important}
+#blog .journal-post>.lv-journal-photo[data-cover-size="large"] .journal-cover{max-height:330px!important}
+.lv-journal-page .lv-journal-photo{max-width:min(100%,590px);margin-inline:auto}
+.lv-journal-page .lv-journal-photo .cover{max-height:480px!important}
+#journal-admin .ja-cover-style-preview[data-cover-size="small"]{max-width:min(135px,72%)}
+#journal-admin .ja-cover-style-preview[data-cover-size="medium"]{max-width:min(205px,82%)}
+#journal-admin .ja-cover-style-preview[data-cover-size="large"]{max-width:min(290px,92%)}
+#journal-admin .ja-cover-style-preview img{max-height:220px!important}
+#journal-admin .ja-cover-style-preview[data-cover-size="large"] img{max-height:280px!important}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo{
+ width:fit-content!important;max-width:100%;justify-self:center;
+}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo img{
+ display:block;width:auto!important;height:auto!important;aspect-ratio:auto!important;max-width:100%!important;
+ max-height:260px!important;object-fit:contain!important;background:transparent!important;
+}
+@media(max-width:680px){
+  #blog .lv-journal-photo .journal-cover{max-height:195px!important}
+  #blog .journal-post>.lv-journal-photo[data-cover-size="small"] .journal-cover{max-height:150px!important}
+  #blog .journal-post>.lv-journal-photo[data-cover-size="large"]{max-width:min(86%,295px);justify-self:center}
+  #blog .journal-post>.lv-journal-photo[data-cover-size="large"] .journal-cover{max-height:255px!important}
+  .lv-journal-page .lv-journal-photo .cover{max-height:390px!important}
+  :is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo{max-width:min(100%,350px)}
+  :is(.lv-journal-page,#blog,#journal-admin) .jr-recipe-preview-photo img{max-height:280px!important}
+}
+
+/* Cross-references use the original article's published cover, never a duplicate recipe. */
+:is(.lv-journal-page,#blog,#journal-admin) .jr-post-link{
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(15px,3vw,24px);align-items:center;
+  max-width:100%;min-width:0;margin:28px 0;padding:clamp(17px,3vw,25px);border:1px solid #cbb99f;
+  border-radius:15px 13px 16px 12px;background:#fff8e7;color:#304466;text-decoration:none!important;
+  box-shadow:2px 4px 0 #dfcba8;cursor:pointer;
+}
+.jr-post-link:not(:has(.jr-recipe-preview-photo)){grid-template-columns:1fr}
+.jr-post-link:is(:hover,:focus-visible){outline:2px solid #b77b91;outline-offset:3px}
+.jr-post-link .jr-recipe-preview-title{font-size:clamp(27px,4.5vw,38px)}
+.jr-post-link .jr-recipe-preview-photo img{max-height:220px!important}
+.jr-post-link .jr-recipe-expand:after{content:none}
+#journal-admin .ja-linked-preview{margin:10px 0}
+@media(max-width:580px){:is(.lv-journal-page,#blog,#journal-admin) .jr-post-link{grid-template-columns:1fr}}
+#journal-admin .ja-recipe-edit-fold{margin-top:10px;border-top:1px dashed #cdb58e;padding-top:10px}
+#journal-admin .ja-recipe-edit-summary{display:flex;align-items:center;gap:12px;min-height:54px;list-style:none;cursor:pointer;font-size:16px;border:none}
+#journal-admin .ja-recipe-edit-summary::-webkit-details-marker{display:none}
+#journal-admin .ja-recipe-edit-summary:after{content:"+";font:700 23px Arial;margin-left:auto;color:#88435e}
+#journal-admin .ja-recipe-edit-fold[open]>.ja-recipe-edit-summary:after{content:"−"}
+#journal-admin .ja-recipe-edit-summary img{width:58px;height:58px;object-fit:contain;background:#fff9eb;border-radius:7px;flex-shrink:0}
+#journal-admin .ja-recipe-edit-label{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#journal-admin .ja-recipe-edit-label small{font-weight:400;font-size:12px;color:#77596e}
+#journal-admin .ja-recipe-edit-fields{padding-top:8px}
+
+/* Journal authoring and reading: long paragraphs wrap; input areas grow. */
+#journal-admin,#journal-admin *{box-sizing:border-box}
+#journal-admin :is(#ja-editor,#ja-blocks,.ja-structured-block,.ja-recipe-edit-fields,.ja-preview,.ja-linked-preview){min-width:0;max-width:100%}
+#journal-admin :is(input,textarea,select){box-sizing:border-box;min-width:0;max-width:100%;width:100%}
+#journal-admin textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow-y:hidden;resize:vertical;line-height:1.45;min-height:85px}
+#journal-admin .ja-block-actions{display:flex;flex-wrap:wrap;gap:7px}
+#journal-admin .ja-block-actions>button{white-space:normal;max-width:100%}
+#journal-admin .ja-photo-grid{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+#journal-admin :is(.ja-photo,.ja-recipe-timings>label){min-width:0}
+#journal-admin .ja-recipe-edit-fields label{min-width:0;max-width:100%}
+#journal-admin #ja-preview-box{background:#fffdf6;color:#304466;border:1px solid #d1c4a9;box-shadow:2px 4px 0 #e9dec9;padding:clamp(15px,4vw,27px);margin-top:20px}
+#journal-admin #ja-preview-title{font:600 clamp(32px,7vw,48px)/1.05 "Lukeverse Notebook",cursive;color:#304466;overflow-wrap:anywhere}
+#journal-admin #ja-preview-excerpt{font:600 23px/1.25 "Lukeverse Notebook",cursive}
+#journal-admin #ja-preview-text{font:17px/1.65 Georgia,serif;white-space:normal}
+#journal-admin #ja-preview-text>p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;line-height:1.75}
+#journal-admin #ja-preview-text :is(p,li,span,h4,h5){max-width:100%;overflow-wrap:anywhere}
+.lv-journal-page .story :is(p,li,h4,h5),#blog .journal-body :is(p,li,h4,h5){overflow-wrap:anywhere;max-width:100%}
+@media(max-width:430px){#journal-admin .ja-recipe-timings{grid-template-columns:1fr}}
+#journal-admin textarea{max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+:is(.lv-journal-page,#blog,#journal-admin) .jr-post-link:not(:has(.jr-recipe-preview-photo)){grid-template-columns:minmax(0,1fr)}
+.jr-post-link .jr-recipe-preview-kicker{overflow-wrap:anywhere}
+/* Native iOS and desktop date pickers stay inside the form and share its typography. */
+#journal-admin #ja-date{
+ display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ height:48px;min-height:48px;padding:10px 12px!important;line-height:1.25!important;font-size:16px!important;
+ font-family:inherit;text-align:left;color:#291c37;background-color:#fff;border:1px solid #b6a5c0;border-radius:10px;
+}
+#journal-admin #ja-date::-webkit-date-and-time-value{margin:0;text-align:left;min-height:1.25em}
+#journal-admin #ja-date::-webkit-datetime-edit{padding:0;min-width:0}
+#journal-admin #ja-date::-webkit-calendar-picker-indicator{flex-shrink:0;margin:0 0 0 auto;cursor:pointer}
+/* Keep Safari's native date control from adding its own padding outside the border. */
+#journal-admin .ja-date-wrap{
+  display:block;position:relative;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  padding:0 12px;margin-top:5px;border:1px solid #b6a5c0;border-radius:10px;background:#fff;overflow:hidden;
+}
+#journal-admin .ja-date-wrap #ja-date{
+  -webkit-appearance:none;appearance:none;width:100%!important;max-width:100%!important;min-width:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;margin:0!important;text-align:left!important;
+}
+#journal-admin .ja-date-wrap:focus-within{outline:2px solid #88435e;outline-offset:2px}
+#journal-admin label.ja-check{display:flex;align-items:center;gap:10px;line-height:1.35;min-height:44px}
+#journal-admin label.ja-check input[type=checkbox]{display:block!important;flex:0 0 22px;width:22px!important;height:22px;min-width:22px;margin:0;padding:0;accent-color:#88435e}
+#journal-admin .ja-import-draft-label{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%;margin-top:0}
+#journal-admin #ja-import-draft{width:auto;max-width:100%;padding:8px;font-size:14px}

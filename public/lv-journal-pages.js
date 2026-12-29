@@ -29,7 +29,7 @@ function preparePreview(post){
   const link=post.querySelector('.journal-share-direct'),details=post.querySelector('.journal-content > details');
   if(link&&details){
     const summary=details.querySelector('summary'),recipe=post.querySelector('.journal-content > .jr-jump'),href=link.href;
-    const read=make('a','lv-read-article',summary?.textContent?.includes('recipe')?'Read story & recipe':'Read the story');
+    const read=make('a','lv-read-article',summary?.textContent?.includes('recipe')?'Read the story & recipes':'Read the story');
     read.href=href;read.addEventListener('click',()=>{try{sessionStorage.setItem('lv-journal-return',new URL(href).pathname)}catch{}});
     if(recipe){
       const actions=make('div','lv-journal-reading-actions');
