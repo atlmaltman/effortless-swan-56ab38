@@ -325,3 +325,322 @@ html .lv-mini-viewport{contain:layout!important}
 @media (orientation:landscape) and (min-width:480px) and (max-width:1400px) and (max-height:650px){
  html .hero .galactic-stage{margin-top:calc(-1 * min(24px,5svh))!important}
 }
+
+/* Cloud tour: one composited guide, no inserted blank dialogue stages. */
+html .lv-tour{position:fixed!important;inset:0!important;z-index:65!important;pointer-events:none!important;overflow:visible!important;isolation:isolate;visibility:hidden;--guide-fill:#fff6e9;--guide-ink:#382d4e}
+html .lv-tour.ready{visibility:visible}
+html .lv-tour>*{position:absolute!important;top:0!important;left:0!important;margin:0!important;pointer-events:none!important;box-sizing:border-box}
+html .lv-tour-actor{display:block!important;z-index:3;image-rendering:pixelated;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;will-change:transform}
+html .lv-tour-cloud{width:80px!important;height:39px!important;z-index:2;image-rendering:pixelated;opacity:0;background:none!important;border:0!important;box-shadow:none!important;transition:opacity .18s}
+html .lv-tour[data-mode="travel"] .lv-tour-cloud,html .lv-tour[data-mode="local"] .lv-tour-cloud{opacity:1}
+html .lv-tour[data-mode="travel"] .lv-tour-cloud{animation:tour-cloud-bob 1.7s ease-in-out infinite}
+html .lv-tour[data-mode="travel"] .lv-tour-actor{animation:tour-cloud-bob 1.7s ease-in-out infinite}
+@keyframes tour-cloud-bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+html .lv-tour .lv-tour-hit{pointer-events:auto!important;display:block!important;width:46px!important;height:56px!important;min-width:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:5;cursor:pointer;padding:0!important;touch-action:pan-y;border-radius:12px}
+html .lv-tour-hit:focus-visible{outline:2px dashed #805b88!important;outline-offset:2px}
+html .lv-tour-bubble{z-index:8;display:block!important;max-width:calc(100vw - 18px);padding:10px 12px!important;line-height:1.3!important;font:600 clamp(14px,2vw,16px)/1.37 'LV Pixel',ui-monospace,monospace!important;text-align:left!important;text-wrap:pretty;overflow-wrap:anywhere;word-spacing:normal;letter-spacing:normal!important;background:var(--guide-fill)!important;color:var(--guide-ink)!important;border:1.6px solid var(--guide-ink);border-radius:15px 14px 15px 10px;box-shadow:0 3px 0 #40304c29;min-height:0;max-height:none!important;animation:tour-pop .22s ease-out}
+html .lv-tour-bubble[hidden]{display:none!important}
+html .lv-tour-bubble::after{content:"";position:absolute;width:9px;height:9px;background:var(--guide-fill);border-left:1.5px solid var(--guide-ink);border-bottom:1.5px solid var(--guide-ink)}
+html .lv-tour-bubble[data-tail="left"]::after{left:-6px;top:calc(var(--tail-offset,20px) - 4px);transform:rotate(45deg)}
+html .lv-tour-bubble[data-tail="right"]::after{right:-6px;top:calc(var(--tail-offset,20px) - 4px);transform:rotate(225deg)}
+html .lv-tour-bubble[data-tail="top"]::after{top:-6px;left:calc(var(--tail-offset,20px) - 4px);transform:rotate(135deg)}
+html .lv-tour-bubble[data-tail="bottom"]::after{bottom:-6px;left:calc(var(--tail-offset,20px) - 4px);transform:rotate(-45deg)}
+@keyframes tour-pop{from{opacity:0;scale:.95}to{opacity:1;scale:1}}
+html .lv-tour-puff{font-size:24px;color:#fff4df;opacity:0;z-index:4;text-shadow:1px 1px #8e7eac}
+html .lv-tour-puff.pop{animation:tour-puff .65s ease-out}
+@keyframes tour-puff{0%{opacity:0;scale:.45}25%{opacity:1}100%{opacity:0;scale:2.5}}
+html .lv-tour-lantern{font-size:15px;z-index:4;opacity:0;filter:drop-shadow(0 0 7px #ffd776)}
+html .lv-tour-night[data-mode="travel"] .lv-tour-lantern,html .lv-tour-night[data-mode="local"] .lv-tour-lantern{opacity:1}
+html .lv-tour-night .lv-tour-cloud{filter:brightness(.76) sepia(.15) hue-rotate(190deg)}
+html .lv-tour[data-mode="gone"],html .lv-tour[data-mode="gone"] .lv-tour-hit,html .lv-tour.dragging,html .lv-tour.dragging .lv-tour-hit{visibility:hidden!important;pointer-events:none!important}
+html .lv-tour[data-mode="farewell"] .lv-tour-hit,html .lv-tour[data-mode="emerge"] .lv-tour-hit{pointer-events:none!important}
+html .lv-tour .idle-wiggle{animation:tour-wiggle .6s ease-in-out}
+html .lv-tour .sassy{animation:tour-wiggle .25s ease-in-out 3}
+html .lv-tour .dance-right{rotate:4deg}
+@keyframes tour-wiggle{0%,100%{rotate:0}25%{rotate:-7deg}75%{rotate:7deg}}
+/* Homes use a little existing intro-text lane, rather than a blank full row. */
+html .lv-tour-home-copy{display:flow-root;overflow-wrap:normal;word-break:normal}
+html .lv-tour-home{float:right;display:block;position:relative;width:70px;height:69px;margin:-1px 0 2px 10px;pointer-events:none}
+html .lv-tour-home .lv-tour-perch{position:absolute;display:block;width:64px;height:16px;left:3px;bottom:0;border-radius:50% 46% 42% 48%;background:var(--home-color,#e5c6b8);box-shadow:inset 0 3px 0 #fff8e9a6,0 2px 0 #51476335;opacity:.82}
+html .lv-tour-home .lv-tour-perch::before,html .lv-tour-home .lv-tour-perch::after{content:"";display:block;position:absolute;background:inherit;border-radius:50%;height:12px;width:23px;top:-6px}
+html .lv-tour-home .lv-tour-perch::before{left:11px}html .lv-tour-home .lv-tour-perch::after{right:7px}
+html .lv-tour-home[data-home="hero"] .lv-tour-perch{background:#fff3dd}
+html .lv-tour-home[data-home="music"] .lv-tour-perch{background:#f7bd6f;box-shadow:inset 0 3px 0 #ffeab8,0 3px 0 #4e436b}
+html .lv-tour-home:not(.occupied) .lv-tour-perch{opacity:.66}
+html .lv-music-edge{position:relative!important;overflow:visible!important}
+html .lv-tour-pipe{position:absolute;z-index:3;right:18%;top:0;width:50px;height:68px;pointer-events:none;image-rendering:pixelated}
+html .lv-tour-pipe-body{position:absolute;left:7px;right:7px;top:9px;height:59px;border:2px solid #39324d;background:linear-gradient(90deg,#2b7c82 0 15%,#7adbd0 15% 34%,#b8f0d3 34% 43%,#71cdbf 43% 77%,#348f91 77% 91%,#286478 91%);border-radius:3px}
+html .lv-tour-pipe-rim{position:absolute;left:0;right:0;top:0;height:15px;border:2px solid #39324d;border-radius:4px;background:linear-gradient(90deg,#368c92 0 13%,#b9f2d7 13% 28%,#74c9bc 28% 83%,#328896 83%);box-shadow:inset 0 4px 0 #275f6f,inset 0 6px 0 #4aa3a1}
+html .lv-music-edge>.lv-music-wave{position:relative;z-index:2;pointer-events:none}
+html .fact-copy,html .fact-instruction,html .fact-label{letter-spacing:normal!important;word-spacing:normal!important;overflow-wrap:anywhere}
+html .play-panel button{white-space:normal;word-spacing:normal;vertical-align:middle}
+@media(max-width:520px){html .lv-tour-home{width:58px;height:62px;margin-left:7px}html .lv-tour-home .lv-tour-perch{width:56px;left:1px}html .lv-tour-pipe{right:13%;width:45px}html .lv-tour-bubble{font-size:14px!important;padding:8px 10px!important}}
+@media(prefers-reduced-motion:reduce){html .lv-tour>*{animation:none!important;transition:none!important}}
+
+html .fact-action{gap:9px!important;align-items:center!important}
+html .fact-copy{min-width:0;line-height:1.4!important}
+html .fact-copy>*{margin-block:0!important}
+
+/* Collision guard: the bubble disappears without disturbing its timer or
+   adding a blank box. On a completely packed viewport, wait for a gap. */
+html .lv-tour-bubble.travel-occluded{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html .lv-tour.flight-occluded .lv-tour-actor,html .lv-tour.flight-occluded .lv-tour-cloud,
+html .lv-tour.flight-occluded .lv-tour-hit,html .lv-tour.flight-occluded .lv-tour-lantern,
+html .lv-tour.flight-occluded .lv-tour-bubble{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:499px){html .lv-tour-cloud{width:58px!important;height:28px!important}}
+
+/* The guide speaks; chapter introductions no longer occupy permanent cards. */
+html .lv-tour-retired-intro{display:none!important}
+html .lv-tour-home-lane{display:flex!important;justify-content:flex-end;align-items:flex-end;width:100%;max-width:min(100%,500px);height:68px;min-height:68px;padding:0!important;margin:0 auto 3px!important;background:transparent!important;border:0!important;box-shadow:none!important;position:relative;pointer-events:none}
+html .lv-tour-home-lane .lv-tour-home{float:none;margin:0 8px 0 0!important;height:65px}
+html .hero .lv-tour-home-lane{max-width:min(100%,460px);justify-content:center}
+html .lv-tour-home-lane[data-home="memories"],html .lv-tour-home-lane[data-home="pets"],html .lv-tour-home-lane[data-home="music"]{max-width:min(100%,650px);justify-content:center}
+@media(max-width:500px){html .lv-tour-home-lane{height:57px;min-height:57px;margin-bottom:0!important}html .lv-tour-home-lane .lv-tour-home{height:56px;margin-right:4px!important}}
+
+/* Miniature section homes: small scene silhouettes, no surrounding boxes. */
+html .lv-tour-home-lane{height:79px;min-height:79px;max-width:min(100%,520px);margin:0 auto 3px!important}
+html .lv-tour-home-lane .lv-tour-home{width:122px;height:79px;margin:0 8px 0 0!important}
+html .lv-tour-home-art{position:absolute!important;left:0!important;bottom:0!important;width:122px!important;height:79px!important;image-rendering:pixelated;image-rendering:crisp-edges;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;max-width:none!important;pointer-events:none!important}
+html .lv-tour-home .lv-tour-perch{width:34px;height:4px;left:68%;bottom:11px;opacity:0!important;box-shadow:none!important;background:none!important}
+html .lv-tour-home .lv-tour-perch::before,html .lv-tour-home .lv-tour-perch::after{display:none!important}
+html .play-panel{margin-block-start:13px!important}
+html .fact-action{gap:10px!important;align-items:center!important}
+html .fact-copy,html .fact-label,html .fact-instruction,html .fact-output{line-height:1.38!important;white-space:normal;word-break:normal;overflow-wrap:normal}
+html .play-panel button,html .copy .cta,html .lv-ig-actions .cta{line-height:1.22;word-spacing:normal;white-space:normal;vertical-align:middle;gap:8px}
+html .play-panel button{min-height:44px}
+@media(max-width:500px){
+ html .lv-tour-home-lane{height:70px;min-height:70px;margin-bottom:1px!important}
+ html .lv-tour-home-lane .lv-tour-home{width:108px;height:70px;margin-right:2px!important}
+ html .lv-tour-home-art{width:108px!important;height:70px!important}
+ html .lv-tour-home .lv-tour-perch{width:28px;bottom:9px}
+ html .play-panel{margin-block-start:10px!important}
+}
+
+/* The two pipes belong to the existing painted and notebook-paper waves. */
+html .luke-edge.lv-tour-pipe-edge{position:relative!important;overflow:visible!important}
+html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe{right:18%;z-index:8!important;top:0}
+html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="music"]{right:22%}
+@media(max-width:500px){html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe{right:14%}html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="music"]{right:19%}}
+
+html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="portfolio"]{right:61%}
+html .lv-music-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="music"]{right:18%}
+html .lv-tour-disco{font-size:29px;line-height:1;z-index:5;opacity:0;filter:drop-shadow(0 0 5px #fff1b8);pointer-events:none!important}
+html .lv-tour[data-mode="dance"]:not(.dance-offscreen) .lv-tour-disco{opacity:1;animation:lv-disco-pop .45s ease-out,lv-disco-spin 2.6s ease-in-out infinite .45s}
+@keyframes lv-disco-pop{from{scale:0;opacity:0}to{scale:1;opacity:1}}
+@keyframes lv-disco-spin{0%,100%{rotate:-12deg;filter:drop-shadow(0 0 4px #fff39d)}50%{rotate:12deg;filter:drop-shadow(0 0 10px #fff)}}
+html .lv-tour.dance-offscreen .lv-tour-actor,html .lv-tour.dance-offscreen .lv-tour-hit,html .lv-tour.dance-offscreen .lv-tour-disco,html .lv-tour.dance-offscreen .lv-tour-bubble{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:500px){html .luke-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="portfolio"]{right:62%}html .lv-music-edge.lv-tour-pipe-edge .lv-tour-pipe[data-portal="music"]{right:14%}html .lv-tour-disco{font-size:24px}}
+
+/* Only the disco glyph rotates; the screen-space anchor must never rotate. */
+html .lv-tour[data-mode="dance"] .lv-tour-disco{animation:none!important;rotate:none!important;scale:none!important}
+html .lv-tour-disco-glyph{display:block;transform-origin:50% 50%;animation:none}
+html .lv-tour[data-mode="dance"]:not(.dance-offscreen) .lv-tour-disco-glyph{animation:lv-disco-pop .4s ease-out,lv-disco-spin 2.6s ease-in-out infinite .4s}
+html .lv-tour .dance-right{rotate:none!important}
+html .lv-tour .idle-wiggle{animation:lv-tour-local-hop .6s ease-in-out!important}
+html .lv-tour .sassy{animation:lv-tour-local-hop .25s ease-in-out 3!important}
+@keyframes lv-tour-local-hop{0%,100%{translate:0 0}50%{translate:0 -3px}}
+
+html .lv-tour-sparkles{width:82px;height:82px;opacity:0;z-index:2}
+html .lv-tour[data-mode="dance"]:not(.dance-offscreen) .lv-tour-sparkles{opacity:1}
+html .lv-tour-twinkle{position:absolute;display:block;width:9px;height:9px;background:#fff6bb;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px #fff);animation:lv-tour-twinkle 1.4s ease-in-out infinite}
+html .lv-tour-twinkle:nth-child(1){left:9px;top:9px;animation-delay:.1s}
+html .lv-tour-twinkle:nth-child(2){right:7px;top:17px;animation-delay:.6s;background:#ffc8eb}
+html .lv-tour-twinkle:nth-child(3){left:5px;bottom:17px;animation-delay:1.0s;background:#c5ecff}
+html .lv-tour-twinkle:nth-child(4){right:2px;bottom:7px;animation-delay:.3s;background:#fff}
+html .lv-tour-twinkle:nth-child(5){left:21px;top:0;width:6px;height:6px;animation-delay:.8s}
+@keyframes lv-tour-twinkle{0%,100%{opacity:.2;scale:.65}50%{opacity:1;scale:1.3}}
+@media(prefers-reduced-motion:reduce){html .lv-tour-twinkle,html .lv-tour-disco-glyph{animation:none!important}}
+/* Small shifting pinpoints on the mirrored ball itself. */
+html .lv-tour-disco-glyph{position:relative;filter:drop-shadow(0 0 4px #e4f5ff)}
+html .lv-tour-disco-glyph::before,html .lv-tour-disco-glyph::after{content:"";position:absolute;width:11px;height:11px;background:#fffdf3;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);filter:drop-shadow(0 0 4px white);animation:lv-tour-twinkle .95s ease-in-out infinite}
+html .lv-tour-disco-glyph::before{left:1px;top:3px}
+html .lv-tour-disco-glyph::after{right:2px;bottom:3px;width:8px;height:8px;animation-delay:.48s}
+@media(prefers-reduced-motion:reduce){html .lv-tour-disco-glyph::before,html .lv-tour-disco-glyph::after{animation:none!important}}
+
+/* More detailed handcrafted scenery, offset from the next neighborhood. */
+html .lv-tour-home-lane{height:98px;min-height:98px;max-width:min(100%,520px);margin:0 auto 3px!important}
+html .lv-tour-home-lane .lv-tour-home{width:150px;height:98px;margin:0 6px!important}
+html .lv-tour-home-art{width:150px!important;height:98px!important}
+html .lv-tour-home .lv-tour-perch{left:67%;width:34px;bottom:12px}
+html .lv-tour-home-lane[data-home="memories"],html .lv-tour-home-lane[data-home="snapchat"],html .lv-tour-home-lane[data-home="portfolio"]{justify-content:flex-start}
+html .lv-tour-home-lane[data-home="socials"],html .lv-tour-home-lane[data-home="facebook"],html .lv-tour-home-lane[data-home="linkedin"]{justify-content:flex-end}
+html .lv-tour-home-lane[data-home="memories"]{max-width:min(100%,550px)}
+html .lv-tour-actor.arrival-hop{animation:lv-tour-landing-hop .35s cubic-bezier(.25,.75,.4,1) 1}
+@keyframes lv-tour-landing-hop{0%{translate:0 -7px}70%{translate:0 1px}100%{translate:0 0}}
+html .lv-tour-lantern{width:20px!important;height:31px!important;display:block!important;filter:none!important}
+html .lv-tour-lantern-art{position:relative;display:block;width:20px!important;height:31px!important;image-rendering:pixelated;background:none!important;box-shadow:none!important;filter:drop-shadow(0 0 5px #ffcb73);z-index:1}
+html .lv-tour-lantern::before{content:"";position:absolute;inset:-13px -14px -9px;background:radial-gradient(ellipse,#ffd77c88 0%,#f4b25e40 35%,transparent 70%);animation:lv-lantern-shimmer 2.1s ease-in-out infinite;pointer-events:none}
+@keyframes lv-lantern-shimmer{0%,100%{opacity:.72}33%{opacity:.95}55%{opacity:.65}73%{opacity:1}}
+html .lv-tour-night .lv-tour-cloud{filter:drop-shadow(0 0 3px #b4acd85a)}
+@media(max-width:500px){html .lv-tour-home-lane{height:86px;min-height:86px;margin-bottom:0!important}html .lv-tour-home-lane .lv-tour-home{width:132px;height:86px;margin:0 3px!important}html .lv-tour-home-art{width:132px!important;height:86px!important}html .lv-tour-home .lv-tour-perch{width:28px;bottom:10px}html .lv-tour-lantern,html .lv-tour-lantern-art{width:16px!important;height:25px!important}}
+@media(prefers-reduced-motion:reduce){html .lv-tour-lantern::before,html .lv-tour-actor.arrival-hop{animation:none!important}}
+
+/* Portfolio's new rocket, seated on the exact existing painted border. */
+html .lv-tour-rocket-pad{position:absolute!important;z-index:8!important;right:60%;top:0;width:70px;height:105px;pointer-events:none!important;overflow:visible}
+html .lv-tour-rocket-pad.launched{visibility:hidden!important}
+html .lv-tour-rocket-art{display:block!important;width:100%!important;height:100%!important;max-width:none!important;image-rendering:pixelated;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important}
+html .lv-tour-rocket-flight{visibility:hidden;z-index:7;overflow:visible;transform-origin:50% 100%;pointer-events:none!important;will-change:transform}
+html .lv-tour-rocket-flight.active{visibility:visible}
+html .lv-tour-rocket-exhaust{position:absolute!important;left:50%;top:88%;width:32px;height:55px;transform:translateX(-50%);opacity:0}
+html .lv-tour-rocket-flight.ignited .lv-tour-rocket-exhaust{opacity:1}
+html .lv-tour-rocket-flame{display:block;position:absolute;left:7px;top:0;width:18px;height:47px;background:linear-gradient(#fff5ab 0 23%,#ffd174 30%,#f59474 65%,#d974a5 100%);clip-path:polygon(15% 0,85% 0,100% 25%,72% 56%,50% 100%,28% 57%,0 25%);animation:lv-rocket-flame .11s steps(2,end) infinite;filter:drop-shadow(0 0 6px #ffd795)}
+@keyframes lv-rocket-flame{0%,100%{scale:1 .76}50%{scale:1 1.16}}
+html .lv-tour-rocket-smoke{position:absolute;top:27px;left:13px;width:12px;height:12px;border-radius:44%;background:#fff2d9cc;filter:blur(.3px);opacity:0;animation:lv-rocket-smoke .8s ease-out infinite}
+html .lv-tour-rocket-smoke:nth-child(2){--smoke-dx:-20px;animation-delay:.05s}html .lv-tour-rocket-smoke:nth-child(3){--smoke-dx:16px;animation-delay:.20s}html .lv-tour-rocket-smoke:nth-child(4){--smoke-dx:-32px;animation-delay:.34s}html .lv-tour-rocket-smoke:nth-child(5){--smoke-dx:28px;animation-delay:.49s}html .lv-tour-rocket-smoke:nth-child(6){--smoke-dx:-8px;animation-delay:.61s}html .lv-tour-rocket-smoke:nth-child(7){--smoke-dx:8px;animation-delay:.73s}
+@keyframes lv-rocket-smoke{0%{opacity:.1;translate:0 0;scale:.55}25%{opacity:.85}100%{opacity:0;translate:var(--smoke-dx,0) 40px;scale:2}}
+html .lv-tour.rocket-boarded .lv-tour-actor,html .lv-tour.rocket-boarded .lv-tour-hit,html .lv-tour[data-mode="rocket-launch"] .lv-tour-hit,html .lv-tour[data-mode="rocket-arrival"] .lv-tour-hit{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:500px){html .lv-tour-rocket-pad{right:60%;width:58px;height:87px}}
+@media(prefers-reduced-motion:reduce){html .lv-tour-rocket-flame,html .lv-tour-rocket-smoke{animation:none!important}}
+
+/* Keep original cloud navigation look, reduce only its surrounding space. */
+html.lv-living .hero.lv-hero-clouds .hero-navigation{padding-top:3px!important;padding-bottom:6px!important;gap:5px!important;margin-top:0!important;min-height:0!important}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .quick,html.lv-living .hero.lv-hero-clouds .hero-navigation .lv-nav-home{margin-block:0!important}
+html.lv-living .hero.lv-hero-clouds .hero-navigation .universe-entry{margin-block:0!important}
+html .lv-tour-actor{transform-origin:50% 100%}
+html .lv-tour[data-mode="entrance"] .lv-tour-hit{pointer-events:none!important;visibility:hidden!important}
+
+/* Swap the actual original welcome controls; preserve colors, portrait and cloud menu. */
+html.lv-living .hero .hero-copy .lv-hero-welcome{width:100%;display:flex;justify-content:center;align-items:center;box-sizing:border-box;margin:14px auto 12px;padding:0 6px;position:relative;z-index:6}
+html.lv-living .hero .lv-hero-welcome .universe-entry{
+ display:inline-flex!important;align-items:center;justify-content:center;flex-wrap:nowrap;
+ max-width:min(100%,410px);width:max-content;min-height:60px;gap:12px;padding:12px 20px 14px;
+ background:var(--lv-menu-cloud-fill)!important;color:var(--lv-menu-cloud-ink)!important;border:1.8px solid #b7a5d0!important;border-radius:17px 18px 17px 12px;
+ box-shadow:0 3px 0 #9d88c160!important;font-family:'LV Pixel',ui-monospace,monospace!important;font-size:clamp(13px,2.2vw,18px);font-weight:600;line-height:1.2;letter-spacing:.06em;text-align:center;text-decoration:none;position:relative;isolation:isolate
+}
+html.lv-living .hero .lv-hero-welcome .universe-entry::before{content:"";position:absolute;z-index:-1;left:28px;bottom:-7px;width:11px;height:11px;background:var(--lv-menu-cloud-fill);border-right:1.8px solid #b7a5d0;border-bottom:1.8px solid #b7a5d0;transform:rotate(45deg);border-radius:0 0 2px 0;filter:none}
+html .lv-hero-welcome .little-universe{width:56px!important;height:56px!important;flex:0 0 56px!important}
+html .lv-welcome-type{display:grid;min-width:0;line-height:1.22}
+html .lv-welcome-measure,html .lv-welcome-letters{grid-area:1/1;text-align:center;white-space:normal;overflow-wrap:normal}
+html .lv-welcome-measure{visibility:hidden}
+html .lv-welcome-pop{opacity:0;transform:scale(.7)}
+html .lv-welcome-pop.is-revealed{opacity:1;transform:scale(1);animation:lv-header-pop .57s cubic-bezier(.19,.78,.25,1.1) both}
+@keyframes lv-header-pop{0%{opacity:0;transform:scale(.62)}45%{opacity:1;transform:scale(1.07)}75%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+html .hero .hero-navigation .lv-howdy-at-menu{width:min(76%,340px)!important;margin:1px auto 7px!important;opacity:0;transform:scale(.7);visibility:hidden;align-self:center;pointer-events:none;flex:none}
+html .hero .hero-navigation .lv-howdy-at-menu.is-popped{visibility:visible;opacity:1;transform:scale(1);animation:lv-howdy-menu-pop .65s cubic-bezier(.21,.85,.36,1.12) both}
+@keyframes lv-howdy-menu-pop{0%{opacity:0;transform:scale(.62) rotate(-6deg)}45%{opacity:1;transform:scale(1.12) rotate(-6deg)}72%{transform:scale(.96) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+html .lv-howdy-at-menu .howdy-spark{z-index:4}
+html .lv-smile-sticker.howdy-smile{position:relative!important;inset:auto!important;transform:none!important;display:inline-grid!important;place-items:center;width:44px!important;height:44px!important;padding:6px!important;margin:0 0 0 6px!important;vertical-align:middle;white-space:nowrap;border:0!important;background:none!important;box-shadow:none!important;color:var(--howdy-smile)!important;cursor:pointer;touch-action:manipulation;line-height:1!important;z-index:2;overflow:visible!important}
+html .lv-smile-sticker.howdy-smile svg{width:100%!important;height:100%!important;display:block}
+html .lv-smile-sticker.howdy-smile svg path:nth-of-type(-n+2){stroke:var(--howdy-eyes)!important}
+html .lv-tour.lv-tour-header-guard{visibility:hidden!important;pointer-events:none!important}
+html .lv-tour.lv-tour-header-guard .lv-tour-hit{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:760px){
+ html.lv-living .hero .hero-copy .lv-hero-welcome{margin:9px auto 7px}
+ html.lv-living .hero .lv-hero-welcome .universe-entry{padding:12px 15px 13px;font-size:15px;gap:9px;min-height:58px}
+ html .lv-hero-welcome .little-universe{width:48px!important;height:48px!important;flex-basis:48px!important}
+ html .hero .hero-navigation .lv-howdy-at-menu{width:min(75%,285px)!important;margin:1px auto 4px!important}
+ html .lv-smile-sticker.howdy-smile{margin-left:4px!important}
+}
+@media(prefers-reduced-motion:reduce){html .lv-welcome-pop.is-revealed,html .hero .hero-navigation .lv-howdy-at-menu.is-popped{animation:none!important}}
+
+/* Stack the two existing welcome elements over the actual portrait.
+   Preserve the original cloudy artwork, star control and menu styling. */
+html.lv-living .hero.lv-welcome-over-portrait .hero-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;justify-items:center!important;gap:8px!important
+}
+html.lv-living .hero.lv-welcome-over-portrait .hero-grid .hero-copy{
+ width:min(100%,540px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:0!important;height:auto!important;padding:0!important;margin:0 auto!important;gap:8px!important;align-self:start!important;order:0!important
+}
+html.lv-living .hero.lv-welcome-over-portrait .hero-copy>p.lv-pencil-clue{margin:0 auto!important;flex:none;order:0}
+html.lv-living .hero.lv-welcome-over-portrait .hero-copy .lv-hero-welcome{margin:0 auto 4px!important;flex:none;order:1}
+html.lv-living .hero.lv-welcome-over-portrait .hero-grid>.visual{
+ grid-column:1!important;grid-row:2!important;order:1!important;justify-self:center!important;align-self:end!important;margin:0 auto!important
+}
+@media(min-width:761px) and (min-height:651px){
+ html.lv-living .hero.lv-welcome-over-portrait .hero-grid>.visual{width:min(100%,650px)!important;height:clamp(390px,53svh,560px)!important;min-height:0!important}
+ html.lv-living .hero.lv-welcome-over-portrait .hero-grid{gap:15px!important}
+}
+@media (orientation:landscape) and (max-height:650px){
+ html.lv-living .hero.lv-welcome-over-portrait .hero-grid{gap:5px!important}
+ html.lv-living .hero.lv-welcome-over-portrait .hero-grid>.visual{height:clamp(160px,47svh,300px)!important;width:min(100%,470px)!important;min-height:0!important}
+}
+@media(max-width:760px){html.lv-living .hero.lv-welcome-over-portrait .hero-grid{gap:3px!important}html.lv-living .hero.lv-welcome-over-portrait .hero-grid .hero-copy{gap:5px!important}}
+html .chapter h2 em .lv-smile-sticker,html #pets h2 em .lv-smile-sticker,html #blog h2 em .lv-smile-sticker,html #music h2 em .lv-smile-sticker{vertical-align:middle!important;margin-inline-start:6px!important}
+
+/* Real document-anchored sprite: scroll compositor carries the landing,
+   character and tap target together, without fixed-layer catch-up. */
+html .lv-tour-home>.lv-tour-actor,html .lv-tour-home>.lv-tour-hit {
+ position:absolute!important;left:0!important;top:0!important;margin:0!important;box-sizing:border-box;
+}
+html .lv-tour-home>.lv-tour-actor{pointer-events:none!important;z-index:3}
+html .lv-tour-home>.lv-tour-hit{pointer-events:auto!important;display:block!important;width:46px!important;height:56px!important;min-width:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:5;cursor:pointer;padding:0!important;touch-action:pan-y;border-radius:12px}
+html .lv-tour-home.lv-dock-dragging>.lv-tour-actor,html .lv-tour-home.lv-dock-dragging>.lv-tour-hit{visibility:hidden!important;pointer-events:none!important}
+html .lv-tour-home>.idle-wiggle{animation:tour-wiggle .6s ease-in-out}
+html .lv-tour-home>.sassy{animation:tour-wiggle .25s ease-in-out 3}
+html .lv-tour[data-mode="boarding"] .lv-tour-cloud{opacity:1;animation:tour-pop .24s ease-out}
+html .lv-tour[data-mode="boarding"].boarding-occluded .lv-tour-actor,html .lv-tour[data-mode="boarding"].boarding-occluded .lv-tour-hit{visibility:hidden!important;pointer-events:none!important}
+/* Keep the original drifting clouds behind the night sky's moon.
+   The moon stays visible as its real-time position changes. */
+html[data-lv-night="true"] .hero.lv-hero-clouds .lv-hero-cloud-fleet{z-index:-2!important}
+
+/* Parked actor and its button share the fixed CSS origin of the scene's
+   invisible perch. Their foot and hit-target positions now require no
+   geometry calculation on scroll. These offsets correspond to the perch
+   dimensions above. */
+html .lv-tour-home>.lv-tour-actor{
+ left:calc(67% + 17px)!important;top:auto!important;bottom:7px!important;
+ transform:translate3d(-50%,0,0)!important
+}
+html .lv-tour-home>.lv-tour-hit{
+ left:calc(67% + 17px)!important;top:auto!important;bottom:10px!important;
+ transform:translate3d(-50%,0,0)!important
+}
+@media(max-width:500px){
+ html .lv-tour-home>.lv-tour-actor{left:calc(67% + 14px)!important;bottom:5px!important}
+ html .lv-tour-home>.lv-tour-hit{left:calc(67% + 14px)!important;bottom:8px!important}
+ /* A cloud needs a little clearance below the compact landing scene.
+    Keep the gap limited to the three tightly packed phone sections. */
+ html .lv-tour-home-lane:is([data-home="facebook"],[data-home="snapchat"],[data-home="portfolio"]){margin-bottom:26px!important}
+}
+/* Keep the orbit inside the reserved sky above the actual welcome clue. */
+html .hero.lv-welcome-over-portrait .lv-sky .lv-orb{max-width:var(--lv-welcome-orb-cap,none)}
+/* A compact cloud and lantern leave room for real content on older
+   320–340px phones; the touch target stays full-sized. */
+@media(max-width:349px){
+ html .lv-tour-cloud{width:44px!important;height:22px!important}
+ html .lv-tour-lantern,html .lv-tour-lantern-art{width:12px!important;height:19px!important}
+}
+/* Low-height landscape screens need the same compact cloud as phones. */
+@media(min-width:500px) and (max-height:539px){
+ html .lv-tour-cloud{width:58px!important;height:28px!important}
+ html .lv-tour-lantern,html .lv-tour-lantern-art{width:16px!important;height:25px!important}
+}
+/* Reserve only the vertical reach of the dancer and nearby disco ball
+   above the existing wave; the wave remains the stage, not a new floor. */
+@media(max-width:600px), (orientation:landscape) and (max-height:540px){
+ html #music.lv-music{padding-bottom:90px!important}
+}
+/* On the smallest phones the Facebook lamp occupies the right column.
+   Leave a reading pocket below its beach landing rather than cover the
+   social link or the fact emojis with the temporary dialogue. */
+@media(max-width:349px){
+ html .lv-tour-home-lane[data-home="facebook"]{margin-bottom:132px!important}
+}
+/* One hit region follows the exact full painted character, hat to boots,
+   whether native-landed, flying, hopping, waving or dancing. */
+html .lv-tour .lv-tour-hit,html .lv-tour-home>.lv-tour-hit{
+ width:var(--tour-hit-w,64px)!important;height:var(--tour-hit-h,72px)!important;
+}
+html .lv-tour-home>.lv-tour-hit{bottom:7px!important}
+@media(max-width:500px){html .lv-tour-home>.lv-tour-hit{bottom:5px!important}}
+html .lv-tour[data-mode="travel"] .lv-tour-hit{animation:tour-cloud-bob 1.7s ease-in-out infinite}
+html .lv-tour[data-mode="entrance"].entrance-visible .lv-tour-hit,
+html .lv-tour[data-mode="farewell"] .lv-tour-hit,
+html .lv-tour[data-mode="emerge"] .lv-tour-hit,
+html .lv-tour[data-mode="rocket-launch"]:not(.rocket-boarded) .lv-tour-hit,
+html .lv-tour[data-mode="rocket-arrival"]:not(.rocket-boarded) .lv-tour-hit{
+ pointer-events:auto!important;visibility:visible!important;
+}
+html .lv-tour.lv-tour-header-guard .lv-tour-hit{pointer-events:none!important;visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){html .lv-tour[data-mode="travel"] .lv-tour-hit{animation:none!important}}
+/* In flight Mini Luke lives in the real document, not a glass pane
+   stuck to the viewport. Flicking ahead scrolls him away naturally;
+   his single continuous animation catches up instead of teleporting. */
+html .lv-tour.document-flight{
+ position:absolute!important;inset:0 0 auto 0!important;height:0!important;width:100%!important;
+ overflow:visible!important;contain:none!important;
+}
+/* Never cut away any part of the character. If a busy text lane cannot
+   be avoided, retain his whole silhouette and let the lettering show
+   through briefly instead of hiding his body behind the text box. */
+html .lv-tour.document-flight .lv-flight-soft{opacity:var(--lv-flight-alpha,1)!important}
