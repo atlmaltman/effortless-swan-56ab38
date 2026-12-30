@@ -1,0 +1,27 @@
+/* Story galleries share one physical Polaroid frame regardless of media type. */
+.jr-story-gallery.jr-gallery{background:transparent!important;gap:clamp(15px,3vw,27px);padding:16px 7px 14px;margin:20px 0;align-items:start;overflow:visible}
+.jr-story-gallery.jr-gallery-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.jr-story-gallery.jr-gallery-carousel{overflow-x:auto;overflow-y:hidden;scroll-padding-inline:8px;padding-bottom:20px}
+.jr-story-gallery.jr-gallery-inline figure{width:min(100%,500px);margin:12px auto 30px}
+#blog .jr-story-gallery.jr-gallery figure,.lv-journal-page .jr-story-gallery.jr-gallery figure,#journal-admin .jr-story-gallery.jr-gallery figure{
+ position:relative;isolation:isolate;min-width:0;background:#fdfbf5;border:1px solid #d8ccba;border-radius:1px;padding:clamp(6px,1.6vw,12px);padding-bottom:0;box-shadow:1px 4px 9px #422b2a29;transform:rotate(-1.3deg);
+}
+.jr-story-gallery.jr-gallery figure:nth-child(even){transform:rotate(1.3deg)}
+#blog .jr-story-gallery.jr-gallery figure::before,.lv-journal-page .jr-story-gallery.jr-gallery figure::before,#journal-admin .jr-story-gallery.jr-gallery figure::before{
+ content:"";position:absolute;z-index:4;top:-9px;left:31%;width:38%;height:21px;max-width:110px;pointer-events:none;transform:rotate(6deg);background:repeating-linear-gradient(108deg,#dfb6bdaf 0 6px,#f0d4c4b8 6px 10px);clip-path:polygon(0 5%,97% 0,100% 16%,96% 28%,100% 46%,97% 65%,100% 95%,2% 100%,4% 82%,0 62%,4% 42%,0 21%);opacity:.95;mix-blend-mode:multiply;border:0;
+}
+#blog .jr-story-gallery.jr-gallery figure::after,.lv-journal-page .jr-story-gallery.jr-gallery figure::after,#journal-admin .jr-story-gallery.jr-gallery figure::after{display:none}
+.jr-story-gallery figure>a,.jr-story-gallery .jr-photo-open,.jr-story-gallery .jr-video-stage{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#28241e;border:0;padding:0;border-radius:0}
+#blog .jr-story-gallery figure img,.lv-journal-page .jr-story-gallery figure img,#journal-admin .jr-story-gallery figure img,.jr-story-gallery .jr-memory-video{display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;border:0;border-radius:0;background:#28241e;margin:0;padding:0}
+.jr-story-gallery figure figcaption{min-height:40px;padding:9px 3px 11px;margin:0;color:#604a3e;font:600 clamp(18px,2.2vw,23px)/1.18 "Lukeverse Notebook",cursive;text-align:center;overflow-wrap:anywhere}
+.jr-story-gallery figure:not(:has(figcaption)){padding-bottom:34px!important}
+.jr-video-toggle{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;border:0;padding:0;background:transparent;color:white;cursor:pointer}
+.jr-play-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#17142196;color:white;font:20px/1 system-ui;padding-left:2px;box-shadow:0 1px 5px #0006}
+.jr-video-playing .jr-play-icon{opacity:0}
+.jr-video-toggle:focus-visible,.jr-video-sound:focus-visible{outline:3px solid #ffe8a3;outline-offset:-4px}
+.jr-video-sound{position:absolute;bottom:7px;right:7px;z-index:2;min-width:44px;min-height:44px;border:none;border-radius:50%;background:#171421b0;color:white;font:23px/1 system-ui;cursor:pointer}
+.jr-video-sound[hidden]{display:none}
+.jr-video-error .jr-play-icon::after{content:"Try again";position:absolute;bottom:8px;background:#171421d9;border-radius:3px;padding:4px 8px;font:12px/1.2 system-ui}
+.ja-media-kind{color:#73554b;font-size:13px}
+@media(max-width:520px){.jr-story-gallery.jr-gallery-grid{grid-template-columns:minmax(0,1fr)}.jr-story-gallery.jr-gallery{padding-inline:5px}.jr-story-gallery figure figcaption{font-size:20px}}
+@media print{.jr-video-toggle,.jr-video-sound{display:none!important}.jr-story-gallery figure{break-inside:avoid}}

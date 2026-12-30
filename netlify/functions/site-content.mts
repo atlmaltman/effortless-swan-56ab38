@@ -201,6 +201,69 @@ async function serveVideo(req: Request, id: string) {
   return new Response(body,{status:partial?206:200,headers});
 }
 
+// Journal videos use the existing private blob store and authenticated upload path.
+// Public playback is permitted only when a published Firestore journal entry references the clip.
+const journalKey=(id:string)=>"journal-"+id;
+async function uploadJournalPart(req:Request,id:string,part:string){
+ if(!validUploadId(id)||!/^[0-5]$/.test(part))throw new ValidationError("Invalid video part");
+ const key=journalKey(id);
+ if(await videos().getMetadata(manifestKey(key)))return fail(409,"Video has already been saved.");
+ if(Number(req.headers.get("content-length")||0)>VIDEO_V2_PART_BYTES)throw new ValidationError("Video part too large");
+ const bytes=await req.arrayBuffer();
+ if(!bytes.byteLength||bytes.byteLength>VIDEO_V2_PART_BYTES)throw new ValidationError("Video part too large or empty");
+ const type=part==="0"?sniffVideo(new Uint8Array(bytes)):null;
+ if(part==="0"&&!type)throw new ValidationError("Choose an MP4, MOV or WebM video");
+ await videos().set(partKey(key,Number(part)),bytes,{metadata:{bytes:bytes.byteLength,type}});
+ return json({ok:true});
+}
+async function finalizeJournalVideo(req:Request,id:string){
+ if(!validUploadId(id))throw new ValidationError("Invalid video");
+ const key=journalKey(id),body=await readBody(req,1024),size=Number(body.size),lengths=videoPartsV2(size);
+ const existing=await videos().get(manifestKey(key),{type:"json"});
+ if(existing)return existing.size===size?json({id}):fail(409,"Video has already been saved.");
+ const parts=await Promise.all(lengths.map((_,i)=>videos().getMetadata(partKey(key,i))));
+ if(parts.some((part,i)=>!part||part.metadata?.bytes!==lengths[i]))throw new ValidationError("Upload incomplete. Try again.");
+ const type=parts[0]?.metadata?.type;
+ if(typeof type!=="string"||!isVideoType(type))throw new ValidationError("Unsupported video");
+ await videos().setJSON(manifestKey(key),{size,type,chunkBytes:VIDEO_V2_PART_BYTES});
+ return json({id},201);
+}
+async function abandonJournalVideo(id:string){
+ if(!validUploadId(id))throw new ValidationError("Invalid video");
+ const key=journalKey(id);
+ if(!(await videos().getMetadata(manifestKey(key))))await clearVideoParts(key,VIDEO_V2_PART_BYTES);
+ return json({ok:true});
+}
+async function journalVideoPublished(postId:string,id:string){
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(postId))return false;
+ const response=await fetch("https://firestore.googleapis.com/v1/projects/the-lukeverse/databases/(default)/documents/posts/"+encodeURIComponent(postId),{signal:AbortSignal.timeout(5000)});
+ if(!response.ok)return false;
+ const fields=(await response.json()).fields;
+ if(fields?.published?.booleanValue!==true)return false;
+ try{const content=JSON.parse(fields.contentJson?.stringValue||"null");return content?.version===1&&Array.isArray(content.blocks)&&content.blocks.some((b:any)=>b?.type==="photos"&&Array.isArray(b.photos)&&b.photos.some((p:any)=>p?.videoId===id))}
+ catch{return false}
+}
+async function serveJournalVideo(req:Request,id:string,postId?:string){
+ if(!validUploadId(id))return fail(404,"Not found");
+ if(postId){if(!(await journalVideoPublished(postId,id)))return fail(404,"Not found")}
+ else await requireAdmin(req);
+ const store=videos(),key=journalKey(id),manifest=await store.get(manifestKey(key),{type:"json"});
+ if(!manifest||!isVideoType(manifest.type)||!Number.isSafeInteger(manifest.size)||manifest.size<16||manifest.size>MAX_VIDEO_BYTES)return fail(404,"Not found");
+ const size=manifest.size,chunk=VIDEO_V2_PART_BYTES,range=videoRange(req.headers.get("range"),size);
+ const headers=new Headers({"Content-Type":manifest.type,"Accept-Ranges":"bytes","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'"});
+ if(!range){headers.set("Content-Range","bytes */"+size);return new Response(null,{status:416,headers})}
+ const {start,end,partial}=range;headers.set("Content-Length",String(end-start+1));if(partial)headers.set("Content-Range","bytes "+start+"-"+end+"/"+size);
+ if(req.method==="HEAD")return new Response(null,{status:partial?206:200,headers});
+ let next=Math.floor(start/chunk),last=Math.floor(end/chunk);
+ const body=new ReadableStream<Uint8Array>({async pull(controller){
+   if(next>last){controller.close();return}
+   try{const i=next++,data=await store.get(partKey(key,i),{type:"arrayBuffer"});if(!data)throw Error("Missing video part");const offset=i*chunk;
+   controller.enqueue(new Uint8Array(data,Math.max(0,start-offset),Math.min(data.byteLength,end-offset+1)-Math.max(0,start-offset)));if(next>last)controller.close()}
+   catch(error){controller.error(error)}
+ }});
+ return new Response(body,{status:partial?206:200,headers});
+}
+
 async function updateMemory(req: Request, id: string) {
   const body = await readBody(req), fields = validateMemoryFields(body);
   if (body.design !== undefined && validDesign(body.design)!==body.design) throw new ValidationError("Unknown postcard design");
@@ -271,10 +334,17 @@ export default async (req: Request) => {
 
     if (parts[0] === "memory-video" && parts.length === 2 && (method === "GET" || method === "HEAD")) return await serveVideo(req,parts[1]);
 
+    if(parts[0]==="journal-video"&&(method==="GET"||method==="HEAD")){
+      if(parts.length===2)return await serveJournalVideo(req,parts[1]);
+      if(parts.length===4&&parts[2]==="post")return await serveJournalVideo(req,parts[1],parts[3]);
+    }
     // Everything below changes content and needs the authorized admin.
     if (method === "GET" || method === "HEAD") return fail(404, "Not found");
     if (!["POST", "PATCH", "PUT", "DELETE"].includes(method)) return fail(405, "Method not allowed");
     await requireAdmin(req);
+    if(parts[0]==="journal-video"&&parts.length===3&&method==="PUT")return await uploadJournalPart(req,parts[1],parts[2]);
+    if(parts[0]==="journal-video"&&parts.length===2&&method==="POST")return await finalizeJournalVideo(req,parts[1]);
+    if(parts[0]==="journal-video"&&parts.length===2&&method==="DELETE")return await abandonJournalVideo(parts[1]);
 
     if(parts[0]==="video-upload-v2"&&parts.length===3&&method==="PUT")return await uploadVideoPartV2(req,parts[1],parts[2]);
     if(parts[0]==="video-upload-v2"&&parts.length===2&&method==="DELETE")return await abandonVideoV2(parts[1]);
