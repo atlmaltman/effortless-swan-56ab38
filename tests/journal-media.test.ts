@@ -46,7 +46,7 @@ test('Polaroids use intrinsic picture and poster sizing without forced 4:3 crops
  assert.doesNotMatch(server,/class="jr-video-toggle"|class="jr-video-sound"/);
 });
 
-test('silent autoplay rotates through visible clips, loops a lone clip, fits real video dimensions and pauses outside view',async()=>{
+test('silent autoplay starts before intersection, rotates through the open story, fits dimensions and stops when the story closes',async()=>{
  const vm=await import('node:vm');
  function target(){
   const listeners=new Map<string,Function[]>();
@@ -61,13 +61,13 @@ test('silent autoplay rotates through visible clips, loops a lone clip, fits rea
    play(){this.playCalls++;if(rejectFirst&&this.playCalls===1)return Promise.reject(Object.assign(new Error('Initial autoplay delayed'),{name:'NotAllowedError'}));this.paused=false;this.ended=false;this.emit('play');this.emit('playing');return Promise.resolve()},
    pause(){this.paused=true;this.emit('pause')}};
   const classes=new Set<string>(),values=new Map<string,string>();
-  return {isConnected:true,video:v,classes,values,querySelector:(selector:string)=>selector==='video'?v:null,append(){},
+  return {isConnected:true,closed:false,closest(){return this.closed?{}:null},video:v,classes,values,querySelector:(selector:string)=>selector==='video'?v:null,append(){},
    classList:{add:(n:string)=>classes.add(n),remove:(n:string)=>classes.delete(n),toggle:(n:string,value:boolean)=>value?classes.add(n):classes.delete(n)},
    style:{setProperty:(k:string,val:string)=>values.set(k,val)}};
  }
- const portrait=stage(1080,1920,true),landscape=stage(1920,1080);
+ const portrait=stage(1080,1920,true),landscape=stage(1920,1080),closed=stage(400,400);closed.closed=true;
  let intersect:(entries:any[])=>void=()=>{};
- const d:any={...target(),hidden:false,body:{},querySelectorAll:()=>[portrait,landscape],createElement:()=>({...target(),setAttribute(){}})};
+ const d:any={...target(),hidden:false,body:{},querySelectorAll:()=>[portrait,landscape,closed],createElement:()=>({...target(),setAttribute(){}})};
  const w:any={...target(),IntersectionObserver:true};w.window=w;
  const context={document:d,window:w,matchMedia:()=>({matches:false,addEventListener(){}}),
   IntersectionObserver:class{constructor(cb:any){intersect=cb}observe(){}unobserve(){}},
@@ -75,8 +75,11 @@ test('silent autoplay rotates through visible clips, loops a lone clip, fits rea
  vm.runInNewContext(fs.readFileSync(new URL('public/lv-journal-media.js',root),'utf8'),context);
  const flush=()=>new Promise<void>(resolve=>setImmediate(resolve));
  const vis=(s:any,on:boolean)=>({target:s,isIntersecting:on,intersectionRatio:on?1:0});
- intersect([vis(portrait,true),vis(landscape,true)]);await flush();
+ // No IntersectionObserver notification has fired at all, yet the player attempted playback.
+ await flush();
  assert.equal(portrait.video.paused,true);assert.equal(portrait.video.playCalls,1);
+ assert.equal(closed.video.playCalls,0);
+ assert.equal(landscape.video.playCalls,0);
  portrait.video.emit('canplay');await flush();
  assert.equal(portrait.video.playCalls,2);assert.equal(portrait.video.autoplay,true);
  for(const attr of ['autoplay','muted','playsinline','webkit-playsinline'])assert(portrait.video.attrs.has(attr));
@@ -86,6 +89,12 @@ test('silent autoplay rotates through visible clips, loops a lone clip, fits rea
  assert.equal(portrait.video.loop,false);
  portrait.video.ended=true;portrait.video.paused=true;portrait.video.emit('ended');await flush();
  assert.equal(landscape.video.paused,false);assert.equal(portrait.video.paused,true);assert.equal(portrait.video.autoplay,false);assert.equal(landscape.video.muted,true);
- intersect([vis(portrait,false)]);await flush();assert.equal(landscape.video.loop,true);
- intersect([vis(landscape,false)]);await flush();assert.equal(landscape.video.paused,true);
+ intersect([vis(landscape,true),vis(portrait,true)]);await flush();
+ intersect([vis(portrait,false),vis(landscape,false)]);await flush();
+ assert.equal(landscape.video.paused,false);assert.equal(landscape.video.loop,false);
+ portrait.closed=true;d.emit('toggle');await flush();assert.equal(landscape.video.loop,true);
+ landscape.closed=true;d.emit('toggle');await flush();assert.equal(landscape.video.paused,true);
+ assert.equal(closed.video.playCalls,0);
+ closed.closed=false;d.emit('toggle');await flush();
+ assert.equal(closed.video.paused,false);assert.equal(closed.video.loop,true);
 });

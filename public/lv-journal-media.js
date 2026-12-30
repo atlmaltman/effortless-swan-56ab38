@@ -2,9 +2,11 @@
 (()=>{'use strict';
 const states=new Map();
 let current=null,sequence=0;
-const visibleStates=()=>[...document.querySelectorAll('.jr-video-stage')]
- .map(stage=>states.get(stage)).filter(s=>s&&s.visible&&!s.userPaused&&!s.failed);
-const isActive=s=>s&&s.stage.isConnected&&s.visible&&!document.hidden;
+// Scope playback to open articles/previews, not their position in the viewport.
+const isOpen=s=>s&&s.stage.isConnected&&!s.stage.closest('details:not([open]),[hidden],[aria-hidden="true"]');
+const openStates=()=>[...document.querySelectorAll('.jr-video-stage')]
+ .map(stage=>states.get(stage)).filter(s=>isOpen(s)&&!s.userPaused&&!s.failed);
+const isActive=s=>isOpen(s)&&!document.hidden;
 function update(s){
  const playing=!s.video.paused&&!s.video.ended;
  s.stage.classList.toggle('jr-video-playing',playing);
@@ -95,7 +97,7 @@ function start(s,{gesture=false}={}){
  if(current!==s)stop();
  current=s;
  s.attempts=0;s.blocked=false;s.attempting=false;
- configure(s.video,true);s.video.loop=visibleStates().length===1;
+ configure(s.video,true);s.video.loop=openStates().length===1;
  const run=++sequence;
  const fail=()=>{
   if(current!==s||run!==sequence)return;
@@ -109,7 +111,7 @@ function start(s,{gesture=false}={}){
 }
 function reconcile(){
  if(document.hidden){stop();return}
- const available=visibleStates();
+ const available=openStates();
  if(current&&available.includes(current)){
   current.video.loop=available.length===1;
   if(current.video.paused&&!current.video.ended&&!current.attempting&&!current.pending)retrySoon(current);
@@ -120,7 +122,7 @@ function reconcile(){
 }
 function advance(s){
  if(current!==s)return;
- const available=visibleStates(),i=available.indexOf(s);
+ const available=openStates(),i=available.indexOf(s);
  const next=available.length?available[(i+1+available.length)%available.length]:null;
  if(next){if(next.video.readyState>0)next.video.currentTime=0;start(next)}
  else stop();
@@ -128,8 +130,11 @@ function advance(s){
 function visibility(s,value){
  if(value===s.visible)return;
  s.visible=value;
- if(value){s.failed=false;s.blocked=false;s.attempts=0}
- if(!value&&s===current)stop();
+ // Intersection is only a recovery signal for browsers that defer offscreen
+ // playback. It never gates initial playback or pauses a scrolling article.
+ if(value&&s===current&&s.blocked&&isActive(s)&&!s.userPaused){
+  s.attempts=0;attempt(s);
+ }
 }
 function wire(stage){
  if(states.has(stage))return;
@@ -173,10 +178,6 @@ function wire(stage){
  fit(s);update(s);
  observer?.observe(stage);
 }
-function inViewport(stage){
- const r=stage.getBoundingClientRect();
- return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
-}
 const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{
  for(const e of entries){const s=states.get(e.target);if(s)visibility(s,e.isIntersecting&&e.intersectionRatio>0)}
  reconcile();
@@ -190,9 +191,11 @@ function scan(){
   states.delete(stage);
  }
  document.querySelectorAll('.jr-video-stage').forEach(wire);
- if(!observer){for(const s of states.values())visibility(s,inViewport(s.stage));reconcile()}
+ reconcile();
 }
-if(!observer){window.addEventListener('scroll',scan,{passive:true});window.addEventListener('resize',scan)}
+// The homepage keeps journal stories in closed <details> elements. Start as
+// soon as one opens, before scrolling, and stop again when it closes.
+document.addEventListener('toggle',scan,true);
 function wake(){
  if(current&&current.blocked&&isActive(current)&&!current.userPaused){
   current.attempts=0;attempt(current);
@@ -208,6 +211,6 @@ for(const event of ['pointerup','touchend','click']){
   }
  },{capture:true,passive:true});
 }
-new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-hidden']});
 scan();
 })();
