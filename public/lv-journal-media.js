@@ -1,40 +1,147 @@
-/* Shared journal player: a video is a still Polaroid until the reader chooses play. */
+/* Journal memories autoplay silently in their own fitted Polaroids, one at a time. */
 (()=>{'use strict';
-const objects=new WeakMap();
-const active=new Set();
-const update=(stage)=>{
- const video=stage.querySelector('video'),toggle=stage.querySelector('.jr-video-toggle'),sound=stage.querySelector('.jr-video-sound');
- const playing=!video.paused&&!video.ended;stage.classList.toggle('jr-video-playing',playing);
- toggle.setAttribute('aria-label',playing?'Pause video':'Play video');sound.hidden=!playing;
- sound.textContent=video.muted?'♪':'♫';sound.setAttribute('aria-label',video.muted?'Unmute video':'Mute video');
-};
-async function play(stage){
- const v=stage.querySelector('video'),button=stage.querySelector('.jr-video-toggle');
- if(!v.paused){v.pause();return}
- if(button.disabled)return;
- button.disabled=true;stage.classList.remove('jr-video-error');
+const states=new Map();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let current=null,sequence=0;
+const visibleStates=()=>[...document.querySelectorAll('.jr-video-stage')]
+ .map(stage=>states.get(stage)).filter(s=>s&&s.visible&&!s.userPaused&&!s.failed);
+const isActive=s=>s&&s.stage.isConnected&&!document.hidden;
+function update(s){
+ const playing=!s.video.paused&&!s.video.ended;
+ s.stage.classList.toggle('jr-video-playing',playing);
+ s.control.setAttribute('aria-label',playing?'Pause video memory':'Play video memory');
+}
+function fit(s){
+ const {video,stage}=s;
+ // The poster provides the right intrinsic size even before a clip is fetched.
+ // Only use metadata once it is available, instead of a guessed 4:3 rectangle.
+ if(video.videoWidth>0&&video.videoHeight>0){
+  stage.style.setProperty('--jr-video-ratio',video.videoWidth+' / '+video.videoHeight);
+  stage.classList.add('jr-video-has-ratio');
+ }
+}
+async function source(s){
+ if(s.video.hasAttribute('src'))return;
+ if(!s.pending){
+  s.pending=(async()=>{
+   if(s.video.dataset.src){
+    if(s.stage.isConnected)s.video.src=s.video.dataset.src;
+   }else if(s.video.dataset.privateSrc){
+    const response=await fetch(s.video.dataset.privateSrc,{headers:{Authorization:'Bearer '+await window.lvAdminToken()}});
+    if(!response.ok)throw Error('Preview unavailable');
+    const blob=await response.blob();
+    if(!s.stage.isConnected)return;
+    s.objectURL=URL.createObjectURL(blob);s.video.src=s.objectURL;
+   }else throw Error('Missing source');
+  })().finally(()=>{s.pending=null});
+ }
+ await s.pending;
+}
+function stop(){
+ sequence++;
+ if(current){current.video.loop=false;current.video.pause();current=null}
+}
+async function start(s,{manual=false}={}){
+ if(!isActive(s))return;
+ if(current!==s)stop();
+ current=s;s.manual=manual;
+ const run=++sequence;
  try{
-  if(!v.hasAttribute('src')){
-   if(v.dataset.src)v.src=v.dataset.src;
-   else if(v.dataset.privateSrc){const r=await fetch(v.dataset.privateSrc,{headers:{Authorization:'Bearer '+await window.lvAdminToken()}});if(!r.ok)throw Error('Preview unavailable');const url=URL.createObjectURL(await r.blob());objects.set(v,url);v.src=url}
-   else throw Error('Missing source');
-  }
-  for(const other of active)if(other!==v)other.pause();
-  await v.play();
- }catch(e){stage.classList.add('jr-video-error');button.setAttribute('aria-label','Retry video');if(v.error&&v.dataset.src){v.removeAttribute('src');v.load()}}
- finally{button.disabled=false}
+  s.video.muted=true;s.video.defaultMuted=true;s.video.playsInline=true;
+  await source(s);
+  if(run!==sequence||current!==s||!isActive(s))return;
+  s.video.loop=!reduce.matches&&visibleStates().length===1;
+  if(s.video.ended)s.video.currentTime=0;
+  await s.video.play();
+  if(current!==s)s.video.pause();
+ }catch{
+  if(run!==sequence||current!==s)return;
+  // Leave the original poster in place if a browser blocks autoplay or a clip can't load.
+  s.failed=true;s.stage.classList.remove('jr-video-ready');stop();reconcile();
+ }
+}
+function reconcile(){
+ if(document.hidden){stop();return}
+ if(reduce.matches){if(current&&!current.manual)stop();return}
+ const available=visibleStates();
+ if(current&&available.includes(current)){
+  current.video.loop=available.length===1;
+  return;
+ }
+ if(current)stop();
+ if(available.length)void start(available[0]);
+}
+function advance(s){
+ if(current!==s)return;
+ if(reduce.matches){stop();return}
+ const available=visibleStates(),i=available.indexOf(s);
+ const next=available.length?available[(i+1+available.length)%available.length]:null;
+ if(next){if(next.video.readyState>0)next.video.currentTime=0;void start(next)}
+ else stop();
+}
+function visibility(s,value){
+ if(value===s.visible)return;
+ s.visible=value;
+ if(value)s.failed=false;
+ // Videos never continue playing out of view, even when scrolled in a carousel.
+ if(!value&&s===current)stop();
 }
 function wire(stage){
- if(stage.dataset.mediaWired)return;stage.dataset.mediaWired='1';const v=stage.querySelector('video'),toggle=stage.querySelector('.jr-video-toggle'),sound=stage.querySelector('.jr-video-sound');
- if(!v||!toggle||!sound)return;
- toggle.addEventListener('click',e=>{e.stopPropagation();void play(stage)});
- sound.addEventListener('click',e=>{e.stopPropagation();v.muted=!v.muted;update(stage)});
- for(const event of ['play','pause','ended','volumechange'])v.addEventListener(event,()=>{if(event==='play')active.add(v);else if(event==='pause'||event==='ended')active.delete(v);update(stage)});
- v.addEventListener('error',()=>{stage.classList.add('jr-video-error');toggle.setAttribute('aria-label','Retry video')});
- update(stage);
+ if(states.has(stage))return;
+ const video=stage.querySelector('video');if(!video)return;
+ // A transparent hit area makes pause/resume keyboard accessible without player chrome.
+ const control=document.createElement('button');control.type='button';control.className='jr-video-hit';
+ control.setAttribute('aria-label','Play video memory');stage.append(control);
+ const s={stage,video,control,visible:false,userPaused:false,failed:false,manual:false,pending:null,objectURL:null};
+ states.set(stage,s);
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=false;
+ video.addEventListener('loadedmetadata',()=>fit(s));
+ video.addEventListener('resize',()=>fit(s));
+ video.addEventListener('loadeddata',()=>stage.classList.add('jr-video-ready'));
+ video.addEventListener('playing',()=>{if(current!==s){video.pause();return}stage.classList.add('jr-video-ready');update(s)});
+ video.addEventListener('play',()=>update(s));
+ video.addEventListener('pause',()=>update(s));
+ video.addEventListener('ended',()=>{update(s);advance(s)});
+ video.addEventListener('error',()=>{
+  stage.classList.remove('jr-video-ready');s.failed=true;
+  if(current===s){stop();reconcile()}
+ });
+ control.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(current===s&&!video.paused){s.userPaused=true;stop();reconcile();return}
+  s.userPaused=false;s.failed=false;
+  // Retry a failed source only when the reader explicitly taps the memory.
+  if(video.error){
+   video.removeAttribute('src');video.load();
+   if(s.objectURL){URL.revokeObjectURL(s.objectURL);s.objectURL=null}
+  }
+  if(isActive(s))void start(s,{manual:true});
+ });
+ fit(s);update(s);
+ observer?.observe(stage);
 }
-const scan=()=>{document.querySelectorAll('.jr-video-stage').forEach(wire);for(const v of active)if(!v.isConnected){v.pause();const url=objects.get(v);if(url){URL.revokeObjectURL(url);objects.delete(v)}active.delete(v)}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const v of active)v.pause()});
-if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>{for(const e of entries)if(!e.isIntersecting)e.target.querySelector('video')?.pause()},{threshold:.05});const watch=()=>document.querySelectorAll('.jr-video-stage:not([data-media-watched])').forEach(s=>{s.dataset.mediaWatched='1';io.observe(s)});new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch()}
-new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes){if(node.nodeType!==1)continue;const videos=node.matches('video')?[node]:[...node.querySelectorAll('video')];for(const v of videos){if(v.isConnected)continue;v.pause();const url=objects.get(v);if(url){URL.revokeObjectURL(url);objects.delete(v)}active.delete(v)}}scan()}).observe(document.body,{childList:true,subtree:true});scan();
+function inViewport(stage){
+ const r=stage.getBoundingClientRect();
+ return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
+}
+const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{
+ for(const e of entries){const s=states.get(e.target);if(s)visibility(s,e.isIntersecting&&e.intersectionRatio>0)}
+ reconcile();
+},{threshold:[0,.05]}):null;
+function scan(){
+ for(const [stage,s] of states){
+  if(stage.isConnected)continue;
+  if(s===current)stop();
+  s.video.pause();observer?.unobserve(stage);
+  if(s.objectURL)URL.revokeObjectURL(s.objectURL);
+  states.delete(stage);
+ }
+ document.querySelectorAll('.jr-video-stage').forEach(wire);
+ if(!observer){for(const s of states.values())visibility(s,inViewport(s.stage));reconcile()}
+}
+if(!observer){window.addEventListener('scroll',scan,{passive:true});window.addEventListener('resize',scan)}
+document.addEventListener('visibilitychange',reconcile);
+reduce.addEventListener?.('change',reconcile);
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+scan();
 })();

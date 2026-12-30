@@ -34,3 +34,52 @@ test('published story puts video and still in same gallery; never allows arbitra
   assert.match(html,/lv-journal-media\.css/);
  }finally{globalThis.fetch=original}
 });
+
+test('Polaroids use intrinsic picture and poster sizing without forced 4:3 crops or visible player chrome',()=>{
+ const css=fs.readFileSync(new URL('public/lv-journal-media.css',root),'utf8');
+ assert.match(css,/figure img[^}]*height:auto[^}]*aspect-ratio:auto[^}]*object-fit:contain/);
+ assert.match(css,/jr-video-has-ratio\{aspect-ratio:var\(--jr-video-ratio\)\}/);
+ assert.doesNotMatch(css,/aspect-ratio:4\/3|aspect-ratio:1\/1|object-fit:cover/);
+ assert.doesNotMatch(css,/jr-play-icon|jr-video-sound/);
+ const server=fs.readFileSync(new URL('netlify/functions/journal.mjs',root),'utf8');
+ assert.match(server,/class="jr-video-poster"/);
+ assert.doesNotMatch(server,/class="jr-video-toggle"|class="jr-video-sound"/);
+});
+
+test('silent autoplay rotates through visible clips, loops a lone clip, fits real video dimensions and pauses outside view',async()=>{
+ const vm=await import('node:vm');
+ function target(){
+  const listeners=new Map<string,Function[]>();
+  return {addEventListener(name:string,cb:Function){listeners.set(name,[...(listeners.get(name)||[]),cb])},
+   emit(name:string){for(const cb of listeners.get(name)||[])cb({stopPropagation(){}})}};
+ }
+ function stage(width:number,height:number){
+  const v:any={...target(),paused:true,ended:false,readyState:2,videoWidth:width,videoHeight:height,loop:false,muted:false,
+   hasAttribute(name:string){return !!this[name]},dataset:{src:'test.mp4'},
+   play(){this.paused=false;this.ended=false;this.emit('play');this.emit('playing');return Promise.resolve()},
+   pause(){this.paused=true;this.emit('pause')}};
+  const classes=new Set<string>(),values=new Map<string,string>();
+  return {isConnected:true,video:v,classes,values,querySelector:()=>v,append(){},
+   classList:{add:(n:string)=>classes.add(n),remove:(n:string)=>classes.delete(n),toggle:(n:string,value:boolean)=>value?classes.add(n):classes.delete(n)},
+   style:{setProperty:(k:string,val:string)=>values.set(k,val)}};
+ }
+ const portrait=stage(1080,1920),landscape=stage(1920,1080);
+ let intersect:(entries:any[])=>void=()=>{};
+ const d:any={...target(),hidden:false,body:{},querySelectorAll:()=>[portrait,landscape],createElement:()=>({...target(),setAttribute(){}})};
+ const w:any={IntersectionObserver:true};w.window=w;
+ const context={document:d,window:w,matchMedia:()=>({matches:false,addEventListener(){}}),
+  IntersectionObserver:class{constructor(cb:any){intersect=cb}observe(){}unobserve(){}},
+  MutationObserver:class{observe(){}},URL};
+ vm.runInNewContext(fs.readFileSync(new URL('public/lv-journal-media.js',root),'utf8'),context);
+ const flush=()=>new Promise<void>(resolve=>setImmediate(resolve));
+ const vis=(s:any,on:boolean)=>({target:s,isIntersecting:on,intersectionRatio:on?1:0});
+ intersect([vis(portrait,true),vis(landscape,true)]);await flush();
+ assert.equal(portrait.video.paused,false);assert.equal(landscape.video.paused,true);assert.equal(portrait.video.muted,true);
+ assert.equal(portrait.values.get('--jr-video-ratio'),'1080 / 1920');
+ assert.equal(landscape.values.get('--jr-video-ratio'),'1920 / 1080');
+ assert.equal(portrait.video.loop,false);
+ portrait.video.ended=true;portrait.video.paused=true;portrait.video.emit('ended');await flush();
+ assert.equal(landscape.video.paused,false);assert.equal(portrait.video.paused,true);assert.equal(landscape.video.muted,true);
+ intersect([vis(portrait,false)]);await flush();assert.equal(landscape.video.loop,true);
+ intersect([vis(landscape,false)]);await flush();assert.equal(landscape.video.paused,true);
+});
