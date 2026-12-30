@@ -18,7 +18,7 @@
 .jr-story-gallery .jr-video-stage.jr-video-has-ratio{aspect-ratio:var(--jr-video-ratio)}
 :is(#blog,.lv-journal-page,#journal-admin) .jr-story-gallery .jr-video-has-ratio .jr-video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .jr-story-gallery .jr-memory-video{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:contain;border:0;border-radius:0;background:transparent;margin:0;padding:0;opacity:0;pointer-events:none}
-.jr-story-gallery .jr-video-ready .jr-memory-video{opacity:1}
+.jr-story-gallery .jr-video-has-source .jr-memory-video,.jr-story-gallery .jr-video-ready .jr-memory-video{opacity:1}
 /* The existing cover frame also follows its picture, including notebook and
    admin previews. Width limits still come from the selected cover size. */
 #blog .lv-journal-photo .journal-cover,#blog .journal-post>.lv-journal-photo[data-cover-size] .journal-cover,.lv-journal-page .lv-journal-photo .cover,#journal-admin .ja-cover-style-preview img,#journal-admin .ja-cover-style-preview[data-cover-size] img{aspect-ratio:auto!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;background:transparent!important}

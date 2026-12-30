@@ -53,33 +53,39 @@ test('silent autoplay rotates through visible clips, loops a lone clip, fits rea
   return {addEventListener(name:string,cb:Function){listeners.set(name,[...(listeners.get(name)||[]),cb])},
    emit(name:string){for(const cb of listeners.get(name)||[])cb({stopPropagation(){}})}};
  }
- function stage(width:number,height:number){
-  const v:any={...target(),paused:true,ended:false,readyState:2,videoWidth:width,videoHeight:height,loop:false,muted:false,
+ function stage(width:number,height:number,rejectFirst=false){
+  const attrs=new Set<string>();
+  const v:any={...target(),paused:true,ended:false,readyState:2,videoWidth:width,videoHeight:height,loop:false,muted:false,playCalls:0,attrs,
+   setAttribute(name:string){attrs.add(name)},removeAttribute(name:string){attrs.delete(name);if(name==='src')delete this.src},
    hasAttribute(name:string){return !!this[name]},dataset:{src:'test.mp4'},
-   play(){this.paused=false;this.ended=false;this.emit('play');this.emit('playing');return Promise.resolve()},
+   play(){this.playCalls++;if(rejectFirst&&this.playCalls===1)return Promise.reject(Object.assign(new Error('Initial autoplay delayed'),{name:'NotAllowedError'}));this.paused=false;this.ended=false;this.emit('play');this.emit('playing');return Promise.resolve()},
    pause(){this.paused=true;this.emit('pause')}};
   const classes=new Set<string>(),values=new Map<string,string>();
-  return {isConnected:true,video:v,classes,values,querySelector:()=>v,append(){},
+  return {isConnected:true,video:v,classes,values,querySelector:(selector:string)=>selector==='video'?v:null,append(){},
    classList:{add:(n:string)=>classes.add(n),remove:(n:string)=>classes.delete(n),toggle:(n:string,value:boolean)=>value?classes.add(n):classes.delete(n)},
    style:{setProperty:(k:string,val:string)=>values.set(k,val)}};
  }
- const portrait=stage(1080,1920),landscape=stage(1920,1080);
+ const portrait=stage(1080,1920,true),landscape=stage(1920,1080);
  let intersect:(entries:any[])=>void=()=>{};
  const d:any={...target(),hidden:false,body:{},querySelectorAll:()=>[portrait,landscape],createElement:()=>({...target(),setAttribute(){}})};
- const w:any={IntersectionObserver:true};w.window=w;
+ const w:any={...target(),IntersectionObserver:true};w.window=w;
  const context={document:d,window:w,matchMedia:()=>({matches:false,addEventListener(){}}),
   IntersectionObserver:class{constructor(cb:any){intersect=cb}observe(){}unobserve(){}},
-  MutationObserver:class{observe(){}},URL};
+  MutationObserver:class{observe(){}},URL,setTimeout,clearTimeout};
  vm.runInNewContext(fs.readFileSync(new URL('public/lv-journal-media.js',root),'utf8'),context);
  const flush=()=>new Promise<void>(resolve=>setImmediate(resolve));
  const vis=(s:any,on:boolean)=>({target:s,isIntersecting:on,intersectionRatio:on?1:0});
  intersect([vis(portrait,true),vis(landscape,true)]);await flush();
+ assert.equal(portrait.video.paused,true);assert.equal(portrait.video.playCalls,1);
+ portrait.video.emit('canplay');await flush();
+ assert.equal(portrait.video.playCalls,2);assert.equal(portrait.video.autoplay,true);
+ for(const attr of ['autoplay','muted','playsinline','webkit-playsinline'])assert(portrait.video.attrs.has(attr));
  assert.equal(portrait.video.paused,false);assert.equal(landscape.video.paused,true);assert.equal(portrait.video.muted,true);
  assert.equal(portrait.values.get('--jr-video-ratio'),'1080 / 1920');
  assert.equal(landscape.values.get('--jr-video-ratio'),'1920 / 1080');
  assert.equal(portrait.video.loop,false);
  portrait.video.ended=true;portrait.video.paused=true;portrait.video.emit('ended');await flush();
- assert.equal(landscape.video.paused,false);assert.equal(portrait.video.paused,true);assert.equal(landscape.video.muted,true);
+ assert.equal(landscape.video.paused,false);assert.equal(portrait.video.paused,true);assert.equal(portrait.video.autoplay,false);assert.equal(landscape.video.muted,true);
  intersect([vis(portrait,false)]);await flush();assert.equal(landscape.video.loop,true);
  intersect([vis(landscape,false)]);await flush();assert.equal(landscape.video.paused,true);
 });
